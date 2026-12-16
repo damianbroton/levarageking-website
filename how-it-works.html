@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en">
+<head><base href="./">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="LevarageKing trading account challenges."><title>LevarageKing | How it works</title>
+<style>
+:root{--bg:#08070d;--panel:#12101b;--panel2:#191526;--purple:#8d55ff;--purple2:#b18aff;--text:#f7f4ff;--muted:#a59db5;--line:#292238;--green:#73e0b0}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#2a174d 0,transparent 48%),var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}a{color:inherit;text-decoration:none}.wrap{max-width:1120px;margin:auto;padding:0 24px}.nav{height:76px;border-bottom:1px solid #ffffff12;display:flex;align-items:center;justify-content:space-between}.brand{font-weight:900;letter-spacing:.07em;font-size:20px}.brand span{color:var(--purple2)}.navright{display:flex;gap:22px;align-items:center;color:var(--muted);font-size:13px}.navright a:hover{color:white}.login{border:1px solid var(--line);padding:10px 15px;border-radius:10px;color:white}.hero{text-align:center;padding:64px 0 34px}.eyebrow{display:inline-flex;gap:8px;align-items:center;border:1px solid #6840a5;background:#24163b;color:#d9c6ff;border-radius:100px;padding:6px 12px;font-size:11px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}.dot{width:7px;height:7px;background:var(--green);border-radius:50%}h1{font-size:clamp(38px,6vw,66px);line-height:1.02;letter-spacing:-.055em;margin:20px 0 13px}.grad{background:linear-gradient(90deg,#fff,#b991ff 60%,#8751ff);-webkit-background-clip:text;background-clip:text;color:transparent}.hero p{color:var(--muted);max-width:520px;margin:0 auto;font-size:15px}.switch{display:flex;justify-content:center;gap:7px;margin:32px auto 28px;background:#100d18;border:1px solid var(--line);padding:5px;border-radius:13px;width:max-content}.switch button{border:0;background:transparent;color:var(--muted);padding:12px 22px;border-radius:9px;font-weight:750;cursor:pointer}.switch button.active{background:linear-gradient(120deg,#7440d5,#9b65ff);color:white;box-shadow:0 5px 22px #8d55ff35}.sectionhead{display:flex;justify-content:space-between;align-items:end;margin:22px 0 15px}.sectionhead h2{margin:0;font-size:22px;letter-spacing:-.03em}.sectionhead small{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px;max-width:980px;margin:0 auto}.card{grid-column:span 2;text-align:center;background:linear-gradient(145deg,#171322,#100e17);border:1px solid var(--line);border-radius:17px;padding:21px;position:relative;overflow:hidden;transition:.2s}.card:hover{transform:translateY(-3px);border-color:#8054c9;box-shadow:0 12px 35px #0007}.card:nth-child(4){grid-column:2 / span 2}.card:nth-child(5){grid-column:4 / span 2}.card.featured{border-color:#8956e5;background:linear-gradient(145deg,#24183a,#110e19)}.tag{position:absolute;right:15px;top:15px;font-size:9px;letter-spacing:.1em;color:#d7c2ff;background:#41276a;padding:5px 8px;border-radius:50px;font-weight:900}.size{font-size:13px;color:var(--muted);font-weight:700}.amount{font-size:34px;font-weight:850;letter-spacing:-.05em;margin:5px 0 1px}.price{color:var(--muted);font-size:12px}.features{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;margin:17px 0 18px}.pill{border:1px solid var(--line);border-radius:7px;padding:5px 8px;font-size:10px;color:#c9c1d6}.select{width:100%;border:0;border-radius:10px;padding:12px;background:linear-gradient(110deg,#7543d7,#9b67ff);color:white;font-weight:800;cursor:pointer}.select:hover{filter:brightness(1.12)}.trust{display:flex;justify-content:center;gap:26px;flex-wrap:wrap;color:var(--muted);font-size:11px;padding:28px 0 48px}.trust span:before{content:'✓';color:var(--green);margin-right:7px}.fine{border-top:1px solid var(--line);padding:18px 0 30px;color:#81798e;font-size:10px;text-align:center}.fine strong{color:#b9b0c9}.modalback{position:fixed;inset:0;background:#05030bd9;display:none;align-items:center;justify-content:center;padding:18px;z-index:5}.modalback.show{display:flex}.modal{width:min(520px,100%);background:#15111f;border:1px solid #493468;border-radius:18px;padding:25px;box-shadow:0 25px 90px #000b;max-height:90vh;overflow:auto}.modalhead{display:flex;justify-content:space-between;align-items:center}.modal h3{margin:0;font-size:23px}.close{border:1px solid var(--line);background:#211b2e;color:white;border-radius:8px;padding:6px 10px;cursor:pointer}.modalprice{font-size:35px;font-weight:900;margin:8px 0 14px}.rules{display:grid;grid-template-columns:1fr 1fr;gap:9px}.rule{background:#211b2d;padding:11px;border-radius:10px}.rule small{display:block;color:var(--muted);font-size:10px}.rule b{font-size:15px}.modalnote{font-size:11px;color:var(--muted);margin:16px 0}.continue{width:100%;padding:13px;background:#332348;border:1px solid #65448b;color:#e5d7ff;border-radius:10px;font-weight:800;cursor:pointer}.toast{display:none;margin-top:10px;padding:10px;border-radius:9px;background:#192a25;color:#a7f0d0;font-size:12px}.toast.show{display:block}@media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr)}.navright{gap:12px}.navright a:not(.login){display:none}.hero{padding-top:48px}}@media(max-width:520px){.wrap{padding:0 15px}.grid{grid-template-columns:1fr 1fr;gap:9px}.card{padding:15px}.amount{font-size:27px}.switch button{padding:11px 15px}.sectionhead{display:block}.sectionhead small{display:block;margin-top:4px}.brand{font-size:17px}.nav{height:66px}}
+
+/* Motion-rich visual layer */
+:root{scroll-behavior:smooth}
+body{overflow-x:hidden;background:
+ radial-gradient(ellipse at 50% -18%,rgba(111,55,195,.34),transparent 43%),
+ radial-gradient(ellipse at 95% 35%,rgba(72,35,130,.13),transparent 32%),#08070d}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.16;
+ background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
+ background-size:54px 54px;mask-image:linear-gradient(to bottom,black,transparent 80%)}
+.ambient{position:fixed;width:420px;height:420px;border-radius:50%;filter:blur(100px);opacity:.16;pointer-events:none;z-index:-1;animation:drift 15s ease-in-out infinite alternate}
+.ambient.a{background:#8b4dff;top:10%;left:-240px}.ambient.b{background:#5126a0;right:-260px;top:48%;animation-delay:-7s}
+@keyframes drift{to{transform:translate(90px,70px) scale(1.25)}}
+.nav{position:relative;z-index:2;backdrop-filter:blur(14px);background:rgba(8,7,13,.46)}
+.brand{display:inline-flex;align-items:center;gap:0;padding:9px 13px;border:1px solid #9a6aff;border-radius:13px;background:linear-gradient(135deg,#211532b8,#100d18e8);box-shadow:0 0 12px #925cff55,inset 0 0 12px #925cff18;position:relative;isolation:isolate;transition:filter .25s,transform .25s,border-color .25s;animation:logoGlow 2.8s ease-in-out infinite}
+.brand:hover{filter:drop-shadow(0 0 18px #a77aff);transform:translateY(-2px) scale(1.02)}@keyframes logoGlow{0%,100%{box-shadow:0 0 10px #925cff55,inset 0 0 10px #925cff18;border-color:#8052c8}50%{box-shadow:0 0 25px #a879ffad,inset 0 0 18px #925cff35;border-color:#d3baff}}
+.brand:before{content:"LK";display:grid;place-items:center;width:31px;height:31px;margin-right:10px;border:1px solid #9a6aff;border-radius:9px;color:#d9c6ff;font-size:12px;letter-spacing:-.08em;background:linear-gradient(145deg,#38205c,#120e1c);box-shadow:0 0 22px #8d55ff30}
+.hero{padding-top:76px;position:relative}
+.hero:after{content:"";position:absolute;left:50%;top:38px;transform:translateX(-50%);width:min(650px,90vw);height:250px;z-index:-1;background:radial-gradient(ellipse,#8549e52b,transparent 68%);filter:blur(16px);pointer-events:none}
+.eyebrow{box-shadow:0 0 28px #8d55ff1c;animation:badgePulse 3s ease-in-out infinite}
+@keyframes badgePulse{50%{box-shadow:0 0 32px #8d55ff45;border-color:#a47aff}}
+h1{text-shadow:0 8px 45px #8d55ff22}
+.grad{background-size:200% auto;animation:shine 6s linear infinite}
+@keyframes shine{to{background-position:200% center}}
+.switch{box-shadow:0 12px 40px #0005;backdrop-filter:blur(12px)}
+.switch button{transition:color .2s,background .25s,transform .2s}
+.switch button:hover{color:white;transform:translateY(-1px)}
+.card{isolation:isolate;box-shadow:0 12px 38px #0003;transform:translateY(0);transition:transform .35s cubic-bezier(.2,.8,.2,1),border-color .3s,box-shadow .35s}
+.card:before{content:"";position:absolute;inset:-1px;z-index:-1;opacity:0;background:radial-gradient(380px circle at var(--mx,50%) var(--my,0%),#a16aff30,transparent 52%);transition:opacity .3s}
+.card:hover{transform:translateY(-8px) scale(1.012);border-color:#9c70e8;box-shadow:0 22px 55px #0009,0 0 30px #8d55ff20}
+.card:hover:before{opacity:1}
+.card.featured{box-shadow:0 12px 42px #713bc52b,inset 0 1px #ffffff12}
+.card.featured:after{content:"";position:absolute;top:-80%;left:-60%;width:45%;height:250%;transform:rotate(25deg);background:linear-gradient(90deg,transparent,#ffffff0d,transparent);animation:sweep 8s ease-in-out infinite;pointer-events:none}
+@keyframes sweep{0%,55%{left:-70%}85%,100%{left:150%}}
+.amount{transition:color .25s}
+.card:hover .amount{color:#d8c4ff}
+.select{position:relative;overflow:hidden;transition:transform .2s,filter .2s,box-shadow .2s;box-shadow:0 7px 20px #7543d733}
+.select:after{content:"";position:absolute;top:0;left:-120%;width:80%;height:100%;transform:skewX(-20deg);background:linear-gradient(90deg,transparent,#ffffff35,transparent);transition:left .55s}
+.select:hover{transform:translateY(-2px);box-shadow:0 10px 28px #8d55ff55}
+.select:hover:after{left:150%}
+.trust span{transition:color .2s,transform .2s}.trust span:hover{color:#eee2ff;transform:translateY(-2px)}
+.modalback{backdrop-filter:blur(9px)}
+.modal{animation:modalIn .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes modalIn{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+.rule{transition:background .2s,transform .2s}.rule:hover{background:#30213f;transform:translateY(-2px)}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .65s ease,transform .65s cubic-bezier(.2,.8,.2,1)}
+.reveal.visible{opacity:1;transform:translateY(0)}
+.particle{position:fixed;width:3px;height:3px;border-radius:50%;background:#c9a8ff;box-shadow:0 0 12px #a879ff;opacity:0;pointer-events:none;z-index:-1;animation:floatUp linear infinite}
+@keyframes floatUp{0%{transform:translate3d(0,20px,0);opacity:0}12%{opacity:.55}85%{opacity:.3}100%{transform:translate3d(var(--drift),-110vh,0);opacity:0}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.reveal{opacity:1;transform:none}}
+@media(max-width:760px){.hero{padding-top:55px}.card:hover{transform:translateY(-3px)}}
+
+
+/* Global movement-following light */
+:root{--pointer-x:50vw;--pointer-y:35vh}
+body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+ background:radial-gradient(260px circle at var(--pointer-x) var(--pointer-y),rgba(160,105,255,.13),transparent 72%);
+ mix-blend-mode:screen;transition:background .08s linear}
+.nav,.hero,#accounts,.trust,.fine,.modalback{position:relative;z-index:1}
+.nav:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;pointer-events:none;
+ background:linear-gradient(90deg,transparent 0%,#8d55ff 18%,#e0caff 32%,#8d55ff 48%,transparent 68%);
+ background-size:220% 100%;animation:topBeam 5s linear infinite;opacity:.9;filter:drop-shadow(0 0 7px #9d68ff)}
+@keyframes topBeam{from{background-position:100% 0}to{background-position:-120% 0}}
+/* Animated gradient frame on each price card */
+.card{border:1px solid transparent;background:
+ linear-gradient(145deg,#171322,#100e17) padding-box,
+ conic-gradient(from var(--border-angle,0deg),#33234e,#9b65ff,#e1caff,#57318f,#33234e) border-box;
+ animation:borderOrbit 8s linear infinite}
+.card.featured{background:
+ linear-gradient(145deg,#24183a,#110e19) padding-box,
+ conic-gradient(from var(--border-angle,0deg),#7543d7,#e1caff,#8d55ff,#44236d,#7543d7) border-box}
+@property --border-angle{syntax:"<angle>";initial-value:0deg;inherits:false}
+@keyframes borderOrbit{to{--border-angle:360deg}}
+.card:after{z-index:-1}
+.card:hover{box-shadow:0 22px 55px #0009,0 0 24px #a16aff35, inset 0 0 0 1px #ffffff0b}
+.card .select{z-index:1}
+@media(prefers-reduced-motion:reduce){.card{animation:none}.nav:after{animation:none}}
+
+
+.how-panel{padding:10px 0 45px}.how-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.how-grid article{border:1px solid #342747;background:linear-gradient(145deg,#171322,#100e17);border-radius:13px;padding:17px;text-align:left}
+.how-grid b{font-size:13px}.how-grid p{margin:6px 0 0;color:var(--muted);font-size:12px}
+.account-panel{width:min(650px,100%);background:#15111f;border:1px solid #69469b;border-radius:18px;padding:23px;box-shadow:0 25px 90px #000b;max-height:88vh;overflow:auto}
+.account-tabs{display:flex;gap:8px;margin:18px 0}.account-tabs button{border:1px solid #49365f;background:#211a2d;color:#cfc1e4;border-radius:9px;padding:10px 15px;cursor:pointer;font-weight:750}
+.account-tabs button.active{background:#7440d5;color:#fff;border-color:#a47aff}
+.account-entry{display:flex;justify-content:space-between;align-items:center;gap:12px;border:1px solid #392b4e;background:#1d1728;border-radius:11px;padding:13px;margin:9px 0}
+.account-entry small{display:block;color:var(--muted);font-size:11px}.empty-state{border:1px dashed #514064;border-radius:12px;padding:25px;text-align:center;color:var(--muted);font-size:13px}
+.cart-remove{border:1px solid #60447c;background:#2a1d3b;color:#e6d9fa;border-radius:8px;padding:7px 10px;cursor:pointer}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));max-width:650px}.card{grid-column:span 1}.card:nth-child(4),.card:nth-child(5){grid-column:auto}.card:last-child:nth-child(odd){grid-column:1 / -1;width:calc(50% - 5px);justify-self:center}.how-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.grid{gap:9px}.how-grid{gap:8px}.how-grid article{padding:13px}.account-panel{padding:17px}.brand{padding:7px 9px}}
+
+
+/* Client portal styling */
+.auth-back{z-index:12}
+.auth-panel{width:min(500px,100%);position:relative;overflow:hidden;background:linear-gradient(145deg,#191326f7,#0e0b15f7);border:1px solid #704aa4;border-radius:20px;padding:25px;box-shadow:0 28px 100px #000d,0 0 42px #8d55ff20;max-height:92vh;overflow-y:auto;animation:modalIn .32s cubic-bezier(.2,.8,.2,1)}
+.auth-topline{position:absolute;top:0;left:-35%;width:70%;height:2px;background:linear-gradient(90deg,transparent,#d7c0ff,transparent);filter:drop-shadow(0 0 7px #b58aff);animation:authBeam 4s ease-in-out infinite}
+@keyframes authBeam{0%{left:-75%}100%{left:130%}}
+.auth-head{display:flex;align-items:center;justify-content:space-between}
+.auth-brand{display:flex;align-items:center;gap:9px;font-size:12px;letter-spacing:.1em}
+.auth-brand>span{display:grid;place-items:center;width:34px;height:34px;border:1px solid #9a6aff;border-radius:10px;background:#27183e;color:#e3d4ff;box-shadow:0 0 18px #925cff65;font-size:11px;font-weight:900}
+.auth-brand b span{color:#b18aff}
+.auth-intro{margin:23px 0 17px}
+.auth-eyebrow{display:flex;align-items:center;gap:8px;color:#cbb3f4;font-size:9px;font-weight:850;letter-spacing:.15em}
+.auth-intro h3{font-size:30px;letter-spacing:-.05em;margin:8px 0 4px}
+.auth-intro p{font-size:12px;color:var(--muted);margin:0}
+.auth-switch{display:grid;grid-template-columns:1fr 1fr;gap:5px;background:#0d0a13;border:1px solid #30253f;border-radius:11px;padding:4px;margin:17px 0}
+.auth-switch button{border:0;background:transparent;color:#9e94ad;padding:10px;border-radius:8px;font-weight:800;cursor:pointer}
+.auth-switch button.active{background:linear-gradient(110deg,#7040c7,#9a63f5);color:white;box-shadow:0 4px 18px #8d55ff3b}
+.auth-fields{display:grid;gap:12px}
+.auth-fields[hidden],.otp-step[hidden]{display:none}
+.auth-panel label{display:grid;gap:6px;color:#d9d1e6;font-size:11px;font-weight:700}
+.auth-panel input:not([type=radio]){width:100%;height:43px;background:#0d0a13;border:1px solid #392c4b;border-radius:9px;padding:0 12px;color:white;outline:none;font:13px inherit;transition:border-color .2s,box-shadow .2s}
+.auth-panel input:focus{border-color:#a47aff;box-shadow:0 0 0 3px #8d55ff20,0 0 18px #8d55ff16}
+.auth-panel input::placeholder{color:#70677e}
+.otp-choice{margin:17px 0 14px;padding:13px;border:1px solid #382a4d;border-radius:12px;background:linear-gradient(140deg,#1d1729,#110e18)}
+.otp-title{display:flex;flex-direction:column;gap:3px;margin-bottom:10px}
+.otp-title b{font-size:12px}.otp-title small{font-size:10px;color:var(--muted)}
+.otp-options{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.otp-option{position:relative;display:flex!important;align-items:center;gap:7px;padding:9px 7px;border:1px solid #3b2e4d;border-radius:9px;cursor:pointer;background:#100d17;min-width:0}
+.otp-option:has(input:checked){border-color:#9c70e8;background:#2a1c40;box-shadow:0 0 16px #8d55ff20}
+.otp-option input{accent-color:#a77aff;margin:0}
+.otp-option>span:last-child{display:flex;flex-direction:column;min-width:0}
+.otp-option b{font-size:10px}.otp-option small{font-size:8px;color:var(--muted);font-weight:500;white-space:nowrap}
+.otp-icon{color:#c6a9ff;font-size:15px}
+.auth-submit{width:100%;display:flex;justify-content:center;align-items:center;gap:12px;border:0;border-radius:10px;padding:13px;margin-top:14px;background:linear-gradient(110deg,#7440d5,#a06aff);color:white;font-weight:850;cursor:pointer;box-shadow:0 8px 25px #7543d744;transition:transform .2s,box-shadow .2s}
+.auth-submit:hover{transform:translateY(-2px);box-shadow:0 12px 30px #8d55ff66}
+.auth-submit span{font-size:18px}
+.auth-backlink{border:0;background:none;color:#c4a8f4;font-size:11px;margin:12px auto 0;display:block;cursor:pointer}
+.auth-message{display:none;margin-top:12px;padding:10px;border:1px solid #624b82;border-radius:9px;background:#241a32;color:#e1d0ff;font-size:11px;line-height:1.45}
+.auth-message.show{display:block}
+.auth-hint{margin:8px 0 0;color:#e6c99b;font-size:10px;line-height:1.4}
+.auth-legal{font-size:9px;line-height:1.5;color:#81798e;text-align:center;margin:15px 0 0}
+@media(max-width:520px){.auth-panel{padding:18px;border-radius:17px}.auth-intro{margin-top:18px}.auth-intro h3{font-size:27px}.otp-options{gap:5px}.otp-option{padding:8px 5px;gap:5px}.otp-option small{font-size:7px}}
+
+
+html{scroll-behavior:smooth;scroll-padding-top:100px}
+#how{scroll-margin-top:100px}
+
+
+body.page-how main>*{display:none!important}
+body.page-how main>#how{display:block!important;min-height:calc(100vh - 170px);padding:90px 0 70px}
+body.page-how main>#how .sectionhead{justify-content:center;text-align:center;display:block;margin-bottom:32px}
+body.page-how main>#how .sectionhead h2{font-size:36px}
+body.page-how main>#how .sectionhead small{display:block;margin-top:8px}
+body.page-how main>#how .how-grid{max-width:900px;margin:0 auto;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+body.page-how main>#how .how-grid article{padding:26px;min-height:120px;display:flex;flex-direction:column;justify-content:center}
+body.page-how footer{margin-top:0}
+@media(max-width:600px){body.page-how main>#how{padding:55px 0}body.page-how main>#how .how-grid{grid-template-columns:1fr}}
+
+</style></head>
+<body class="page-how"><div class="ambient a"></div><div class="ambient b"></div><div id="particles" aria-hidden="true"></div><header class="wrap nav"><a class="brand" href="./index.html">LEVARAGE<span>KING</span></a><nav class="navright" aria-label="Main navigation">
+<a href="./accounts.html">Accounts</a>
+<a href="./how-it-works.html">How it works</a>
+<a class="login" href="./login.html">Client Login</a>
+</nav></header>
+<main class="wrap"><section class="hero reveal"><div class="eyebrow"><i class="dot"></i> YOUR NEXT TRADING CHALLENGE</div><h1>Choose your <span class="grad">account.</span></h1><p>Pick your account size. Select your challenge. Focus on the trading.</p>
+<div class="switch" role="tablist" aria-label="Account type"><button id="oneTab" class="active" onclick="setType('one')" role="tab" aria-selected="true">1-Step Challenge</button><button id="instantTab" onclick="setType('instant')" role="tab" aria-selected="false">Instant Funding</button></div></section>
+<section id="accounts" class="reveal"><div class="sectionhead"><h2 id="sectionTitle">1-Step Challenge</h2><small id="sectionSub">One evaluation. One target. No time limit.</small></div><div class="grid" id="cards"></div></section>
+<section class="how-panel reveal" id="how">
+  <div class="sectionhead"><h2>How it works</h2><small>Simple from start to payout.</small></div>
+  <div class="how-grid">
+    <article><b>1. Buy an account</b><p>Choose the account that suits you.</p></article>
+    <article><b>2. I trade it for you</b><p>I manage the trading on your account.</p></article>
+    <article><b>3. Get updates</b><p>Choose app updates, WhatsApp, or both.</p></article>
+    <article><b>4. Request a withdrawal</b><p>Tell us how much you want to take out.</p></article>
+  </div>
+</section></main>
+<footer class="fine"><div class="wrap"><strong>LEVARAGEKING</strong> · Trading involves risk. Simulated account products and reward arrangements are subject to final terms and eligibility. This preview is not connected to a broker, trading platform or payment processor.</div></footer>
+
+
+<div class="modalback auth-back" id="authBack" onclick="if(event.target===this)closeAuth()">
+ <section class="auth-panel" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+  <div class="auth-topline"></div>
+  <div class="auth-head">
+   <div class="auth-brand"><span>LK</span><b>LEVARAGE<span>KING</span></b></div>
+   <button class="close" onclick="closeAuth()" aria-label="Close">✕</button>
+  </div>
+  <div class="auth-intro">
+   <div class="auth-eyebrow"><i class="dot"></i> CLIENT PORTAL</div>
+   <h3 id="authTitle">Welcome <span class="grad">back.</span></h3>
+   <p id="authSubtitle">Sign in to view your accounts and updates.</p>
+  </div>
+  <div class="auth-switch">
+   <button id="authLoginTab" class="active" onclick="setAuthMode('login')">Log in</button>
+   <button id="authRegisterTab" onclick="setAuthMode('register')">Create account</button>
+  </div>
+  <form id="authForm" onsubmit="submitAuth(event)">
+   <div id="registerFields" class="auth-fields" hidden>
+    <label>Full name<input id="authName" type="text" autocomplete="name" placeholder="Your full name"></label>
+    <label>Email address<input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com" required></label>
+    <label>Mobile number<input id="authPhone" type="tel" autocomplete="tel" placeholder="+350 0000 0000" required></label>
+    <label>Create password<input id="authPassword" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required></label>
+    <label>Confirm password<input id="authConfirm" type="password" autocomplete="new-password" minlength="8" placeholder="Enter your password again" required></label>
+   </div>
+   <div id="loginFields" class="auth-fields">
+    <label>Email or mobile number<input id="loginIdentity" type="text" autocomplete="username" placeholder="Email address or phone number" required></label>
+    <label>Password<input id="loginPassword" type="password" autocomplete="current-password" placeholder="Your password" required></label>
+   </div>
+   <div class="otp-choice">
+    <div class="otp-title"><b>OTP verification</b><small>Choose where you want your one-time code sent.</small></div>
+    <div class="otp-options">
+     <label class="otp-option"><input type="radio" name="otpChannel" value="email" checked><span class="otp-icon">✉</span><span><b>Email</b><small>Send code to email</small></span></label>
+     <label class="otp-option"><input type="radio" name="otpChannel" value="sms"><span class="otp-icon">▣</span><span><b>SMS</b><small>Send code to phone</small></span></label>
+     <label class="otp-option"><input type="radio" name="otpChannel" value="both"><span class="otp-icon">✦</span><span><b>Both</b><small>Email and SMS</small></span></label>
+    </div>
+   </div>
+   <div id="otpStep" class="otp-step" hidden>
+    <label>Verification code<input id="authOtp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="Enter your OTP"></label>
+    <p class="auth-hint">The live OTP service has not been connected yet. No code will be sent from this preview.</p>
+   </div>
+   <button class="auth-submit" id="authSubmit" type="submit">Continue securely <span>→</span></button>
+   <button class="auth-backlink" id="authBacklink" type="button" onclick="backToAuthDetails()" hidden>← Back</button>
+   <div id="authMessage" class="auth-message" role="status" aria-live="polite"></div>
+  </form>
+  <p class="auth-legal">Passwords will be securely hashed and OTPs will expire after a short period when live authentication is enabled.</p>
+ </section>
+</div>
+
+<div class="modalback" id="myAccountsBack" onclick="if(event.target===this)closeMyAccounts()">
+ <section class="account-panel" role="dialog" aria-modal="true" aria-labelledby="myAccountsTitle">
+  <div class="modalhead"><h3 id="myAccountsTitle">My accounts</h3><button class="close" onclick="closeMyAccounts()">✕</button></div>
+  <div class="account-tabs"><button id="purchasedTab" class="active" onclick="showAccountTab('purchased')">Purchased</button><button id="cartTab" onclick="showAccountTab('cart')">Cart / Pending</button></div>
+  <div id="accountList"></div>
+  <p class="modalnote">Purchased accounts will appear here after payment and account activation are connected. Pending selections are saved in this browser preview.</p>
+ </section>
+</div>
+
+<div class="modalback" id="modalBack" onclick="if(event.target===this)closeModal()"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modalhead"><h3 id="modalTitle">Account details</h3><button class="close" onclick="closeModal()">✕</button></div><div class="modalprice" id="modalPrice"></div><div class="rules" id="modalRules"></div><p class="modalnote" id="modalNote"></p><button class="continue" onclick="addToCart()">Add to pending cart</button><div class="toast" id="toast">Added to your pending cart. Checkout is not connected yet.</div></section></div>
+<script>
+const products={one:{title:'1-Step Challenge',sub:'One evaluation. One target. No time limit.',items:[['$10,000',80,'10%','3%','10%','50%'],['$25,000',190,'10%','3%','10%','50%'],['$50,000',290,'10%','3%','10%','50%'],['$100,000',360,'10%','3%','10%','50%'],['$200,000',870,'10%','3%','10%','50%']]},instant:{title:'Instant Funding',sub:'Choose your account and get started.',items:[['$5,000',160,'None','3%','10%','30%'],['$10,000',310,'None','3%','10%','30%'],['$25,000',660,'None','3%','10%','30%'],['$50,000',1290,'None','3%','10%','30%'],['$100,000',2550,'None','3%','10%','30%']]}};let current='one';
+function setType(type){current=type;document.getElementById('oneTab').classList.toggle('active',type==='one');document.getElementById('instantTab').classList.toggle('active',type==='instant');document.getElementById('oneTab').setAttribute('aria-selected',type==='one');document.getElementById('instantTab').setAttribute('aria-selected',type==='instant');render()}
+function render(){const p=products[current];document.getElementById('sectionTitle').textContent=p.title;document.getElementById('sectionSub').textContent=p.sub;document.getElementById('cards').innerHTML=p.items.map((x,i)=>`<article class="card ${i===2?'featured':''}">${i===2?'<span class="tag">POPULAR</span>':''}<div class="size">ACCOUNT SIZE</div><div class="amount">${x[0]}</div><div class="price">One-time fee</div><div class="features"><span class="pill">${x[2]} target</span><span class="pill">${x[3]} daily loss</span><span class="pill">${x[4]} max loss</span></div><button class="select" onclick="openModal(${i})">Select account · £${x[1].toLocaleString('en-GB')}</button></article>`).join('')}
+function openModal(i){selectedProductIndex=i;const x=products[current].items[i];document.getElementById('modalTitle').textContent=x[0]+' · '+products[current].title;document.getElementById('modalPrice').textContent='£'+x[1].toLocaleString('en-GB');const labels=[['Profit target',x[2]],['Daily loss limit',x[3]],['Maximum loss',x[4]],['Best day consistency',x[5]],['Trading period','Unlimited'],['Minimum trading days','None']];document.getElementById('modalRules').innerHTML=labels.map(a=>`<div class="rule"><small>${a[0]}</small><b>${a[1]}</b></div>`).join('');document.getElementById('modalNote').textContent=current==='one'?'One evaluation phase. No separate verification phase. Reward split and all account conditions require final verification before publication.':'No evaluation phase. Immediate activation is subject to final account provider, contract and eligibility terms.';document.getElementById('toast').classList.remove('show');document.getElementById('modalBack').classList.add('show')}
+
+let pendingCart=JSON.parse(localStorage.getItem('lkPendingCart')||'[]');
+let selectedProductIndex=0;
+function closeModal(){document.getElementById('modalBack').classList.remove('show')}
+function addToCart(){
+ const item=products[current].items[selectedProductIndex];
+ pendingCart.push({type:products[current].title,size:item[0],price:item[1]});localStorage.setItem('lkPendingCart',JSON.stringify(pendingCart));
+ document.getElementById('toast').classList.add('show');
+}
+function openMyAccounts(e){if(e)e.preventDefault();document.getElementById('myAccountsBack').classList.add('show');showAccountTab('purchased')}
+function closeMyAccounts(){document.getElementById('myAccountsBack').classList.remove('show')}
+function showAccountTab(tab){
+ document.getElementById('purchasedTab').classList.toggle('active',tab==='purchased');
+ document.getElementById('cartTab').classList.toggle('active',tab==='cart');
+ const list=document.getElementById('accountList');
+ if(tab==='purchased'){
+   list.innerHTML='<div class="empty-state">No purchased accounts yet.<br>Your active accounts will appear here after checkout and activation are connected.</div>';
+ }else if(!pendingCart.length){
+   list.innerHTML='<div class="empty-state">Your pending cart is empty.<br>Select an account to add it here.</div>';
+ }else{
+   list.innerHTML=pendingCart.map((item,i)=>`<div class="account-entry"><div><b>${item.size} · ${item.type}</b><small>Pending checkout · £${item.price.toLocaleString('en-GB')}</small></div><button class="cart-remove" onclick="removeFromCart(${i})">Remove</button></div>`).join('');
+ }
+}
+function removeFromCart(i){pendingCart.splice(i,1);localStorage.setItem('lkPendingCart',JSON.stringify(pendingCart));showAccountTab('cart')}
+
+let authMode='login';
+let authStage='details';
+function openAuth(e,mode='login'){if(e)e.preventDefault();document.getElementById('authBack').classList.add('show');setAuthMode(mode)}
+function closeAuth(){document.getElementById('authBack').classList.remove('show');resetAuthStage()}
+function setAuthMode(mode){
+ authMode=mode;
+ const reg=mode==='register';
+ document.getElementById('authLoginTab').classList.toggle('active',!reg);
+ document.getElementById('authRegisterTab').classList.toggle('active',reg);
+ document.getElementById('authTitle').innerHTML=reg?'Create your <span class="grad">account.</span>':'Welcome <span class="grad">back.</span>';
+ document.getElementById('authSubtitle').textContent=reg?'Register to manage your LevarageKing accounts.':'Sign in to view your accounts and updates.';
+ document.getElementById('authEmail').required=reg;
+ document.getElementById('authPhone').required=reg;
+ document.getElementById('authPassword').required=reg;
+ document.getElementById('authConfirm').required=reg;
+ document.getElementById('loginIdentity').required=!reg;
+ document.getElementById('loginPassword').required=!reg;
+ resetAuthStage();
+}
+function resetAuthStage(){
+ authStage='details';
+ document.getElementById('otpStep').hidden=true;
+ document.getElementById('registerFields').hidden=authMode!=='register';
+ document.getElementById('loginFields').hidden=authMode==='register';
+ document.getElementById('authSubmit').innerHTML='Continue securely <span>→</span>';
+ document.getElementById('authBacklink').hidden=true;
+ const msg=document.getElementById('authMessage');msg.classList.remove('show');msg.textContent='';
+}
+function backToAuthDetails(){resetAuthStage()}
+function submitAuth(e){
+ e.preventDefault();
+ const channel=document.querySelector('input[name="otpChannel"]:checked').value;
+ if(authStage==='details'){
+   if(authMode==='register'){
+     const p=document.getElementById('authPassword').value;
+     const c=document.getElementById('authConfirm').value;
+     if(p.length<8){showAuthMessage('Choose a password with at least 8 characters.');return}
+     if(p!==c){showAuthMessage('The passwords do not match.');return}
+   }
+   authStage='otp';
+   document.getElementById('registerFields').hidden=true;
+   document.getElementById('loginFields').hidden=true;
+   document.getElementById('otpStep').hidden=false;
+   document.getElementById('authSubmit').innerHTML='Verify code <span>→</span>';
+   document.getElementById('authBacklink').hidden=false;
+   showAuthMessage('Preview only: the '+(channel==='both'?'email and SMS':channel==='sms'?'SMS':'email')+' OTP delivery service is not connected yet. Connect the authentication backend before accepting real registrations.');
+ }else{
+   showAuthMessage('OTP verification cannot complete in this preview because no code is being sent. The live authentication service must be connected first.');
+ }
+}
+function showAuthMessage(message){const el=document.getElementById('authMessage');el.textContent=message;el.classList.add('show')}
+
+render();
+
+
+// Subtle floating particles, mouse-reactive cards and scroll reveals.
+(function(){
+ const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ if(!reduce){
+   const holder=document.getElementById('particles');
+   for(let i=0;i<18;i++){
+     const p=document.createElement('i');p.className='particle';
+     p.style.left=(Math.random()*100)+'vw';
+     p.style.bottom=(-10-Math.random()*30)+'px';
+     p.style.animationDuration=(13+Math.random()*18)+'s';
+     p.style.animationDelay=(-Math.random()*24)+'s';
+     p.style.setProperty('--drift',(Math.random()*120-60)+'px');
+     holder.appendChild(p);
+   }
+ }
+ const observer=new IntersectionObserver(entries=>entries.forEach(e=>{
+   if(e.isIntersecting){e.target.classList.add('visible');observer.unobserve(e.target)}
+ }),{threshold:.12});
+ document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
+ const cards=document.getElementById('cards');
+ cards.addEventListener('pointermove',e=>{
+   const card=e.target.closest('.card');if(!card)return;
+   const r=card.getBoundingClientRect();
+   card.style.setProperty('--mx',(e.clientX-r.left)+'px');
+   card.style.setProperty('--my',(e.clientY-r.top)+'px');
+ });
+ const oldRender=render;
+ render=function(){
+   oldRender();
+   document.querySelectorAll('.card').forEach((el,i)=>{
+     el.classList.add('reveal');
+     el.style.transitionDelay=(i*65)+'ms';
+     requestAnimationFrame(()=>el.classList.add('visible'));
+   });
+ };
+ render();
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();closeMyAccounts();closeAuth()}});
+})();
+
+
+// Track mouse, pen and finger movement across the page.
+(function(){
+ const root=document.documentElement;
+ let last=0;
+ function moveGlow(e){
+   const x=e.clientX ?? (e.touches&&e.touches[0]&&e.touches[0].clientX);
+   const y=e.clientY ?? (e.touches&&e.touches[0]&&e.touches[0].clientY);
+   if(x==null||y==null)return;
+   root.style.setProperty('--pointer-x',x+'px');
+   root.style.setProperty('--pointer-y',y+'px');
+   const now=Date.now();
+   if(now-last>24){
+     document.querySelectorAll('.card').forEach(card=>{
+       const r=card.getBoundingClientRect();
+       const inside=x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;
+       if(inside){
+         card.style.setProperty('--mx',(x-r.left)+'px');
+         card.style.setProperty('--my',(y-r.top)+'px');
+       }
+     });
+     last=now;
+   }
+ }
+ window.addEventListener('pointermove',moveGlow,{passive:true});
+ window.addEventListener('touchmove',moveGlow,{passive:true});
+ window.addEventListener('pointerdown',moveGlow,{passive:true});
+})();
+
+</script></body></html>
