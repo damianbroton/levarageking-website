@@ -180,7 +180,7 @@ header .back {
   justify-content:center;
   white-space:nowrap;
 }
-@media(max-width:760px){
+@media(max-width:850px){
   header .back-link,
   header .back {
     top:14px!important;
