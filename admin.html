@@ -8,17 +8,19 @@
 <section class="card" id="login"><h1>Private admin access</h1><p class="muted">Sign in using the account that has been granted admin access.</p><form id="loginForm"><label>Email</label><input id="email" type="email" name="email" autocomplete="username" required><label>Password</label><input id="password" type="password" name="password" autocomplete="current-password" required><button>Sign in</button></form><p id="loginMsg" class="muted"></p></section>
 <div id="app" hidden><div class="grid"><section class="card"><div class="muted">Total orders</div><div class="metric" id="totalOrders">—</div></section><section class="card"><div class="muted">Awaiting payment review</div><div class="metric" id="pendingOrders">—</div></section><section class="card"><div class="muted">Approved revenue</div><div class="metric" id="revenue">—</div></section></div><section class="card"><div class="row" style="justify-content:space-between"><div><h2>Customer orders</h2><p class="muted">Orders are visible only to authorised administrators and their owners.</p></div><button id="refresh">Refresh</button></div><div id="orders" class="muted">Loading…</div></section></div><p id="message" class="muted"></p></div>
 <script>
-const db=window.supabase.createClient("https://nkxlinsuqypxwztsykpq.supabase.co","sb_publishable_icNM84RMFTDk-uXVi3Fh_Q_XKRDK7uG",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-const $=id=>document.getElementById(id);let busy=false;
+const db=window.supabase.createClient("https://nkxlinsuqypxwztsykpq.supabase.co","sb_publishable_icNM84RMFTDk-uXVi3Fh_Q_XKRDK7uG",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}});
+const $=id=>document.getElementById(id);let busy=false;try{$("email").value=localStorage.getItem("lkAdminEmail")||"";}catch(e){}
 $("loginForm").addEventListener("submit",async e=>{
  e.preventDefault();
  const button=$("loginForm").querySelector('button[type="submit"],button:not([type])');
  if(button){button.disabled=true;button.textContent="Signing in…";}
  $("loginMsg").textContent="Signing in…";
  try{
-  const {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim().toLowerCase(),password:$("password").value});
+  const email=$("email").value.trim().toLowerCase();const {data,error}=await db.auth.signInWithPassword({email,password:$("password").value});
   if(error)throw error;
   if(!data.session)throw new Error("Sign-in completed but no session was returned. Please try again.");
+  try{localStorage.setItem("lkAdminEmail",email);}catch(e){}
+  $("password").value="";
   await boot();
  }catch(error){
   $("loginMsg").textContent=error.message||"Unable to sign in. Please try again.";
