@@ -251,3 +251,15 @@ header.lk-site-header nav.lk-main-nav > a.back-link {
     font-size:10px!important;
   }
 }
+
+
+.lk-page-tools {
+  display:flex;
+  justify-content:flex-end;
+  align-items:center;
+  gap:10px;
+  max-width:1160px;
+  margin:8px auto 0;
+  padding:0 20px;
+}
+.lk-page-tools:empty { display:none; }
