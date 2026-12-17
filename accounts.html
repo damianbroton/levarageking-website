@@ -6,6 +6,24 @@
 <style>
 :root{--bg:#08070d;--panel:#12101b;--panel2:#191526;--purple:#8d55ff;--purple2:#b18aff;--text:#f7f4ff;--muted:#a59db5;--line:#292238;--green:#73e0b0}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#2a174d 0,transparent 48%),var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}a{color:inherit;text-decoration:none}.wrap{max-width:1120px;margin:auto;padding:0 24px}.nav{height:76px;border-bottom:1px solid #ffffff12;display:flex;align-items:center;justify-content:space-between}.brand{font-weight:900;letter-spacing:.07em;font-size:20px}.brand span{color:var(--purple2)}.navright{display:flex;gap:22px;align-items:center;color:var(--muted);font-size:13px}.navright a:hover{color:white}.login{border:1px solid var(--line);padding:10px 15px;border-radius:10px;color:white}.hero{text-align:center;padding:64px 0 34px}.eyebrow{display:inline-flex;gap:8px;align-items:center;border:1px solid #6840a5;background:#24163b;color:#d9c6ff;border-radius:100px;padding:6px 12px;font-size:11px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}.dot{width:7px;height:7px;background:var(--green);border-radius:50%}h1{font-size:clamp(38px,6vw,66px);line-height:1.02;letter-spacing:-.055em;margin:20px 0 13px}.grad{background:linear-gradient(90deg,#fff,#b991ff 60%,#8751ff);-webkit-background-clip:text;background-clip:text;color:transparent}.hero p{color:var(--muted);max-width:520px;margin:0 auto;font-size:15px}.switch{display:flex;justify-content:center;gap:7px;margin:32px auto 28px;background:#100d18;border:1px solid var(--line);padding:5px;border-radius:13px;width:max-content}.switch button{border:0;background:transparent;color:var(--muted);padding:12px 22px;border-radius:9px;font-weight:750;cursor:pointer}.switch button.active{background:linear-gradient(120deg,#7440d5,#9b65ff);color:white;box-shadow:0 5px 22px #8d55ff35}.sectionhead{display:flex;justify-content:space-between;align-items:end;margin:22px 0 15px}.sectionhead h2{margin:0;font-size:22px;letter-spacing:-.03em}.sectionhead small{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px;max-width:980px;margin:0 auto}.card{grid-column:span 2;text-align:center;background:linear-gradient(145deg,#171322,#100e17);border:1px solid var(--line);border-radius:17px;padding:21px;position:relative;overflow:hidden;transition:.2s}.card:hover{transform:translateY(-3px);border-color:#8054c9;box-shadow:0 12px 35px #0007}.card:nth-child(4){grid-column:2 / span 2}.card:nth-child(5){grid-column:4 / span 2}.card.featured{border-color:#8956e5;background:linear-gradient(145deg,#24183a,#110e19)}.tag{position:absolute;right:15px;top:15px;font-size:9px;letter-spacing:.1em;color:#d7c2ff;background:#41276a;padding:5px 8px;border-radius:50px;font-weight:900}.size{font-size:13px;color:var(--muted);font-weight:700}.amount{font-size:34px;font-weight:850;letter-spacing:-.05em;margin:5px 0 1px}.price{color:var(--muted);font-size:12px}.features{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;margin:17px 0 18px}.pill{border:1px solid var(--line);border-radius:7px;padding:5px 8px;font-size:10px;color:#c9c1d6}.select{width:100%;border:0;border-radius:10px;padding:12px;background:linear-gradient(110deg,#7543d7,#9b67ff);color:white;font-weight:800;cursor:pointer}.select:hover{filter:brightness(1.12)}.trust{display:flex;justify-content:center;gap:26px;flex-wrap:wrap;color:var(--muted);font-size:11px;padding:28px 0 48px}.trust span:before{content:'✓';color:var(--green);margin-right:7px}.fine{border-top:1px solid var(--line);padding:18px 0 30px;color:#81798e;font-size:10px;text-align:center}.fine strong{color:#b9b0c9}.modalback{position:fixed;inset:0;background:#05030bd9;display:none;align-items:center;justify-content:center;padding:18px;z-index:5}.modalback.show{display:flex}.modal{width:min(520px,100%);background:#15111f;border:1px solid #493468;border-radius:18px;padding:25px;box-shadow:0 25px 90px #000b;max-height:90vh;overflow:auto}.modalhead{display:flex;justify-content:space-between;align-items:center}.modal h3{margin:0;font-size:23px}.close{border:1px solid var(--line);background:#211b2e;color:white;border-radius:8px;padding:6px 10px;cursor:pointer}.modalprice{font-size:35px;font-weight:900;margin:8px 0 14px}.rules{display:grid;grid-template-columns:1fr 1fr;gap:9px}.rule{background:#211b2d;padding:11px;border-radius:10px}.rule small{display:block;color:var(--muted);font-size:10px}.rule b{font-size:15px}.modalnote{font-size:11px;color:var(--muted);margin:16px 0}.continue{position:sticky;bottom:0;z-index:3;display:block;width:100%;padding:15px;margin-top:14px;background:#4b2d70;border:1px solid #9a70c4;color:#fff;border-radius:10px;font-weight:900;font-size:15px;cursor:pointer;box-shadow:0 -8px 22px #15111f,0 5px 18px #0008}.toast{display:none;margin-top:10px;padding:10px;border-radius:9px;background:#192a25;color:#a7f0d0;font-size:12px}.toast.show{display:block}@media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr)}.navright{gap:12px}.navright a:not(.login){display:none}.hero{padding-top:48px}}@media(max-width:520px){.wrap{padding:0 15px}.grid{grid-template-columns:1fr 1fr;gap:9px}.card{padding:15px}.amount{font-size:27px}.switch button{padding:11px 15px}.sectionhead{display:block}.sectionhead small{display:block;margin-top:4px}.brand{font-size:17px}.nav{height:66px}}
 
+
+/* Simple, accessible multi-account basket */
+.challenge-basket{margin:28px auto 42px;padding:24px;border:1px solid #6d4a9d;border-radius:18px;background:linear-gradient(145deg,#191329f2,#100d18f2);box-shadow:0 20px 55px #0006;scroll-margin-top:100px}
+.basket-head{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;margin-bottom:18px}
+.basket-head h2{font-size:21px;margin:6px 0}.basket-head p,.basket-access-note{color:var(--muted);font-size:12px;margin:4px 0 0}
+.basket-count{flex:0 0 auto;padding:7px 11px;border:1px solid #7652a4;border-radius:30px;background:#281a3c;color:#e5d6ff;font-size:12px;font-weight:850}
+.basket-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:14px;align-items:center;padding:13px 0;border-top:1px solid #ffffff15}
+.basket-row b{display:block;font-size:13px}.basket-row small{color:var(--muted);font-size:11px}
+.qty-control{display:flex;align-items:center;gap:9px}
+.qty-control button,.basket-remove{width:34px;height:34px;border:1px solid #5b4278;border-radius:9px;background:#241a32;color:white;font-size:18px;cursor:pointer}
+.qty-control button:disabled{opacity:.35;cursor:not-allowed}.qty-control output{min-width:16px;text-align:center;font-weight:850}
+.basket-line-total{min-width:70px;text-align:right;font-size:13px;font-weight:850}
+.basket-remove{width:auto;height:auto;padding:7px 9px;font-size:11px}
+.basket-footer{display:flex;justify-content:space-between;align-items:center;gap:16px;border-top:1px solid #ffffff20;padding-top:18px;margin-top:8px}
+.basket-footer small,.basket-footer strong,.basket-hint{display:block}.basket-footer small{color:var(--muted);font-size:10px;font-weight:800;letter-spacing:.1em}.basket-footer strong{font-size:26px;margin:3px 0}.basket-hint{color:var(--muted);font-size:10px}
+#basketCheckout{max-width:290px}#basketCheckout:disabled{opacity:.4;cursor:not-allowed;filter:grayscale(.4)}
+@media(max-width:600px){.challenge-basket{padding:17px}.basket-row{grid-template-columns:minmax(0,1fr) auto;gap:8px}.basket-line-total{grid-column:1;grid-row:2;text-align:left}.basket-remove{grid-column:2;grid-row:2}.basket-footer{align-items:stretch;flex-direction:column}.basket-footer #basketCheckout{width:100%;max-width:none}.basket-head h2{font-size:18px}}
+
 /* Motion-rich visual layer */
 :root{scroll-behavior:smooth}
 body{overflow-x:hidden;background:
@@ -192,6 +210,12 @@ html{scroll-behavior:smooth;scroll-padding-top:100px}
 <main class="wrap"><section class="hero reveal"><div class="eyebrow"><i class="dot"></i> YOUR NEXT TRADING CHALLENGE</div><h1>Choose your <span class="grad">account.</span></h1><p>Pick your account size. Select your challenge. Focus on the trading.</p>
 <div class="switch" role="tablist" aria-label="Account type"><button id="oneTab" class="active" onclick="setType('one')" role="tab" aria-selected="true">1-Step Challenge</button><button id="instantTab" onclick="setType('instant')" role="tab" aria-selected="false">Instant Funding</button></div></section>
 <section id="accounts" class="reveal"><div class="sectionhead"><h2 id="sectionTitle">1-Step Challenge</h2><small id="sectionSub">One evaluation. One target. No time limit.</small></div><div class="grid" id="cards"></div></section>
+<section id="challengeBasket" class="challenge-basket" aria-labelledby="basketTitle">
+ <div class="basket-head"><div><span class="selection-kicker">YOUR SHOPPING BASKET</span><h2 id="basketTitle">Your 1-Step Challenge accounts</h2><p>Add between 1 and 5 accounts. Mix and match account sizes.</p></div><span class="basket-count" id="basketCount" aria-live="polite">0 / 5</span></div>
+ <div id="basketItems"><div class="empty-state">Your basket is empty. Choose a 1-Step Challenge account above to get started.</div></div>
+ <div class="basket-footer"><div><small>ORDER TOTAL</small><strong id="basketTotal">£0</strong><span id="basketRemaining" class="basket-hint">Choose at least 1 account to continue.</span></div><button id="basketCheckout" class="selection-continue" type="button" disabled onclick="checkoutChallengeBasket()">Continue to checkout <span>→</span></button></div>
+ <p class="basket-access-note">You can change quantities or remove accounts before checkout. Maximum 5 accounts per order.</p>
+</section>
 <section id="selectionPanel" class="selection-panel" hidden aria-live="polite">
  <div class="selection-top"><span class="selection-kicker">YOUR SELECTION</span><span class="selection-check">✓ Selected</span></div>
  <div><h2 id="selectionName">Account selected</h2><p id="selectionDescription">Review your account before continuing.</p></div>
@@ -272,7 +296,53 @@ html{scroll-behavior:smooth;scroll-padding-top:100px}
 <script>
 const products={one:{title:'1-Step Challenge',sub:'One evaluation. One target. No time limit.',items:[['$10,000',80,'10%','3%','10%','50%'],['$25,000',190,'10%','3%','10%','50%'],['$50,000',290,'10%','3%','10%','50%'],['$100,000',360,'10%','3%','10%','50%'],['$200,000',870,'10%','3%','10%','50%']]},instant:{title:'Instant Funding',sub:'Choose your account and get started.',items:[['$5,000',160,'None','3%','10%','30%'],['$10,000',310,'None','3%','10%','30%'],['$25,000',660,'None','3%','10%','30%'],['$50,000',1290,'None','3%','10%','30%'],['$100,000',2550,'None','3%','10%','30%']]}};let current='one';
 function setType(type){current=type;document.getElementById('oneTab').classList.toggle('active',type==='one');document.getElementById('instantTab').classList.toggle('active',type==='instant');document.getElementById('oneTab').setAttribute('aria-selected',type==='one');document.getElementById('instantTab').setAttribute('aria-selected',type==='instant');render()}
-function render(){const p=products[current];document.getElementById('sectionTitle').textContent=p.title;document.getElementById('sectionSub').textContent=p.sub;document.getElementById('cards').innerHTML=p.items.map((x,i)=>`<article class="card ${i===2?'featured':''}">${i===2?'<span class="tag">POPULAR</span>':''}<div class="size">ACCOUNT SIZE</div><div class="amount">${x[0]}</div><div class="price">One-time fee</div><div class="features"><span class="pill">${x[2]} target</span><span class="pill">${x[3]} daily loss</span><span class="pill">${x[4]} max loss</span></div><button class="select" onclick="selectAccount(${i})">Select account · £${x[1].toLocaleString('en-GB')}</button></article>`).join('')}
+function render(){const p=products[current];document.getElementById('sectionTitle').textContent=p.title;document.getElementById('sectionSub').textContent=p.sub;document.getElementById('challengeBasket').hidden=current!=='one';document.getElementById('cards').innerHTML=p.items.map((x,i)=>`<article class="card ${i===2?'featured':''}">${i===2?'<span class="tag">POPULAR</span>':''}<div class="size">ACCOUNT SIZE</div><div class="amount">${x[0]}</div><div class="price">One-time fee</div><div class="features"><span class="pill">${x[2]} target</span><span class="pill">${x[3]} daily loss</span><span class="pill">${x[4]} max loss</span></div><button class="select" onclick="${current==='one'?'addChallengeToBasket('+i+')':'selectAccount('+i+')'}">${current==='one'?'Add to basket':'Select account'} · £${x[1].toLocaleString('en-GB')}</button></article>`).join('');if(current==='one')renderChallengeBasket();}
+
+let challengeBasket=[];try{challengeBasket=JSON.parse(localStorage.getItem('lkChallengeBasket')||'[]')}catch(e){challengeBasket=[]}
+function saveChallengeBasket(){try{localStorage.setItem('lkChallengeBasket',JSON.stringify(challengeBasket))}catch(e){alert('Your browser could not save the basket. Please check your browser storage settings.');}}
+function addChallengeToBasket(index){
+ const item=products.one.items[index];const total=challengeBasket.reduce((n,x)=>n+x.qty,0);
+ if(total>=5){alert('You can purchase a maximum of 5 challenge accounts in one order.');return;}
+ const existing=challengeBasket.find(x=>x.size===item[0]);
+ if(existing)existing.qty++;else challengeBasket.push({type:'1-Step Challenge',size:item[0],price:item[1],qty:1});
+ saveChallengeBasket();renderChallengeBasket();
+ document.getElementById('challengeBasket').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function changeBasketQty(index,delta){
+ const row=challengeBasket[index];if(!row)return;
+ const total=challengeBasket.reduce((n,x)=>n+x.qty,0);
+ if(delta>0&&total>=5){alert('The basket limit is 5 accounts.');return;}
+ row.qty+=delta;if(row.qty<=0)challengeBasket.splice(index,1);
+ saveChallengeBasket();renderChallengeBasket();
+}
+function removeBasketItem(index){challengeBasket.splice(index,1);saveChallengeBasket();renderChallengeBasket()}
+function renderChallengeBasket(){
+ const holder=document.getElementById('basketItems');if(!holder)return;
+ const count=challengeBasket.reduce((n,x)=>n+x.qty,0);
+ const total=challengeBasket.reduce((n,x)=>n+x.qty*x.price,0);
+ document.getElementById('basketCount').textContent=count+' / 5';
+ document.getElementById('basketTotal').textContent='£'+total.toLocaleString('en-GB');
+ document.getElementById('basketRemaining').textContent=count===0?'Choose at least 1 account to continue.':count===5?'Maximum reached — you can remove an account to change your basket.':(5-count)+' more '+(5-count===1?'account':'accounts')+' available.';
+ document.getElementById('basketCheckout').disabled=count<1||count>5;
+ if(!count){holder.innerHTML='<div class="empty-state">Your basket is empty. Choose a 1-Step Challenge account above to get started.</div>';return;}
+ holder.innerHTML=challengeBasket.map((x,i)=>'<div class="basket-row"><div><b>'+x.size+' · 1-Step Challenge</b><small>£'+x.price.toLocaleString('en-GB')+' per account</small></div><div class="qty-control"><button type="button" aria-label="Remove one '+x.size+' account" onclick="changeBasketQty('+i+',-1)">−</button><output aria-label="Quantity">'+x.qty+'</output><button type="button" aria-label="Add one '+x.size+' account" '+(count>=5?'disabled':'')+' onclick="changeBasketQty('+i+',1)">+</button></div><div class="basket-line-total">£'+(x.price*x.qty).toLocaleString('en-GB')+'</div><button type="button" class="basket-remove" onclick="removeBasketItem('+i+')">Remove</button></div>').join('');
+}
+async function checkoutChallengeBasket(){
+ const count=challengeBasket.reduce((n,x)=>n+x.qty,0);if(count<1||count>5)return;
+ const total=challengeBasket.reduce((n,x)=>n+x.qty*x.price,0);
+ const sizeSummary=challengeBasket.map(x=>x.size+' × '+x.qty).join(', ');
+ const selection={type:'1-Step Challenge',size:sizeSummary,price:total,quantity:count,items:challengeBasket.map(x=>({...x})),selectedAt:new Date().toISOString()};
+ try{localStorage.setItem('lkSelectedAccount',JSON.stringify(selection));localStorage.setItem('lkCheckoutCart',JSON.stringify(selection.items));}
+ catch(e){alert('Your browser could not save this order. Please check your browser storage settings.');return;}
+ try{
+  const client=window.supabase.createClient("https://nkxlinsuqypxwztsykpq.supabase.co","sb_publishable_icNM84RMFTDk-uXVi3fH_Q_XKRDK7uG",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  const {data,error}=await client.auth.getSession();if(error)throw error;
+  const params=new URLSearchParams({type:selection.type,size:selection.size,price:String(total),quantity:String(count)});
+  if(data.session)window.location.href='./payment-methods.html?'+params.toString();
+  else window.location.href='./login.html?intent=checkout';
+ }catch(e){alert('We could not verify your sign-in status. Please try again.');console.error(e)}
+}
+
 function selectAccount(i){
  const item=products[current].items[i];
  const selection={type:products[current].title,size:item[0],price:item[1],selectedAt:new Date().toISOString()};
@@ -378,7 +448,7 @@ function submitAuth(e){
 }
 function showAuthMessage(message){const el=document.getElementById('authMessage');el.textContent=message;el.classList.add('show')}
 
-render();
+render();renderChallengeBasket();
 
 
 // Subtle floating particles, mouse-reactive cards and scroll reveals.
