@@ -334,3 +334,29 @@ header.lk-site-header nav.lk-main-nav > a.back-link {
 
 /* Keep the requested navigation labels consistent across the site. */
 header.lk-site-header nav.lk-main-nav > a { text-transform:uppercase!important; }
+
+
+/* Only the link for the current page receives the highlighted treatment.
+   Touch/focus states must not look like additional active pages. */
+header.lk-site-header nav.lk-main-nav > a:not([aria-current="page"]):focus,
+header.lk-site-header nav.lk-main-nav > a:not([aria-current="page"]):focus-visible,
+header.lk-site-header nav.lk-main-nav > a:not([aria-current="page"]):active {
+  color:inherit!important;
+  background:transparent!important;
+  border-color:transparent!important;
+  box-shadow:none!important;
+  font-weight:inherit!important;
+  outline:none!important;
+}
+header.lk-site-header nav.lk-main-nav > a:not([aria-current="page"])::after {
+  content:none!important;
+  display:none!important;
+}
+header.lk-site-header nav.lk-main-nav > a[aria-current="page"] {
+  color:#fff!important;
+  background:linear-gradient(110deg,rgba(137,82,255,.25),rgba(70,174,255,.12))!important;
+  border:1px solid rgba(177,137,255,.72)!important;
+  border-radius:9px!important;
+  box-shadow:0 0 0 1px rgba(157,111,255,.12),0 0 20px rgba(137,82,255,.22)!important;
+  font-weight:800!important;
+}
