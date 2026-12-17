@@ -579,3 +579,61 @@ header.lk-site-header nav.lk-main-nav > a.login[hidden] { display:none!important
     white-space:nowrap!important; text-align:center!important;
   }
 }
+
+
+/* Approved desktop header: logo left, compact centred nav, client badge right.
+   Mobile rules above remain unchanged. */
+@media (min-width: 901px) {
+  header.lk-site-header {
+    display:flex!important;
+    flex-flow:row nowrap!important;
+    align-items:center!important;
+    justify-content:space-between!important;
+    gap:clamp(16px,2vw,32px)!important;
+    width:100%!important;
+    max-width:none!important;
+    padding:12px clamp(24px,3.2vw,48px)!important;
+    box-sizing:border-box!important;
+  }
+  header.lk-site-header > .brand {
+    order:1!important;
+    flex:0 0 auto!important;
+    margin:0 auto 0 0!important;
+  }
+  header.lk-site-header nav.lk-main-nav {
+    order:2!important;
+    display:flex!important;
+    flex:0 1 auto!important;
+    width:auto!important;
+    min-width:0!important;
+    margin:0 auto!important;
+    padding:0!important;
+    align-items:center!important;
+    justify-content:center!important;
+    gap:0!important;
+    white-space:nowrap!important;
+    overflow:visible!important;
+  }
+  header.lk-site-header nav.lk-main-nav > a {
+    flex:0 0 auto!important;
+    padding:10px clamp(12px,1.35vw,20px)!important;
+    text-align:center!important;
+    white-space:nowrap!important;
+  }
+  header.lk-site-header nav.lk-main-nav > a:not(:last-child) {
+    border-right:1px solid rgba(75,190,255,.82)!important;
+    border-radius:0!important;
+    box-shadow:none!important;
+  }
+  header.lk-site-header nav.lk-main-nav > a[aria-current="page"] {
+    border:1px solid rgba(177,137,255,.9)!important;
+    border-radius:10px!important;
+    box-shadow:0 0 16px rgba(137,82,255,.28)!important;
+  }
+  header.lk-site-header > .lk-client-identity {
+    order:3!important;
+    flex:0 0 auto!important;
+    margin:0 0 0 auto!important;
+    max-width:24vw!important;
+  }
+}
