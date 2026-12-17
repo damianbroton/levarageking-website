@@ -124,18 +124,21 @@ async function loadCustomer(){
  const user=data.session.user;
  document.getElementById("customerEmail").textContent=user.email||"Not available";
  document.getElementById("customerName").textContent=user.user_metadata?.full_name||user.user_metadata?.name||"Customer";
- renderLocalOrders(user.email||"");
+ await renderSupabaseOrders(user);
  if(location.hash==="#my-orders")setTimeout(()=>document.getElementById("my-orders").scrollIntoView({behavior:"smooth",block:"center"}),350);
 }
-function renderLocalOrders(email){
+async function renderSupabaseOrders(user){
  const target=document.getElementById("orderHistory");
- let orders=[];try{orders=JSON.parse(localStorage.getItem("lkDemoPendingOrders")||"[]")}catch(e){}
- const mine=orders.filter(order=>(order.email||"").trim().toLowerCase()===email.trim().toLowerCase()).sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
- if(!mine.length){target.innerHTML='<p class="order-empty">No checkout submissions found for this account yet. Orders submitted in this browser will appear here.</p>';return;}
- target.innerHTML=mine.map(order=>{
-  const amount=Number(order.price);const price=Number.isFinite(amount)?"£"+amount.toLocaleString("en-GB"):"";
-  const date=order.createdAt?new Date(order.createdAt).toLocaleDateString():"";
-  return '<div class="order-row"><div><b>'+escapeOrder(order.size)+' · '+escapeOrder(order.type)+'</b><small>'+price+(date?' · '+date:'')+' · '+escapeOrder(order.order||"Order submitted")+'</small></div><span class="order-pending">PENDING REVIEW</span></div>';
+ target.innerHTML='<p class="order-empty">Loading your shared order history…</p>';
+ const {data:orders,error}=await db.from("lk_orders").select("id,order_number,status,total_gbp,created_at,payment_method,lk_order_items(account_type,account_size,quantity,line_total_gbp)").eq("user_id",user.id).order("created_at",{ascending:false});
+ if(error){target.innerHTML='<p class="order-empty">Order history is not available yet. The shared order database may not have been installed.</p>';throw error}
+ if(!orders?.length){target.innerHTML='<p class="order-empty">No orders have been submitted for this account yet.</p>';return}
+ target.innerHTML=orders.map(order=>{
+  const price="£"+Number(order.total_gbp||0).toLocaleString("en-GB",{minimumFractionDigits:2,maximumFractionDigits:2});
+  const date=order.created_at?new Date(order.created_at).toLocaleDateString():"";
+  const status=String(order.status||"pending_payment").replaceAll("_"," ").toUpperCase();
+  const lines=(order.lk_order_items||[]).map(item=>escapeOrder(item.account_size)+" × "+item.quantity).join(", ");
+  return '<div class="order-row"><div><b>'+escapeOrder(lines||"Account order")+'</b><small>'+price+(date?' · '+date:'')+' · '+escapeOrder(order.order_number)+'</small></div><span class="order-pending">'+escapeOrder(status)+'</span></div>';
  }).join("");
 }
 function escapeOrder(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
