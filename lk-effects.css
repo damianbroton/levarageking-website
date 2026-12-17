@@ -74,6 +74,15 @@ nav a[aria-current="page"]::after,
 }
 
 
+/* Slow neon orbit around the complete LevarageKing logo */
+@property --lk-logo-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+@keyframes lkLogoBorderOrbit {
+  to { --lk-logo-angle: 360deg; }
+}
 /* Unified LevarageKing header logo treatment across every page */
 header .brand,
 header .logo,
@@ -84,9 +93,9 @@ header .logo,
   gap:8px;
   min-height:42px;
   padding:7px 13px!important;
-  border:1px solid rgba(177,137,255,.72)!important;
+  border:1.5px solid transparent!important;
   border-radius:11px!important;
-  background:linear-gradient(135deg,rgba(137,82,255,.20),rgba(70,174,255,.10))!important;
+  background:linear-gradient(135deg,rgba(137,82,255,.20),rgba(70,174,255,.10)) padding-box,conic-gradient(from var(--lk-logo-angle),#7040c9 0deg,#b98cff 65deg,#65dfff 125deg,#7040c9 190deg,#d9c5ff 260deg,#7040c9 360deg) border-box!important;
   color:#f8f4ff!important;
   font-family:"Space Grotesk",Inter,ui-sans-serif,system-ui,sans-serif!important;
   font-size:17px!important;
@@ -97,7 +106,7 @@ header .logo,
   text-shadow:0 0 15px rgba(173,133,255,.28);
   box-shadow:0 0 0 1px rgba(157,111,255,.12),0 0 22px rgba(137,82,255,.20),inset 0 1px rgba(255,255,255,.10)!important;
   white-space:nowrap;
-  animation:none!important;
+  animation:lkLogoBorderOrbit 9s linear infinite!important;
   transform:none!important;
   filter:none!important;
 }
