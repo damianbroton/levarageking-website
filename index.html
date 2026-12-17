@@ -237,8 +237,28 @@ footer{padding:25px 0 35px;color:#81798e;font-size:10px;line-height:1.8;text-ali
 .image-tile:hover{transform:translateY(-4px);border-color:#c3a0ff;box-shadow:inset 0 0 34px #9b69ff18,0 18px 38px #0005,0 0 22px #55caff1b}
 .image-tile:hover:before{transform:translateX(110%)}
 .image-tile span{position:relative;z-index:1;bottom:auto;left:auto;font:700 clamp(16px,2vw,20px) "Space Grotesk",sans-serif;letter-spacing:.02em;color:#fff;text-shadow:0 0 22px #b58aff55}
+
+/* Photo-backed text cards: explicit mobile and desktop rendering. */
+.image-ribbon .ribbon-track{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:13px!important}
+.image-ribbon .image-tile{height:170px!important;min-height:170px!important;padding:0!important;display:flex!important;align-items:flex-end!important;justify-content:center!important;position:relative!important;overflow:hidden!important;background:#11101d!important}
+.image-ribbon .image-tile img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;opacity:.72!important;filter:saturate(.88) contrast(1.05)!important;transition:transform .65s ease,opacity .45s ease!important;z-index:0!important}
+.image-ribbon .image-tile:after{content:""!important;position:absolute!important;inset:0!important;background:linear-gradient(180deg,rgba(8,7,17,.08) 8%,rgba(8,7,17,.28) 40%,rgba(8,7,17,.94) 100%)!important;z-index:1!important;pointer-events:none!important}
+.image-ribbon .image-tile:before{z-index:2!important}
+.image-ribbon .image-tile span{position:relative!important;z-index:3!important;display:block!important;width:100%!important;padding:18px 12px!important;text-align:center!important;font:700 clamp(15px,1.8vw,19px) "Space Grotesk",sans-serif!important;letter-spacing:.01em!important;color:#fff!important;text-shadow:0 2px 14px #000!important}
+.image-ribbon .image-tile:hover img{transform:scale(1.07)!important;opacity:.9!important}
+@media(max-width:850px){
+ .image-ribbon .ribbon-track{grid-template-columns:1fr!important;gap:12px!important}
+ .image-ribbon .image-tile{height:155px!important;min-height:155px!important;width:100%!important}
+ .image-ribbon .image-tile span{font-size:18px!important;padding:16px 12px!important}
+}
+@media(max-width:600px){
+ .image-ribbon{width:calc(100% - 30px)!important;margin:8px auto 42px!important;padding:15px!important}
+ .image-ribbon .ribbon-track{grid-template-columns:minmax(0,1fr)!important}
+ .image-ribbon .image-tile{height:150px!important;min-height:150px!important}
+}
+
 </style>
-<link rel="stylesheet" href="lk-effects.css?v=26">
+<link rel="stylesheet" href="lk-effects.css?v=27">
 </head>
 <body>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -280,9 +300,9 @@ footer{padding:25px 0 35px;color:#81798e;font-size:10px;line-height:1.8;text-ali
 <section class="image-ribbon" aria-label="Inside the LevarageKing experience">
  <div class="ribbon-heading"><span>THE LEVARAGEKING WORLD</span><b>Built for people who think bigger.</b></div>
  <div class="ribbon-track">
-  <article class="image-tile"><span>Your account</span></article>
-  <article class="image-tile"><span>Traded by our experts</span></article>
-  <article class="image-tile"><span>Everyone gets paid</span></article>
+  <article class="image-tile"><img src="https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=1000&q=85" alt="Trading account and financial planning"><span>Your account</span></article>
+  <article class="image-tile"><img src="https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1000&q=85" alt="Professional team collaborating"><span>Traded by our experts</span></article>
+  <article class="image-tile"><img src="https://images.unsplash.com/photo-1559526324-4b87b5e36e44?auto=format&fit=crop&w=1000&q=85" alt="Financial results and business growth"><span>Everyone gets paid</span></article>
  </div>
 </section>
 <section class="section" id="about"><div class="wrap reveal">
