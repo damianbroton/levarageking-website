@@ -331,3 +331,6 @@ header.lk-site-header nav.lk-main-nav > a.back-link {
     padding-right:2px!important;
   }
 }
+
+/* Keep the requested navigation labels consistent across the site. */
+header.lk-site-header nav.lk-main-nav > a { text-transform:uppercase!important; }
