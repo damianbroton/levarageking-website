@@ -199,7 +199,8 @@ html{scroll-behavior:smooth;scroll-padding-top:100px}
 @keyframes selectionIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:520px){.selection-panel{padding:17px}.selection-bottom{align-items:flex-start;flex-direction:column}.selection-continue{width:100%}}
 </style>
-</style></head>
+</style><link rel="stylesheet" href="lk-effects.css?v=1">
+</head>
 <body class="page-accounts"><div class="ambient a"></div><div class="ambient b"></div><div id="particles" aria-hidden="true"></div><header class="wrap nav"><a class="brand" href="./index.html">LEVARAGE<span>KING</span></a><nav class="navright" aria-label="Main navigation">
 <a href="./index.html">Home</a>
 <a href="./accounts.html" aria-current="page">Accounts</a>
@@ -546,4 +547,5 @@ function lkGoBack(event){
  db.auth.onAuthStateChange((_event,session)=>renderClient(session));
 })();
 </script>
+<script src="lk-effects.js?v=1" defer></script>
 </body></html>
