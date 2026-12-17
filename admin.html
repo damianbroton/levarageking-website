@@ -34,6 +34,17 @@ async function loadOrders(){
   return '<article class="order"><div class="row" style="justify-content:space-between"><div><h3>'+esc(o.order_number)+' · '+esc(o.customer_name)+'</h3><div class="muted">'+esc(o.customer_email)+' · '+new Date(o.created_at).toLocaleString()+'</div></div><span class="pill">'+esc(o.status.replaceAll("_"," ").toUpperCase())+'</span></div>'+itemCards+'<p><b>'+money(o.total_gbp)+'</b> · '+esc(o.payment_method||"Payment method not recorded")+(o.transfer_reference?" · Ref: "+esc(o.transfer_reference):"")+'</p><label>Admin note</label><input id="note-'+o.id+'" value="'+esc(o.admin_note||"")+'" placeholder="Internal note"><div class="row"><select id="status-'+o.id+'"><option value="pending_payment">Pending payment</option><option value="payment_submitted">Payment submitted</option><option value="approved">Payment verified</option><option value="rejected">Rejected</option><option value="fulfilled">Fulfilled</option></select><button onclick="updateOrder(\''+o.id+'\')">Save order status</button></div></article>';
  }).join(""):'<p class="muted">No orders have been submitted.</p>';
  rows.forEach(o=>{const el=$("status-"+o.id);if(el)el.value=o.status});
+ for(const o of rows){
+  for(const i of (o.lk_order_items||[])){
+   const {data:assigned}=await db.from("lk_trading_accounts").select("*").eq("order_item_id",i.id).order("account_number_in_order");
+   (assigned||[]).forEach(x=>{
+    const key=o.id+"_"+i.id+"_"+x.account_number_in_order;
+    const values={login:x.trading_login,pass:x.trading_password,server:x.trading_server,target:x.profit_target_pct,daily:x.daily_loss_limit_pct,maxloss:x.max_loss_limit_pct,consistency:x.consistency_rule_pct,days:x.minimum_trading_days,start:x.starting_balance,balance:x.current_balance,equity:x.current_equity,profit:x.total_profit,loss:x.total_loss,trades:x.trades_count,wins:x.winning_trades,losses:x.losing_trades,pnote:x.performance_note};
+    Object.entries(values).forEach(([k,v])=>{const el=$(k+"-"+key);if(el&&v!=null)el.value=v});
+    const st=$("astatus-"+key);if(st)st.value=x.account_status||"awaiting_assignment";
+   });
+  }
+ }
  $("message").textContent="Loaded "+rows.length+" order(s).";busy=false;
 }
 function numOrNull(id){const v=$(id).value;return v===""?null:Number(v)}
