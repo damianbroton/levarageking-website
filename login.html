@@ -102,7 +102,17 @@ function showLoggedIn(session){
  $("authArea").classList.add("hidden");
  $("resetArea").classList.add("hidden");
  $("loggedIn").classList.remove("hidden");
- window.location.assign("customer-dashboard.html");
+ const params=new URLSearchParams(window.location.search);
+ if(params.get("intent")==="checkout"){
+  let selected=null;
+  try{selected=JSON.parse(localStorage.getItem("lkSelectedAccount")||"null")}catch(e){}
+  if(selected&&selected.type&&selected.size&&Number.isFinite(Number(selected.price))){
+   const checkout=new URLSearchParams({type:selected.type,size:selected.size,price:String(selected.price)});
+   window.location.replace("payment-methods.html?"+checkout.toString());
+   return;
+  }
+ }
+ window.location.replace("customer-dashboard.html");
 }
 function showAuth(){$("authArea").classList.remove("hidden");$("loggedIn").classList.add("hidden")}
 $("loginTab").addEventListener("click",()=>setMode("login"));$("registerTab").addEventListener("click",()=>setMode("register"));
