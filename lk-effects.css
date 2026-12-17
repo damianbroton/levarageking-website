@@ -72,3 +72,44 @@ nav a[aria-current="page"]::after,
 @media(max-width:760px){
   nav a[aria-current="page"],.navright a[aria-current="page"]{padding:7px 9px}
 }
+
+
+/* Unified LevarageKing header logo treatment across every page */
+header .brand,
+header .logo{
+  display:inline-flex!important;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  min-height:42px;
+  padding:7px 13px!important;
+  border:1px solid rgba(177,137,255,.72)!important;
+  border-radius:11px!important;
+  background:linear-gradient(135deg,rgba(137,82,255,.20),rgba(70,174,255,.10))!important;
+  color:#f8f4ff!important;
+  font-family:"Space Grotesk",Inter,ui-sans-serif,system-ui,sans-serif!important;
+  font-size:17px!important;
+  font-weight:850!important;
+  letter-spacing:.075em!important;
+  line-height:1!important;
+  text-decoration:none!important;
+  text-shadow:0 0 15px rgba(173,133,255,.28);
+  box-shadow:0 0 0 1px rgba(157,111,255,.12),0 0 22px rgba(137,82,255,.20),inset 0 1px rgba(255,255,255,.10)!important;
+  white-space:nowrap;
+}
+header .brand span,
+header .logo span{color:#c6a5ff!important}
+header .brand .brand-mark{
+  width:29px;height:29px;min-width:29px;
+  display:grid;place-items:center;
+  border:1px solid rgba(202,174,255,.85);
+  border-radius:8px;
+  background:linear-gradient(145deg,#39225b,#120e1d);
+  color:#f0e5ff!important;
+  font-size:10px!important;
+  letter-spacing:0!important;
+  box-shadow:0 0 14px rgba(154,101,255,.28);
+}
+@media(max-width:760px){
+  header .brand,header .logo{min-height:39px;padding:6px 10px!important;font-size:15px!important}
+}
