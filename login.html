@@ -95,7 +95,7 @@ if(error)throw error;if(data.session){showLoggedIn(data.session)}else{message("R
 else{const {data,error}=await db.auth.signInWithPassword({email,password});if(error)throw error;if(data.session)showLoggedIn(data.session)}}
 catch(error){message(error.message,"error")}finally{setBusy(false)}});
 $("forgotLink").addEventListener("click",async event=>{event.preventDefault();const email=$("email").value.trim();if(!email){message("Enter your email address first.","error");$("email").focus();return}
-clearMessage();setBusy(true);try{const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+window.location.pathname});if(error)throw error;message("If an account exists for this email, a password reset link will be sent. Check your inbox.")}
+clearMessage();setBusy(true);try{const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+window.location.pathname.replace(/login\.html$/,"reset-password.html")});if(error)throw error;message("If an account exists for this email, a password reset link will be sent. Check your inbox.")}
 catch(error){message(error.message,"error")}finally{setBusy(false)}});
 $("resetForm").addEventListener("submit",async event=>{event.preventDefault();const password=$("newPassword").value,confirm=$("newPasswordConfirm").value;clearMessage("resetMessage");
 if(password.length<8){message("Password must contain at least 8 characters.","error","resetMessage");return}if(password!==confirm){message("Your passwords do not match.","error","resetMessage");return}
@@ -107,6 +107,7 @@ db.auth.onAuthStateChange((event,session)=>{if(event==="PASSWORD_RECOVERY"){reco
 if(session&&event!=="SIGNED_OUT"&&!recoveryMode){showLoggedIn(session);return}if(!session&&!recoveryMode)showAuth()});
 db.auth.getSession().then(({data,error})=>{if(error){message(error.message,"error");return}if(recoveryMode){showReset();return}if(data.session){showLoggedIn(data.session)}});
 setMode("login");
+if(new URLSearchParams(window.location.search).get("password_updated")==="1"){message("Your password has been updated. Sign in below using your new password.","success");}
 if(recoveryMode)showReset();
 })();
 </script>
