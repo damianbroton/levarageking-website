@@ -873,3 +873,56 @@ header.lk-site-header.is-client-authenticated nav.lk-main-nav > a.login[hidden] 
     flex:0 1 auto!important;padding:7px 4px!important;font-size:clamp(9px,2.4vw,12px)!important;
   }
 }
+
+
+/* Desktop authenticated header: preserve the original horizontal layout.
+   The centred logo/name stack is reserved for phone-sized screens only. */
+@media (min-width:761px) {
+  header.lk-site-header.is-client-authenticated {
+    display:flex!important;
+    flex-flow:row nowrap!important;
+    align-items:center!important;
+    justify-content:space-between!important;
+    gap:clamp(16px,2vw,30px)!important;
+    width:100%!important;
+    max-width:none!important;
+    margin:0!important;
+    padding:12px clamp(22px,3vw,46px)!important;
+    box-sizing:border-box!important;
+  }
+  header.lk-site-header.is-client-authenticated > .brand {
+    order:1!important;
+    align-self:center!important;
+    flex:0 0 auto!important;
+    margin:0!important;
+  }
+  header.lk-site-header.is-client-authenticated nav.lk-main-nav {
+    order:2!important;
+    display:flex!important;
+    flex:1 1 auto!important;
+    align-self:center!important;
+    width:auto!important;
+    max-width:none!important;
+    min-width:0!important;
+    margin:0 clamp(16px,2vw,32px)!important;
+    padding:0!important;
+    align-items:center!important;
+    justify-content:space-evenly!important;
+    gap:clamp(4px,.5vw,8px)!important;
+  }
+  header.lk-site-header.is-client-authenticated nav.lk-main-nav > a {
+    flex:1 1 0!important;
+    min-width:0!important;
+    padding:10px clamp(5px,.7vw,12px)!important;
+    font-size:inherit!important;
+  }
+  header.lk-site-header.is-client-authenticated > .lk-client-identity {
+    order:3!important;
+    align-self:center!important;
+    flex:0 0 auto!important;
+    margin:0!important;
+    max-width:24vw!important;
+    padding:10px 16px!important;
+    font-size:clamp(15px,1.35vw,22px)!important;
+  }
+}
