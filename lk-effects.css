@@ -761,3 +761,13 @@ header.lk-site-header nav.lk-main-nav > a.login[hidden] { display:none!important
     max-width:24vw!important;
   }
 }
+
+
+/* Explicitly override the older higher-specificity divider rule. */
+@media (min-width:901px) {
+  header.lk-site-header nav.lk-main-nav > a:not(:last-child),
+  header.lk-site-header nav.lk-main-nav > a:last-child {
+    border-right:0!important;
+    border-left:0!important;
+  }
+}
