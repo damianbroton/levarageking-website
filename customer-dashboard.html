@@ -82,6 +82,16 @@ footer{text-align:center;color:#817990;padding:24px;border-top:1px solid rgba(25
 .order-row b{display:block;font-size:12px}.order-row small{display:block;color:var(--muted);font-size:10px;margin-top:3px}
 .order-pending{white-space:nowrap;color:#f0d99f;font-size:9px;font-weight:850;border:1px solid rgba(231,199,131,.3);background:rgba(76,56,28,.25);border-radius:20px;padding:6px 8px}
 .order-empty{font-size:11px!important;min-height:0!important;margin:0!important}
+.account-live{border:1px solid rgba(190,157,255,.25);border-radius:13px;padding:15px;margin:12px 0;background:linear-gradient(145deg,rgba(35,25,55,.8),rgba(12,13,28,.8))}
+.account-live h3{margin:0 0 5px;font-size:15px}.account-meta{color:var(--muted);font-size:10px;line-height:1.6}
+.account-state{display:inline-flex;border:1px solid rgba(99,226,173,.3);color:#8bf0bf;background:rgba(37,130,94,.14);border-radius:30px;padding:5px 9px;font-size:9px;font-weight:850;margin:8px 0}
+.account-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.account-stat{background:rgba(255,255,255,.04);border:1px solid rgba(190,157,255,.12);border-radius:9px;padding:9px}
+.account-stat small{display:block;color:var(--muted);font-size:9px}.account-stat b{display:block;font-size:13px;margin-top:4px;overflow-wrap:anywhere}
+.account-objectives{font-size:10px;color:#c7bdd6;line-height:1.8}
+.account-credentials{margin-top:10px;border-top:1px solid rgba(255,255,255,.1);padding-top:10px;font-size:11px;line-height:1.8;overflow-wrap:anywhere}
+.account-credentials b{color:#e9ddff}
+@media(max-width:560px){.account-stats{grid-template-columns:1fr 1fr}}
 #my-orders{scroll-margin-top:105px}
 </style>
 <link rel="stylesheet" href="lk-effects.css?v=26">
@@ -110,7 +120,7 @@ footer{text-align:center;color:#817990;padding:24px;border-top:1px solid rgba(25
 </section>
 <div class="section-heading"><div><h2>Your workspace</h2><p>Everything you need to manage your LevarageKing experience.</p></div></div>
 <section class="grid">
- <article class="panel"><div class="panel-icon" aria-hidden="true">✦</div><h2>My Accounts</h2><p>Your purchased challenge or instant-funding account details will appear here after an order has been confirmed and assigned to your customer profile.</p><a class="btn" href="accounts.html">Browse Accounts <span aria-hidden="true">→</span></a></article>
+ <article class="panel" id="my-accounts"><div class="panel-icon" aria-hidden="true">✦</div><h2>My Accounts</h2><p>Your purchased accounts, objectives, trading credentials and latest performance updates.</p><div id="tradingAccounts"><p class="order-empty">Loading your trading accounts…</p></div><a class="btn" href="accounts.html">Browse Accounts <span aria-hidden="true">→</span></a></article>
  <article class="panel" id="my-orders"><div class="panel-icon" aria-hidden="true">▤</div><h2>My Orders</h2><p id="ordersIntro">Your recent checkout submissions and their current status.</p><div id="orderHistory" class="order-history"><p class="order-empty">Loading your order history…</p></div></article>
 </section>
 <div class="notice"><strong>Account security:</strong> Signing in confirms your customer identity; it does not confirm payment or activate a trading account. Account access must only be issued after payment and order verification.</div>
@@ -132,7 +142,7 @@ async function loadCustomer(){
  document.getElementById("customerEmail").textContent=user.email||"Not available";
  document.getElementById("customerNameText").textContent=user.user_metadata?.full_name||user.user_metadata?.name||"Customer";
  document.getElementById("clientOnlineDot").hidden=false;
- await renderSupabaseOrders(user);
+ await renderSupabaseOrders(user);\n await renderTradingAccounts(user);
  if(location.hash==="#my-orders")setTimeout(()=>document.getElementById("my-orders").scrollIntoView({behavior:"smooth",block:"center"}),350);
 }
 async function renderSupabaseOrders(user){
@@ -147,6 +157,19 @@ async function renderSupabaseOrders(user){
   const status=String(order.status||"pending_payment").replaceAll("_"," ").toUpperCase();
   const lines=(order.lk_order_items||[]).map(item=>escapeOrder(item.account_size)+" × "+item.quantity).join(", ");
   return '<div class="order-row"><div><b>'+escapeOrder(lines||"Account order")+'</b><small>'+price+(date?' · '+date:'')+' · '+escapeOrder(order.order_number)+'</small></div><span class="order-pending">'+escapeOrder(status)+'</span></div>';
+ }).join("");
+}
+async function renderTradingAccounts(user){
+ const target=document.getElementById("tradingAccounts");
+ const {data:accounts,error}=await db.from("lk_trading_accounts").select("*").eq("user_id",user.id).order("created_at",{ascending:true});
+ if(error){target.innerHTML='<p class="order-empty">Trading accounts are not available yet. The account-assignment database setup may still be required.</p>';return}
+ if(!accounts?.length){target.innerHTML='<p class="order-empty">No trading accounts have been assigned yet. Once payment is verified and your account is assigned, it will appear here.</p>';return}
+ const money=v=>v==null?"—":"£"+Number(v).toLocaleString("en-GB",{minimumFractionDigits:2,maximumFractionDigits:2});
+ target.innerHTML=accounts.map(a=>{
+  const ret=a.starting_balance&&a.current_balance!=null?((Number(a.current_balance)-Number(a.starting_balance))/Number(a.starting_balance)*100).toFixed(2)+"%":"—";
+  const creds=a.trading_login||a.trading_server||a.trading_password?
+   '<div class="account-credentials"><b>Trading credentials</b><br>Platform: '+escapeOrder(a.platform||"MT5")+'<br>Login: '+escapeOrder(a.trading_login||"Not assigned")+'<br>Server: '+escapeOrder(a.trading_server||"Not assigned")+'<br>Password: '+(a.trading_password?'<span>Set — contact support if you need it reissued.</span>':'Not assigned')+'</div>':'';
+  return '<div class="account-live"><h3>'+escapeOrder(a.account_type)+' · '+escapeOrder(a.account_size)+'</h3><div class="account-meta">Order account '+a.account_number_in_order+' · Updated '+(a.performance_updated_at?new Date(a.performance_updated_at).toLocaleString():"not yet")+'</div><span class="account-state">'+escapeOrder(String(a.account_status||"awaiting_assignment").replaceAll("_"," ").toUpperCase())+'</span><div class="account-stats"><div class="account-stat"><small>Balance</small><b>'+money(a.current_balance)+'</b></div><div class="account-stat"><small>Equity</small><b>'+money(a.current_equity)+'</b></div><div class="account-stat"><small>Return</small><b>'+ret+'</b></div><div class="account-stat"><small>Total profit</small><b>'+money(a.total_profit)+'</b></div><div class="account-stat"><small>Total loss</small><b>'+money(a.total_loss)+'</b></div><div class="account-stat"><small>Trades · Wins · Losses</small><b>'+Number(a.trades_count||0)+' · '+Number(a.winning_trades||0)+' · '+Number(a.losing_trades||0)+'</b></div></div><div class="account-objectives"><b>Objectives:</b> Profit target '+(a.profit_target_pct==null?"—":a.profit_target_pct+"%")+' · Daily loss limit '+(a.daily_loss_limit_pct==null?"—":a.daily_loss_limit_pct+"%")+' · Max loss '+(a.max_loss_limit_pct==null?"—":a.max_loss_limit_pct+"%")+' · Consistency '+(a.consistency_rule_pct==null?"—":a.consistency_rule_pct+"%")+' · Minimum days '+(a.minimum_trading_days??"—")+'</div>'+(a.performance_note?'<div class="account-meta" style="margin-top:8px">Update: '+escapeOrder(a.performance_note)+'</div>':'')+creds+'</div>';
  }).join("");
 }
 function escapeOrder(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
