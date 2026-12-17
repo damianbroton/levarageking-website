@@ -47,3 +47,28 @@ input:focus,textarea:focus,select:focus{border-color:#a879ff!important;box-shado
 .home-visual-card b{display:block;font:700 18px "Space Grotesk",sans-serif;color:white}
 .home-visual-card span{display:block;margin-top:5px;color:#d3c7e9;font-size:12px}
 @media(max-width:850px){.home-visual{min-height:300px;margin:12px 0 25px}}
+
+
+/* Active page navigation state */
+nav a[aria-current="page"],
+.navright a[aria-current="page"]{
+  color:#fff!important;
+  background:linear-gradient(110deg,rgba(137,82,255,.25),rgba(70,174,255,.12));
+  border:1px solid rgba(177,137,255,.72);
+  border-radius:9px;
+  box-shadow:0 0 0 1px rgba(157,111,255,.12),0 0 20px rgba(137,82,255,.22);
+  padding:8px 12px;
+  font-weight:800;
+  position:relative;
+}
+nav a[aria-current="page"]::after,
+.navright a[aria-current="page"]::after{
+  content:"";
+  position:absolute;
+  left:12px;right:12px;bottom:3px;
+  height:2px;border-radius:2px;
+  background:linear-gradient(90deg,#a879ff,#50d5ff);
+}
+@media(max-width:760px){
+  nav a[aria-current="page"],.navright a[aria-current="page"]{padding:7px 9px}
+}
