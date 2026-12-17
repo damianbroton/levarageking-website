@@ -167,6 +167,19 @@ html{scroll-behavior:smooth;scroll-padding-top:100px}
 
 <style>
 .client-status{display:inline-flex!important;align-items:center;gap:8px;border:1px solid #285d49!important;background:#10251d!important;color:#d9ffeb!important;padding:8px 12px!important;border-radius:10px!important;font-weight:750}.client-status .online-dot{width:8px;height:8px;border-radius:50%;background:#42d99b;box-shadow:0 0 10px #42d99b;display:inline-block}
+
+.selection-panel{max-width:980px;margin:26px auto 10px;padding:22px;border:1px solid #9b70e8;border-radius:17px;background:linear-gradient(120deg,#24183a,#11101a);box-shadow:0 18px 55px #0008,0 0 28px #8d55ff20;scroll-margin-top:100px;animation:selectionIn .4s ease both}
+.selection-panel[hidden]{display:none}
+.selection-top,.selection-bottom{display:flex;align-items:center;justify-content:space-between;gap:15px}
+.selection-kicker{font-size:10px;font-weight:900;letter-spacing:.16em;color:#c7aaff}
+.selection-check{font-size:10px;color:#8ce7bb;border:1px solid #47795f;background:#173126;border-radius:30px;padding:5px 9px}
+.selection-panel h2{margin:12px 0 3px;font-size:23px}.selection-panel p{margin:0;color:var(--muted);font-size:12px}
+.selection-bottom{margin-top:20px;padding-top:16px;border-top:1px solid #ffffff18}
+.selection-bottom small{display:block;color:var(--muted);font-size:9px;letter-spacing:.12em}.selection-bottom strong{font-size:25px}
+.selection-continue{border:0;border-radius:10px;padding:13px 18px;background:linear-gradient(110deg,#7543d7,#a06aff);color:#fff;font-weight:850;cursor:pointer;box-shadow:0 8px 24px #7543d744}
+.selection-change{margin-top:12px;border:0;background:none;color:#c9b0f4;font-size:11px;cursor:pointer;padding:5px 0}
+@keyframes selectionIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:520px){.selection-panel{padding:17px}.selection-bottom{align-items:flex-start;flex-direction:column}.selection-continue{width:100%}}
 </style>
 </style></head>
 <body class="page-accounts"><div class="ambient a"></div><div class="ambient b"></div><div id="particles" aria-hidden="true"></div><header class="wrap nav"><a class="brand" href="./index.html">LEVARAGE<span>KING</span></a><nav class="navright" aria-label="Main navigation">
@@ -179,6 +192,12 @@ html{scroll-behavior:smooth;scroll-padding-top:100px}
 <main class="wrap"><section class="hero reveal"><div class="eyebrow"><i class="dot"></i> YOUR NEXT TRADING CHALLENGE</div><h1>Choose your <span class="grad">account.</span></h1><p>Pick your account size. Select your challenge. Focus on the trading.</p>
 <div class="switch" role="tablist" aria-label="Account type"><button id="oneTab" class="active" onclick="setType('one')" role="tab" aria-selected="true">1-Step Challenge</button><button id="instantTab" onclick="setType('instant')" role="tab" aria-selected="false">Instant Funding</button></div></section>
 <section id="accounts" class="reveal"><div class="sectionhead"><h2 id="sectionTitle">1-Step Challenge</h2><small id="sectionSub">One evaluation. One target. No time limit.</small></div><div class="grid" id="cards"></div></section>
+<section id="selectionPanel" class="selection-panel" hidden aria-live="polite">
+ <div class="selection-top"><span class="selection-kicker">YOUR SELECTION</span><span class="selection-check">✓ Selected</span></div>
+ <div><h2 id="selectionName">Account selected</h2><p id="selectionDescription">Review your account before continuing.</p></div>
+ <div class="selection-bottom"><div><small>ONE-TIME FEE</small><strong id="selectionPrice">£0</strong></div><button class="selection-continue" type="button" onclick="continueWithSelection()">Continue securely <span>→</span></button></div>
+ <button class="selection-change" type="button" onclick="document.getElementById('accounts').scrollIntoView({behavior:'smooth',block:'start'})">Choose a different account</button>
+</section>
 <section class="how-panel reveal" id="how">
   <div class="sectionhead"><h2>How it works</h2><small>Simple from start to payout.</small></div>
   <div class="how-grid">
@@ -253,8 +272,29 @@ html{scroll-behavior:smooth;scroll-padding-top:100px}
 <script>
 const products={one:{title:'1-Step Challenge',sub:'One evaluation. One target. No time limit.',items:[['$10,000',80,'10%','3%','10%','50%'],['$25,000',190,'10%','3%','10%','50%'],['$50,000',290,'10%','3%','10%','50%'],['$100,000',360,'10%','3%','10%','50%'],['$200,000',870,'10%','3%','10%','50%']]},instant:{title:'Instant Funding',sub:'Choose your account and get started.',items:[['$5,000',160,'None','3%','10%','30%'],['$10,000',310,'None','3%','10%','30%'],['$25,000',660,'None','3%','10%','30%'],['$50,000',1290,'None','3%','10%','30%'],['$100,000',2550,'None','3%','10%','30%']]}};let current='one';
 function setType(type){current=type;document.getElementById('oneTab').classList.toggle('active',type==='one');document.getElementById('instantTab').classList.toggle('active',type==='instant');document.getElementById('oneTab').setAttribute('aria-selected',type==='one');document.getElementById('instantTab').setAttribute('aria-selected',type==='instant');render()}
-function render(){const p=products[current];document.getElementById('sectionTitle').textContent=p.title;document.getElementById('sectionSub').textContent=p.sub;document.getElementById('cards').innerHTML=p.items.map((x,i)=>`<article class="card ${i===2?'featured':''}">${i===2?'<span class="tag">POPULAR</span>':''}<div class="size">ACCOUNT SIZE</div><div class="amount">${x[0]}</div><div class="price">One-time fee</div><div class="features"><span class="pill">${x[2]} target</span><span class="pill">${x[3]} daily loss</span><span class="pill">${x[4]} max loss</span></div><button class="select" onclick="selectAccount(${i})">Buy account · £${x[1].toLocaleString('en-GB')}</button></article>`).join('')}
-async function selectAccount(i){const item=products[current].items[i];const selection={type:products[current].title,size:item[0],price:item[1],selectedAt:new Date().toISOString()};try{localStorage.setItem('lkSelectedAccount',JSON.stringify(selection));}catch(error){alert('Please enable browser storage to continue.');return;}try{const client=window.supabase.createClient("https://nkxlinsuqypxwztsykpq.supabase.co","sb_publishable_icNM84RMFTDk-uXVi3Fh_Q_XKRDK7uG");const {data,error}=await client.auth.getSession();if(error)throw error;if(data.session){const params=new URLSearchParams({type:selection.type,size:selection.size,price:String(selection.price)});window.location.href='./payment-methods.html?'+params.toString();}else{window.location.href='./login.html?intent=checkout';}}catch(error){alert('We could not verify your sign-in status. Please try again.');console.error(error);}}
+function render(){const p=products[current];document.getElementById('sectionTitle').textContent=p.title;document.getElementById('sectionSub').textContent=p.sub;document.getElementById('cards').innerHTML=p.items.map((x,i)=>`<article class="card ${i===2?'featured':''}">${i===2?'<span class="tag">POPULAR</span>':''}<div class="size">ACCOUNT SIZE</div><div class="amount">${x[0]}</div><div class="price">One-time fee</div><div class="features"><span class="pill">${x[2]} target</span><span class="pill">${x[3]} daily loss</span><span class="pill">${x[4]} max loss</span></div><button class="select" onclick="selectAccount(${i})">Select account · £${x[1].toLocaleString('en-GB')}</button></article>`).join('')}
+function selectAccount(i){
+ const item=products[current].items[i];
+ const selection={type:products[current].title,size:item[0],price:item[1],selectedAt:new Date().toISOString()};
+ try{localStorage.setItem('lkSelectedAccount',JSON.stringify(selection));}
+ catch(error){alert('Please enable browser storage to continue.');return;}
+ document.getElementById('selectionName').textContent=selection.size+' · '+selection.type;
+ document.getElementById('selectionDescription').textContent='Your account is selected. Review the one-time fee, then continue to secure checkout.';
+ document.getElementById('selectionPrice').textContent='£'+selection.price.toLocaleString('en-GB');
+ const panel=document.getElementById('selectionPanel');panel.hidden=false;
+ requestAnimationFrame(()=>panel.scrollIntoView({behavior:'smooth',block:'center'}));
+}
+async function continueWithSelection(){
+ let selection;try{selection=JSON.parse(localStorage.getItem('lkSelectedAccount')||'null')}catch(e){}
+ if(!selection){alert('Select an account first.');return;}
+ try{
+  const client=window.supabase.createClient("https://nkxlinsuqypxwztsykpq.supabase.co","sb_publishable_icNM84RMFTDk-uXVi3Fh_Q_XKRDK7uG");
+  const {data,error}=await client.auth.getSession();if(error)throw error;
+  const params=new URLSearchParams({type:selection.type,size:selection.size,price:String(selection.price)});
+  if(data.session)window.location.href='./payment-methods.html?'+params.toString();
+  else window.location.href='./login.html?intent=checkout';
+ }catch(error){alert('We could not verify your sign-in status. Please try again.');console.error(error);}
+}
 function openModal(i){selectedProductIndex=i;const x=products[current].items[i];document.getElementById('modalTitle').textContent=x[0]+' · '+products[current].title;document.getElementById('modalPrice').textContent='£'+x[1].toLocaleString('en-GB');const labels=[['Profit target',x[2]],['Daily loss limit',x[3]],['Maximum loss',x[4]],['Best day consistency',x[5]],['Trading period','Unlimited'],['Minimum trading days','None']];document.getElementById('modalRules').innerHTML=labels.map(a=>`<div class="rule"><small>${a[0]}</small><b>${a[1]}</b></div>`).join('');document.getElementById('modalNote').textContent=current==='one'?'One evaluation phase. No separate verification phase. Reward split and all account conditions require final verification before publication.':'No evaluation phase. Immediate activation is subject to final account provider, contract and eligibility terms.';document.getElementById('toast').classList.remove('show');document.getElementById('modalBack').classList.add('show')}
 
 let pendingCart=JSON.parse(localStorage.getItem('lkPendingCart')||'[]');
