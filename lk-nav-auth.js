@@ -16,6 +16,7 @@
  const render=(session)=>{
    if(!session?.user){
      identity.hidden=true;
+     header.classList.remove("is-client-authenticated");
      link.hidden=false;
      link.classList.remove("client-status");
      link.textContent="Log In";
@@ -28,6 +29,7 @@
    const fullName=(metadata.full_name||metadata.name||[metadata.first_name,metadata.last_name].filter(Boolean).join(" ")||"").trim();
    const displayName=fullName||((user.email||"Client").split("@")[0]);
    link.hidden=true;
+   header.classList.add("is-client-authenticated");
    identity.hidden=false;
    identity.href="./customer-dashboard.html";
    identity.querySelector(".client-name").textContent=displayName;
