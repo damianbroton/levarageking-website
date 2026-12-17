@@ -771,3 +771,44 @@ header.lk-site-header nav.lk-main-nav > a.login[hidden] { display:none!important
     border-left:0!important;
   }
 }
+
+
+/* Mobile-only header adjustment: centre the brand at the top.
+   Desktop header layout is deliberately untouched. */
+@media (max-width:760px) {
+  header.lk-site-header {
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:center!important;
+    justify-content:center!important;
+    gap:12px!important;
+    padding:12px 14px 14px!important;
+    width:100%!important;
+    box-sizing:border-box!important;
+  }
+  header.lk-site-header > .brand {
+    align-self:center!important;
+    justify-content:center!important;
+    margin:0 auto!important;
+    text-align:center!important;
+    width:max-content!important;
+    max-width:100%!important;
+  }
+  header.lk-site-header nav.lk-main-nav {
+    width:100%!important;
+    display:flex!important;
+    align-items:center!important;
+    justify-content:space-between!important;
+    flex-wrap:nowrap!important;
+    gap:clamp(3px,1.5vw,10px)!important;
+    margin:0!important;
+    padding:0!important;
+  }
+  header.lk-site-header nav.lk-main-nav > a {
+    flex:0 1 auto!important;
+    min-width:0!important;
+    padding:7px clamp(4px,1.5vw,9px)!important;
+    white-space:nowrap!important;
+    text-align:center!important;
+  }
+}
