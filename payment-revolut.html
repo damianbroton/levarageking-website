@@ -13,5 +13,25 @@ function safe(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 function orderBlock(){const o=params();return `<div class="order-strip"><div><div class="muted small">SELECTED ACCOUNT</div><b>${safe(o.size)} · ${safe(o.type)}</b><div class="muted small" style="margin-top:5px">Order reference: <span class="order-id">${safe(o.order||'Created at checkout')}</span></div></div><div><div class="muted small">AMOUNT DUE</div><div class="price">${money(o.price)}</div></div></div>`;}
 function withOrder(file){const o=params();const q=new URLSearchParams({type:o.type,size:o.size,price:o.price,order:o.order});location.href='./'+file+'?'+q.toString();}
 async function copyText(value,button){try{await navigator.clipboard.writeText(value);button.textContent='Copied ✓';setTimeout(()=>button.textContent='Copy',1500);}catch(e){const t=document.createElement('textarea');t.value=value;document.body.appendChild(t);t.select();try{document.execCommand('copy');button.textContent='Copied ✓';}catch(_){button.textContent='Select & copy';}t.remove();setTimeout(()=>button.textContent='Copy',1500);}}
-function savePending(method){const o=params();const name=document.getElementById('customerName')?.value.trim()||'';const email=document.getElementById('customerEmail')?.value.trim()||'';const reference=document.getElementById('transferReference')?.value.trim()||'';const receipt=document.getElementById('receiptFile')?.files?.[0]?.name||'';if(!name||!email){alert('Please enter your name and email address.');return;}const order={order:o.order,type:o.type,size:o.size,price:Number(o.price),customer:name,email,method,transferReference:reference,receiptFileName:receipt,status:'Pending manual verification',createdAt:new Date().toISOString()};const list=JSON.parse(localStorage.getItem('lkDemoPendingOrders')||'[]');list.push(order);localStorage.setItem('lkDemoPendingOrders',JSON.stringify(list));const q=new URLSearchParams({order:o.order,method});location.href='./payment-submitted.html?'+q.toString();}
+async function savePending(method){
+ const button=event?.currentTarget;if(button)button.disabled=true;
+ try{
+  const client=window.supabase.createClient("https://nkxlinsuqypxwztsykpq.supabase.co","sb_publishable_icNM84RMFTDk-uXVi3fH_Q_XKRDK7uG",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  const {data:{session},error:sessionError}=await client.auth.getSession();if(sessionError)throw sessionError;
+  if(!session){location.href="./login.html?intent=checkout";return}
+  let selection=JSON.parse(localStorage.getItem("lkSelectedAccount")||"null");
+  let cart=JSON.parse(localStorage.getItem("lkCheckoutCart")||"[]");
+  if(!Array.isArray(cart)||!cart.length){
+   if(!selection?.size||!selection?.type)throw new Error("Your selected account was not found. Return to Accounts and select it again.");
+   cart=[{size:selection.size,price:selection.price,qty:1}];
+  }
+  const items=cart.map(x=>({account_type:selection?.type||"1-Step Challenge",account_size:x.size,quantity:Number(x.qty||x.quantity||1)}));
+  const reference=document.getElementById("transferReference")?.value.trim()||"";
+  const name=session.user.user_metadata?.full_name||session.user.user_metadata?.name||session.user.email.split("@")[0];
+  const orderNumber=params().order||("LK-"+Date.now().toString(36).toUpperCase());
+  const {data:orderId,error}=await client.rpc("lk_create_order",{p_order_number:orderNumber,p_customer_name:name,p_customer_email:session.user.email,p_payment_method:method,p_transfer_reference:reference,p_items:items});
+  if(error)throw error;
+  const q=new URLSearchParams({order:orderNumber,method});location.href="./payment-submitted.html?"+q.toString();
+ }catch(e){alert("We could not submit your order: "+e.message);if(button)button.disabled=false;console.error(e)}
+}
 document.getElementById('orderSummary').innerHTML=orderBlock();</script></body></html>
