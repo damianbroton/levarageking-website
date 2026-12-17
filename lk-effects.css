@@ -163,3 +163,28 @@ header::before {
 @media(prefers-reduced-motion:reduce){
   header,header.nav,header.wrap.nav{animation:none!important}
 }
+
+
+/* Keep the page back control anchored in one consistent header position */
+header { position:relative; }
+header .back-link,
+header .back {
+  position:absolute!important;
+  top:50%!important;
+  right:24px!important;
+  left:auto!important;
+  transform:translateY(-50%)!important;
+  z-index:8;
+  display:inline-flex!important;
+  align-items:center;
+  justify-content:center;
+  white-space:nowrap;
+}
+@media(max-width:760px){
+  header .back-link,
+  header .back {
+    top:14px!important;
+    right:16px!important;
+    transform:none!important;
+  }
+}
