@@ -48,7 +48,7 @@ async function loadOrders(){
    }).join("");
    return '<div class="items"><b>'+esc(i.account_type)+' · '+esc(i.account_size)+' × '+i.quantity+'</b>'+units+'</div>';
   }).join("");
-  return '<article class="order"><div class="row" style="justify-content:space-between"><div><h3>'+esc(o.order_number)+' · '+esc(o.customer_name)+'</h3><div class="muted">'+esc(o.customer_email)+' · '+new Date(o.created_at).toLocaleString()+'</div></div><span class="pill">'+esc(o.status.replaceAll("_"," ").toUpperCase())+'</span></div>'+itemCards+'<p><b>'+money(o.total_gbp)+'</b> · '+esc(o.payment_method||"Payment method not recorded")+(o.transfer_reference?" · Ref: "+esc(o.transfer_reference):"")+'</p><label>Admin note</label><input id="note-'+o.id+'" value="'+esc(o.admin_note||"")+'" placeholder="Internal note"><div class="row"><select id="status-'+o.id+'"><option value="" disabled>Choose decision</option><option value="approved">Approve order</option><option value="rejected">Reject order</option></select><button onclick="updateOrder(\''+o.id+'\')">Save order status</button></div></article>';
+  return '<article class="order"><div class="row" style="justify-content:space-between"><div><h3>'+esc(o.order_number)+' · '+esc(o.customer_name)+'</h3><div class="muted">'+esc(o.customer_email)+' · '+new Date(o.created_at).toLocaleString()+'</div></div><span class="pill">'+esc(o.status.replaceAll("_"," ").toUpperCase())+'</span></div>'+itemCards+'<p><b>'+money(o.total_gbp)+'</b> · '+esc(o.payment_method||"Payment method not recorded")+(o.transfer_reference?" · Ref: "+esc(o.transfer_reference):"")+'</p><label>Admin note</label><input id="note-'+o.id+'" value="'+esc(o.admin_note||"")+'" placeholder="Internal note"><div class="row"><select id="status-'+o.id+'"><option value="" disabled>Choose action</option><option value="approved">APPROVE</option><option value="rejected">REJECT</option><option value="pending_payment">AWAITING PAYMENT</option></select><button onclick="updateOrder(\''+o.id+'\')">Save order status</button></div></article>';
  }).join(""):'<p class="muted">No orders have been submitted.</p>';
  rows.forEach(o=>{const el=$("status-"+o.id);if(el)el.value=o.status});
  for(const o of rows){
@@ -80,13 +80,13 @@ async function saveTradingAccount(orderId,itemId,unit,key){
 }
 async function updateOrder(id){
  const status=$("status-"+id).value,note=$("note-"+id).value;
- if(!["approved","rejected"].includes(status)){
+ if(!["approved","rejected","pending_payment"].includes(status)){
   $("message").textContent="Choose Approve order or Reject order.";
   return;
  }
  const {data:before,error:readError}=await db.from("lk_orders").select("status").eq("id",id).single();
  if(readError||!before){$("message").textContent="Could not read the current order: "+(readError?.message||"Order not found.");return;}
- if(before.status===status){$("message").textContent="This order is already "+status+". No email was sent.";return;}
+ if(before.status===status){$("message").textContent="This order is already "+status.replaceAll("_"," ")+". No email was sent.";return;}
  const {error:updateError}=await db.from("lk_orders").update({status,admin_note:note}).eq("id",id);
  if(updateError){$("message").textContent="Could not update order: "+updateError.message;return;}
  $("message").textContent="Order status saved. Sending customer email…";
