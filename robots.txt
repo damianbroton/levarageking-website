@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /customer-dashboard.html
+Disallow: /login.html
+Disallow: /payment-local.html
+Disallow: /payment-international.html
+Disallow: /payment-revolut.html
+Disallow: /payment-submitted.html
+
+Sitemap: https://damianbroton.github.io/levarageking-website/sitemap.xml
