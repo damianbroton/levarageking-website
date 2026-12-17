@@ -336,23 +336,21 @@ header.lk-site-header nav.lk-main-nav > a.back-link {
 header.lk-site-header nav.lk-main-nav > a { text-transform:uppercase!important; }
 
 
-/* Only the link for the current page receives the highlighted treatment.
-   Touch/focus states must not look like additional active pages. */
-header.lk-site-header nav.lk-main-nav > a:not([aria-current="page"]):focus,
-header.lk-site-header nav.lk-main-nav > a:not([aria-current="page"]):focus-visible,
-header.lk-site-header nav.lk-main-nav > a:not([aria-current="page"]):active {
+/* Do not leave a tapped/hovered link looking active; only aria-current is persistent. */
+header.lk-site-header nav.lk-main-nav > a:hover,
+header.lk-site-header nav.lk-main-nav > a:focus,
+header.lk-site-header nav.lk-main-nav > a:focus-visible,
+header.lk-site-header nav.lk-main-nav > a:active {
   color:inherit!important;
   background:transparent!important;
   border-color:transparent!important;
   box-shadow:none!important;
-  font-weight:inherit!important;
   outline:none!important;
 }
-header.lk-site-header nav.lk-main-nav > a:not([aria-current="page"])::after {
-  content:none!important;
-  display:none!important;
-}
-header.lk-site-header nav.lk-main-nav > a[aria-current="page"] {
+header.lk-site-header nav.lk-main-nav > a[aria-current="page"],
+header.lk-site-header nav.lk-main-nav > a[aria-current="page"]:hover,
+header.lk-site-header nav.lk-main-nav > a[aria-current="page"]:focus,
+header.lk-site-header nav.lk-main-nav > a[aria-current="page"]:focus-visible {
   color:#fff!important;
   background:linear-gradient(110deg,rgba(137,82,255,.25),rgba(70,174,255,.12))!important;
   border:1px solid rgba(177,137,255,.72)!important;
