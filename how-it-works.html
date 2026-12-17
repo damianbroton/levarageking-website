@@ -141,5 +141,25 @@ function lkGoBack(event){
   cards.forEach((card,index)=>{card.style.transitionDelay=(index*.11)+'s';observer.observe(card);});
 })();
 </script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+ const link=document.querySelector('.navright a.login');
+ if(!link||!window.supabase)return;
+ const db=window.supabase.createClient('https://nkxlinsuqypxwztsykpq.supabase.co','sb_publishable_icNM84RMFTDk-uXVi3Fh_Q_XKRDK7uG',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+ function renderClient(session){
+   if(!session||!session.user){link.classList.remove('client-status');link.textContent='Client Login';link.href='./login.html';link.removeAttribute('aria-label');return;}
+   const user=session.user;
+   const fullName=(user.user_metadata&&user.user_metadata.full_name)||user.user_metadata?.name||'';
+   const displayName=fullName.trim()||((user.email||'Client').split('@')[0]);
+   link.classList.add('client-status');link.href='./customer-dashboard.html';link.innerHTML='<span class="online-dot" aria-hidden="true"></span><span></span>';
+   link.querySelector('span:last-child').textContent=displayName;
+   link.setAttribute('aria-label',displayName+' — signed in');
+ }
+ db.auth.getSession().then(({data,error})=>{if(!error)renderClient(data.session)});
+ db.auth.onAuthStateChange((_event,session)=>renderClient(session));
+})();
+</script>
 </body>
 </html>
