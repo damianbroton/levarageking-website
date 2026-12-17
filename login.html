@@ -72,7 +72,7 @@ const SUPABASE_URL="https://nkxlinsuqypxwztsykpq.supabase.co";
 const SUPABASE_KEY="sb_publishable_icNM84RMFTDk-uXVi3Fh_Q_XKRDK7uG";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id);
-let mode="login",busy=false;
+let mode="login",busy=false,redirecting=false;
 let recoveryMode=new URLSearchParams(window.location.hash.slice(1)).get("type")==="recovery"||new URLSearchParams(window.location.search).get("type")==="recovery";
 function showReset(){ $("authArea").classList.add("hidden"); $("loggedIn").classList.add("hidden"); $("resetArea").classList.remove("hidden"); }
 function message(text,type="success",area="message"){const box=$(area);box.textContent=text;box.className="message show "+type}
@@ -86,13 +86,14 @@ $("nameField").classList.toggle("hidden",!registering);$("confirmField").classLi
 $("forgotLink").classList.toggle("hidden",registering);$("fullName").required=registering;$("confirmPassword").required=registering;
 $("password").autocomplete=registering?"new-password":"current-password";$("submitButton").textContent=registering?"Create Account":"Sign In";}
 function showLoggedIn(session){
- if(!session||!session.user)return;
+ if(!session||!session.user||redirecting)return;
+ redirecting=true;
  const user=session.user;
  $("accountEmail").textContent=user.email||"";
  $("authArea").classList.add("hidden");
  $("resetArea").classList.add("hidden");
  $("loggedIn").classList.remove("hidden");
- window.location.replace("customer-dashboard.html");
+ window.location.assign("customer-dashboard.html");
 }
 function showAuth(){$("authArea").classList.remove("hidden");$("loggedIn").classList.add("hidden")}
 $("loginTab").addEventListener("click",()=>setMode("login"));$("registerTab").addEventListener("click",()=>setMode("register"));
@@ -112,9 +113,18 @@ setBusy(true,"resetButton");try{const {error}=await db.auth.updateUser({password
 catch(error){message(error.message,"error","resetMessage")}finally{setBusy(false,"resetButton")}});
 $("logoutButton").addEventListener("click",async()=>{$("logoutButton").disabled=true;try{const {error}=await db.auth.signOut();if(error)throw error;showAuth();setMode("login");message("You have signed out successfully.")}
 catch(error){message(error.message,"error")}finally{$("logoutButton").disabled=false}});
-db.auth.onAuthStateChange((event,session)=>{if(event==="PASSWORD_RECOVERY"){recoveryMode=true;showReset();return}
-if(session&&event!=="SIGNED_OUT"&&!recoveryMode){showLoggedIn(session);return}if(!session&&!recoveryMode)showAuth()});
-db.auth.getSession().then(({data,error})=>{if(error){message(error.message,"error");return}if(recoveryMode){showReset();return}if(data.session){showLoggedIn(data.session)}});
+db.auth.onAuthStateChange((event,session)=>{
+ if(event==="PASSWORD_RECOVERY"){recoveryMode=true;showReset();return}
+ if(event==="SIGNED_OUT"){redirecting=false;if(!recoveryMode)showAuth();return}
+ // INITIAL_SESSION is handled once by getSession below; avoid a competing redirect.
+ if(event==="INITIAL_SESSION")return;
+ if(session&&!recoveryMode)showLoggedIn(session);
+});
+db.auth.getSession().then(({data,error})=>{
+ if(error){message(error.message,"error");return}
+ if(recoveryMode){showReset();return}
+ if(data.session)showLoggedIn(data.session);
+});
 setMode("login");
 if(new URLSearchParams(window.location.search).get("password_updated")==="1"){message("Your password has been updated. Sign in below using your new password.","success");}
 if(recoveryMode)showReset();
