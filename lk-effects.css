@@ -97,6 +97,9 @@ header .logo,
   text-shadow:0 0 15px rgba(173,133,255,.28);
   box-shadow:0 0 0 1px rgba(157,111,255,.12),0 0 22px rgba(137,82,255,.20),inset 0 1px rgba(255,255,255,.10)!important;
   white-space:nowrap;
+  animation:none!important;
+  transform:none!important;
+  filter:none!important;
 }
 header .brand span:not(.brand-mark),
 header .logo span:not(.brand-mark),
@@ -110,17 +113,7 @@ header .logo .brand-mark,
   font-size:11px!important;font-weight:900;letter-spacing:0!important;
   box-shadow:0 0 14px rgba(154,101,255,.28);margin-right:2px;
 }
-header .brand .brand-mark{
-  width:29px;height:29px;min-width:29px;
-  display:grid;place-items:center;
-  border:1px solid rgba(202,174,255,.85);
-  border-radius:8px;
-  background:linear-gradient(145deg,#39225b,#120e1d);
-  color:#f0e5ff!important;
-  font-size:10px!important;
-  letter-spacing:0!important;
-  box-shadow:0 0 14px rgba(154,101,255,.28);
-}
+
 @media(max-width:760px){
   header .brand,header .logo,.card > .brand{min-height:42px;padding:6px 10px!important;font-size:15px!important}
   header .brand .brand-mark,header .logo .brand-mark,.card > .brand .brand-mark{width:29px;height:29px;min-width:29px}
