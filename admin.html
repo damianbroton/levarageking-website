@@ -48,7 +48,7 @@ async function loadOrders(){
    }).join("");
    return '<div class="items"><b>'+esc(i.account_type)+' · '+esc(i.account_size)+' × '+i.quantity+'</b>'+units+'</div>';
   }).join("");
-  return '<article class="order"><div class="row" style="justify-content:space-between"><div><h3>'+esc(o.order_number)+' · '+esc(o.customer_name)+'</h3><div class="muted">'+esc(o.customer_email)+' · '+new Date(o.created_at).toLocaleString()+'</div></div><span class="pill">'+esc(o.status.replaceAll("_"," ").toUpperCase())+'</span></div>'+itemCards+'<p><b>'+money(o.total_gbp)+'</b> · '+esc(o.payment_method||"Payment method not recorded")+(o.transfer_reference?" · Ref: "+esc(o.transfer_reference):"")+'</p><label>Admin note</label><input id="note-'+o.id+'" value="'+esc(o.admin_note||"")+'" placeholder="Internal note"><div class="row"><select id="status-'+o.id+'"><option value="pending_payment">Awaiting payment</option><option value="payment_submitted">Awaiting approval</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="fulfilled">Fulfilled</option></select><button onclick="updateOrder(\''+o.id+'\')">Save order status</button></div></article>';
+  return '<article class="order"><div class="row" style="justify-content:space-between"><div><h3>'+esc(o.order_number)+' · '+esc(o.customer_name)+'</h3><div class="muted">'+esc(o.customer_email)+' · '+new Date(o.created_at).toLocaleString()+'</div></div><span class="pill">'+esc(o.status.replaceAll("_"," ").toUpperCase())+'</span></div>'+itemCards+'<p><b>'+money(o.total_gbp)+'</b> · '+esc(o.payment_method||"Payment method not recorded")+(o.transfer_reference?" · Ref: "+esc(o.transfer_reference):"")+'</p><label>Admin note</label><input id="note-'+o.id+'" value="'+esc(o.admin_note||"")+'" placeholder="Internal note"><div class="row"><select id="status-'+o.id+'"><option value="" disabled>Choose decision</option><option value="approved">Approve order</option><option value="rejected">Reject order</option></select><button onclick="updateOrder(\''+o.id+'\')">Save order status</button></div></article>';
  }).join(""):'<p class="muted">No orders have been submitted.</p>';
  rows.forEach(o=>{const el=$("status-"+o.id);if(el)el.value=o.status});
  for(const o of rows){
@@ -80,27 +80,23 @@ async function saveTradingAccount(orderId,itemId,unit,key){
 }
 async function updateOrder(id){
  const status=$("status-"+id).value,note=$("note-"+id).value;
- const {data:before,error:readError}=await db.from("lk_orders").select("status,customer_email,customer_name,order_number,total_gbp").eq("id",id).single();
- if(readError||!before){$("message").textContent="Could not read the current order details: "+(readError?.message||"Order not found.");return;}
- const {error}=await db.from("lk_orders").update({status,admin_note:note}).eq("id",id);
- if(error){$("message").textContent="Could not update order: "+error.message;return;}
- $("message").textContent="Order "+status.replaceAll("_"," ")+" saved successfully.";
- if(before.status!==status && ["payment_submitted","approved","rejected"].includes(status)){
-  $("message").textContent="Order saved. Sending customer email…";
-  const {data:emailData,error:emailError}=await db.functions.invoke("send-order-status-email",{body:{
-   order_id:id,
-   status,
-   to:before.customer_email,
-   customer_name:before.customer_name||"Customer",
-   order_number:before.order_number||id,
-   total:before.total_gbp,
-   admin_note:note
-  }});
-  if(emailError || emailData?.success===false){
-   $("message").textContent="Order status saved, but the customer email was not sent: "+(emailError?.message||emailData?.error||"Email service error")+".";
-  }else{
-   $("message").textContent="Order status saved and customer email sent.";
-  }
+ if(!["approved","rejected"].includes(status)){
+  $("message").textContent="Choose Approve order or Reject order.";
+  return;
+ }
+ const {data:before,error:readError}=await db.from("lk_orders").select("status").eq("id",id).single();
+ if(readError||!before){$("message").textContent="Could not read the current order: "+(readError?.message||"Order not found.");return;}
+ if(before.status===status){$("message").textContent="This order is already "+status+". No email was sent.";return;}
+ const {error:updateError}=await db.from("lk_orders").update({status,admin_note:note}).eq("id",id);
+ if(updateError){$("message").textContent="Could not update order: "+updateError.message;return;}
+ $("message").textContent="Order status saved. Sending customer email…";
+ const {data:emailData,error:emailError}=await db.functions.invoke("send-order-status-email",{body:{order_id:id,status}});
+ if(emailError || emailData?.ok!==true){
+  $("message").textContent="Order status saved, but the customer email failed: "+(emailError?.message||emailData?.error||"Email service did not confirm delivery")+".";
+ }else if(emailData?.duplicate){
+  $("message").textContent="Order status saved. This status email was already sent for this order.";
+ }else{
+  $("message").textContent="Order "+status+" and customer email sent successfully.";
  }
  await loadOrders();
 }
