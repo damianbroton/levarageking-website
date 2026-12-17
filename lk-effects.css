@@ -263,3 +263,71 @@ header.lk-site-header nav.lk-main-nav > a.back-link {
   padding:0 20px;
 }
 .lk-page-tools:empty { display:none; }
+
+
+/* Final responsive navigation override: keep all six links visible on every page. */
+@media (max-width: 900px) {
+  header.lk-site-header {
+    display:flex!important;
+    flex-direction:row!important;
+    flex-wrap:wrap!important;
+    align-items:center!important;
+    justify-content:space-between!important;
+    gap:10px!important;
+    padding:10px 14px!important;
+    min-height:0!important;
+  }
+  header.lk-site-header > .brand {
+    display:inline-flex!important;
+    flex:0 0 auto!important;
+    max-width:100%!important;
+  }
+  header.lk-site-header nav.lk-main-nav,
+  header.lk-site-header .navright.lk-main-nav {
+    display:flex!important;
+    visibility:visible!important;
+    opacity:1!important;
+    position:relative!important;
+    inset:auto!important;
+    flex:1 0 100%!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:100%!important;
+    flex-direction:row!important;
+    flex-wrap:nowrap!important;
+    align-items:center!important;
+    justify-content:space-between!important;
+    gap:clamp(2px,1vw,8px)!important;
+    margin:0!important;
+    padding:4px 0 2px!important;
+    overflow-x:auto!important;
+    overflow-y:hidden!important;
+    white-space:nowrap!important;
+    -webkit-overflow-scrolling:touch;
+    scrollbar-width:none;
+  }
+  header.lk-site-header nav.lk-main-nav::-webkit-scrollbar { display:none!important; }
+  header.lk-site-header nav.lk-main-nav > a,
+  header.lk-site-header nav.lk-main-nav > a:not(.login) {
+    display:inline-flex!important;
+    visibility:visible!important;
+    opacity:1!important;
+    position:static!important;
+    flex:0 0 auto!important;
+    width:auto!important;
+    min-width:0!important;
+    margin:0!important;
+    padding:6px clamp(3px,1vw,8px)!important;
+    font-size:clamp(9px,2.5vw,12px)!important;
+    line-height:1.2!important;
+    white-space:nowrap!important;
+  }
+}
+@media (max-width: 380px) {
+  header.lk-site-header nav.lk-main-nav > a,
+  header.lk-site-header nav.lk-main-nav > a:not(.login) {
+    font-size:9px!important;
+    padding-left:2px!important;
+    padding-right:2px!important;
+  }
+}
