@@ -170,10 +170,17 @@ html{scroll-behavior:smooth;scroll-padding-top:100px}
 .navright a[aria-current="page"]{color:#fff;background:#a879ff18;border:1px solid #74549b}
 .navright .back-link{border:1px solid #49365f;color:#cbb9e9}
 .navright .back-link:hover{border-color:#b68aff;box-shadow:0 0 16px #a879ff35}
+/* Match the How It Works header positioning at every breakpoint. */
 @media(max-width:760px){
- .nav{height:auto!important;min-height:66px;flex-wrap:wrap;gap:8px;padding-top:9px;padding-bottom:9px}
- .navright{width:100%;justify-content:center;gap:5px!important;font-size:11px!important}
- .navright a{display:inline-flex!important;padding:7px 8px}
+ .nav{height:76px;flex-wrap:nowrap;gap:0;padding-top:0;padding-bottom:0}
+ .navright{width:auto;justify-content:initial;gap:22px;font-size:13px}
+ .navright a{display:inline-flex;min-height:36px;padding:7px 9px}
+}
+@media(max-width:650px){
+ .nav{height:auto;min-height:76px;align-items:flex-start;padding-top:18px;padding-bottom:15px;gap:14px;flex-direction:column}
+ .navright{width:100%;gap:15px;flex-wrap:wrap;font-size:12px;justify-content:flex-start}
+ .navright .login{padding:7px 10px}
+ .hero{padding-top:58px}
 }
 
 
