@@ -38,7 +38,7 @@ footer{padding:22px;text-align:center;color:#70697e;font-size:11px;border-top:1p
 .secondary{width:100%;padding:13px;border:1px solid var(--border);border-radius:9px;color:white;background:transparent;cursor:pointer;margin-top:12px}
 @media(max-width:480px){header{padding:0 20px}.card{padding:25px 20px}h1{font-size:25px}}
 </style>
-<link rel="stylesheet" href="lk-effects.css?v=1">
+<link rel="stylesheet" href="lk-effects.css?v=2">
 </head>
 <body>
 <header><div class="logo">LEVARAGE<span>KING</span></div><a class="back" href="index.html">Back to Home</a></header>
@@ -84,7 +84,7 @@ $("heading").textContent=registering?"Create Your Account":"Welcome Back";
 $("subtitle").textContent=registering?"Register for your LevarageKing client account.":"Sign in to access your LevarageKing client account.";
 $("nameField").classList.toggle("hidden",!registering);$("confirmField").classList.toggle("hidden",!registering);
 $("forgotLink").classList.toggle("hidden",registering);$("fullName").required=registering;$("confirmPassword").required=registering;
-$("password").autocomplete=registering?"new-password":"current-password";$("submitButton").textContent=registering?"Create Account":"Sign In";if(intent==="checkout"){let selected=null;try{selected=JSON.parse(localStorage.getItem("lkSelectedAccount")||"null")}catch(e){}if(selected?.type&&selected?.size&&selected?.price!=null){const params=new URLSearchParams({type:selected.type,size:selected.size,price:String(selected.price)});window.location.replace("payment-methods.html?"+params.toString());return;}}window.location.replace("customer-dashboard.html")}}
+$("password").autocomplete=registering?"new-password":"current-password";$("submitButton").textContent=registering?"Create Account":"Sign In";}
 function showAuth(){$("authArea").classList.remove("hidden");$("loggedIn").classList.add("hidden")}
 $("loginTab").addEventListener("click",()=>setMode("login"));$("registerTab").addEventListener("click",()=>setMode("register"));
 $("authForm").addEventListener("submit",async event=>{event.preventDefault();if(busy)return;clearMessage();const email=$("email").value.trim(),password=$("password").value;setBusy(true);
