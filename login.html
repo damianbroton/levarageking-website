@@ -48,10 +48,10 @@ footer{padding:22px;text-align:center;color:#70697e;font-size:11px;border-top:1p
 <p class="subtitle" id="subtitle">Sign in to access your LevarageKing client account.</p>
 <div id="message" class="message" role="status"></div>
 <div class="tabs"><button type="button" id="loginTab" class="active">Login</button><button type="button" id="registerTab">Register</button></div>
-<form id="authForm" autocomplete="on">
+<form id="authForm" method="post" action="#" autocomplete="on" onsubmit="event.preventDefault(); return false;">
 <div class="field hidden" id="nameField"><label for="fullName">FULL NAME</label><input id="fullName" name="name" type="text" placeholder="Your full name" autocomplete="name"></div>
-<div class="field"><label for="email">EMAIL ADDRESS</label><input id="email" name="username" type="email" placeholder="Enter your email" autocomplete="username" autocapitalize="none" spellcheck="false" required></div>
-<div class="field"><label for="password">PASSWORD</label><input id="password" name="password" type="password" placeholder="Enter your password" autocomplete="current-password" minlength="8" required></div>
+<div class="field"><label for="email">EMAIL ADDRESS</label><input id="email" name="email" type="email" placeholder="Enter your email" autocomplete="username" autocapitalize="none" spellcheck="false" required></div>
+<div class="field"><label for="password">PASSWORD</label><input id="password" name="password" type="password" placeholder="Enter your password" autocomplete="current-password" inputmode="text" minlength="8" required></div>
 <div class="field hidden" id="confirmField"><label for="confirmPassword">CONFIRM PASSWORD</label><input id="confirmPassword" name="confirm-password" type="password" placeholder="Confirm your password" autocomplete="new-password" minlength="8"></div>
 <a href="#" class="forgot" id="forgotLink">Forgot your password?</a>
 <button class="primary" type="submit" id="submitButton">Sign In</button>
