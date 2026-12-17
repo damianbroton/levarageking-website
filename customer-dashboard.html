@@ -2,46 +2,106 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#080710"><title>My Account | LevarageKing</title>
+<meta name="theme-color" content="#090713">
+<meta name="description" content="Your LevarageKing customer portal.">
+<title>My Account | LevarageKing</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--bg:#080710;--panel:#15111f;--line:#302743;--purple:#9055ff;--muted:#a49bb5;--text:#fff;--green:#42d99b}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#281747 0,transparent 55%),var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif}
-header{height:76px;padding:0 max(22px,7%);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff12}
-.logo{font-size:21px;font-weight:900;letter-spacing:1px}.logo span{color:var(--purple)}
-nav{display:flex;gap:18px;align-items:center}a{color:#c6bbd8;text-decoration:none;font-size:13px}a:hover{color:white}
-main{width:min(1050px,calc(100% - 36px));margin:45px auto 70px}
-.eyebrow{color:#b79aff;font-size:11px;font-weight:bold;letter-spacing:3px}
-h1{font-size:clamp(29px,5vw,42px);margin:12px 0 8px}.muted{color:var(--muted);line-height:1.6}
-.profile{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;margin:28px 0}
-.profilebox,.panel{background:linear-gradient(145deg,#171322,#100e19);border:1px solid var(--line);border-radius:16px;padding:22px}
-.profilebox{flex:1;min-width:240px}.profilebox small{display:block;color:var(--muted);font-size:11px;margin-bottom:7px}.profilebox strong{font-size:15px;overflow-wrap:anywhere}
+:root{
+ --bg:#090713;--panel:rgba(20,16,34,.78);--line:rgba(190,157,255,.18);
+ --purple:#a56cff;--purple2:#713cff;--blue:#53b7ff;--gold:#e7c783;
+ --muted:#aaa2bd;--text:#fbf9ff;--green:#63e2ad;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;min-height:100vh;overflow-x:hidden;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body:before{
+ content:"";position:fixed;inset:0;z-index:-3;pointer-events:none;
+ background:
+ linear-gradient(115deg,rgba(8,6,17,.94) 0%,rgba(10,7,22,.86) 48%,rgba(8,7,18,.94) 100%),
+ url("https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=2200&q=85") center/cover no-repeat;
+ transform:scale(1.035);
+}
+body:after{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;opacity:.17;background-image:linear-gradient(rgba(185,151,255,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(185,151,255,.12) 1px,transparent 1px);background-size:72px 72px;mask-image:linear-gradient(to bottom,black,transparent 82%)}
+.ambient{position:fixed;z-index:-1;pointer-events:none;border-radius:50%;filter:blur(85px);opacity:.28;animation:drift 18s ease-in-out infinite alternate}
+.ambient.one{width:360px;height:360px;top:8%;left:-150px;background:#783cff}
+.ambient.two{width:330px;height:330px;right:-130px;top:38%;background:#087ed0;animation-delay:-8s}
+.ambient.three{width:260px;height:260px;left:42%;bottom:-160px;background:#a34bff;animation-delay:-12s}
+@keyframes drift{from{transform:translate3d(0,-18px,0) scale(.94)}to{transform:translate3d(38px,28px,0) scale(1.12)}}
+header{height:78px;padding:0 max(22px,7%);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.09);background:rgba(8,7,17,.62);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);position:sticky;top:0;z-index:10}
+.logo{font-size:20px;font-weight:950;letter-spacing:1.6px;color:#fff;text-decoration:none}
+.logo span{background:linear-gradient(100deg,#c59cff,#8a57ff 55%,#69caff);-webkit-background-clip:text;background-clip:text;color:transparent}
+nav{display:flex;gap:22px;align-items:center}
+nav a{color:#c9c1d9;text-decoration:none;font-size:13px;transition:color .2s}
+nav a:hover{color:#fff}
+main{width:min(1120px,calc(100% - 38px));margin:54px auto 76px}
+.hero{position:relative;overflow:hidden;padding:36px 38px;border:1px solid rgba(190,157,255,.22);border-radius:24px;background:linear-gradient(115deg,rgba(42,25,76,.88),rgba(17,17,40,.76) 58%,rgba(12,30,53,.78));box-shadow:0 24px 80px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.08);animation:rise .75s ease both}
+.hero:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 82% 18%,rgba(143,91,255,.34),transparent 30%),radial-gradient(circle at 98% 100%,rgba(57,174,255,.18),transparent 35%)}
+.hero:after{content:"";position:absolute;width:270px;height:270px;right:5%;top:-155px;border:1px solid rgba(255,255,255,.12);border-radius:50%;box-shadow:0 0 0 28px rgba(255,255,255,.025),0 0 0 58px rgba(255,255,255,.018)}
+.hero-content{position:relative;z-index:1;max-width:720px}
+.eyebrow{display:inline-flex;align-items:center;gap:9px;color:#d0b8ff;font-size:10px;font-weight:800;letter-spacing:3px;text-transform:uppercase}
+.eyebrow:before{content:"";width:7px;height:7px;border-radius:50%;background:#9e73ff;box-shadow:0 0 13px #a77cff}
+h1{font-size:clamp(34px,5vw,52px);letter-spacing:-1.8px;line-height:1.08;margin:16px 0 10px}
+h1 span{background:linear-gradient(100deg,#fff 15%,#c9aaff 65%,#8bd6ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:#c2b9d1;line-height:1.7;font-size:14px;margin:0;max-width:580px}
+.hero-note{display:inline-flex;align-items:center;gap:8px;margin-top:22px;padding:9px 13px;border:1px solid rgba(255,255,255,.13);border-radius:30px;background:rgba(255,255,255,.06);color:#e5dcf4;font-size:11px}
+.hero-note i{width:7px;height:7px;background:var(--green);border-radius:50%;box-shadow:0 0 10px var(--green)}
+.profile{display:grid;grid-template-columns:1.15fr 1.4fr .9fr;gap:15px;margin:20px 0 24px;animation:rise .8s .08s ease both}
+.profilebox,.panel{position:relative;overflow:hidden;background:linear-gradient(145deg,rgba(27,22,44,.88),rgba(13,13,27,.82));border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 16px 42px rgba(0,0,0,.16);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.profilebox:after,.panel:after{content:"";position:absolute;top:0;left:18px;right:18px;height:1px;background:linear-gradient(90deg,transparent,rgba(203,173,255,.42),transparent)}
+.profilebox small{display:block;color:#a89dbb;font-size:10px;font-weight:800;letter-spacing:1.6px;margin-bottom:11px}
+.profilebox strong{font-size:14px;overflow-wrap:anywhere}
+.status{display:inline-flex;align-items:center;gap:7px;padding:8px 10px;border-radius:30px;background:rgba(37,130,94,.17);border:1px solid rgba(99,226,173,.22);color:#8bf0bf;font-size:9px;font-weight:850;letter-spacing:.8px;white-space:nowrap}
+.status:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 9px var(--green)}
+.section-heading{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:30px 2px 14px}
+.section-heading h2{font-size:17px;margin:0;letter-spacing:.2px}
+.section-heading p{margin:5px 0 0;color:#9188a4;font-size:11px}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.panel h2{font-size:18px;margin:0 0 10px}.panel p{font-size:13px;color:var(--muted);line-height:1.65}
-.status{display:inline-block;padding:6px 9px;border-radius:20px;background:#1d3029;color:#8ce4bb;font-size:10px;font-weight:bold;letter-spacing:.7px}
-.btn{border:1px solid #69469b;background:linear-gradient(110deg,#7138d8,#9055ff);color:white;padding:11px 16px;border-radius:9px;font-weight:bold;cursor:pointer}
-.btn.secondary{background:transparent;border-color:var(--line);color:#e4d9f4}
-.notice{margin-top:18px;padding:15px;border:1px solid #6d5732;background:#2a2115;border-radius:12px;color:#ead6a9;font-size:12px;line-height:1.65}
-#error{display:none;margin:20px 0;padding:13px;background:#421a26;color:#ff9aaa;border-radius:9px;font-size:13px}
-footer{text-align:center;color:#70697e;padding:22px;border-top:1px solid #ffffff0d;font-size:11px}
-@media(max-width:650px){header{padding:0 18px}nav{gap:10px}nav a:not(.home){display:none}.grid{grid-template-columns:1fr}main{margin-top:32px}}
-</style></head>
+.panel{padding:25px;min-height:220px;transition:transform .28s,border-color .28s,box-shadow .28s;animation:rise .8s .16s ease both}
+.panel:hover{transform:translateY(-5px);border-color:rgba(173,133,255,.42);box-shadow:0 22px 52px rgba(0,0,0,.26),0 0 28px rgba(129,75,255,.08)}
+.panel-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:13px;margin-bottom:19px;background:linear-gradient(145deg,rgba(151,99,255,.25),rgba(66,163,255,.12));border:1px solid rgba(183,144,255,.24);color:#d8c2ff;font-size:19px}
+.panel h2{font-size:18px;margin:0 0 9px}
+.panel p{font-size:12px;color:#aaa2ba;line-height:1.75;min-height:63px;margin:0 0 18px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid rgba(196,158,255,.4);background:linear-gradient(110deg,#7040d5,#9258ff 60%,#6b8dff);color:white;padding:11px 17px;border-radius:10px;font-size:12px;font-weight:800;cursor:pointer;text-decoration:none;box-shadow:0 7px 22px rgba(115,66,220,.2);transition:transform .2s,filter .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.12);box-shadow:0 10px 28px rgba(115,66,220,.32)}
+.btn.secondary{background:rgba(255,255,255,.045);border-color:rgba(255,255,255,.15);color:#e8e0f5;box-shadow:none}
+.btn:disabled{opacity:.6;cursor:wait;transform:none}
+.notice{margin-top:19px;padding:15px 17px;border:1px solid rgba(231,199,131,.25);background:linear-gradient(100deg,rgba(76,56,28,.32),rgba(38,30,30,.28));border-radius:13px;color:#d9c9a8;font-size:11px;line-height:1.7}
+.notice strong{color:#f0d99f}
+#error{display:none;margin:20px 0;padding:13px;background:#421a26;color:#ff9aaa;border:1px solid #9a3e55;border-radius:9px;font-size:13px}
+footer{text-align:center;color:#817990;padding:24px;border-top:1px solid rgba(255,255,255,.08);font-size:10px;background:rgba(7,6,14,.45)}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:760px){.profile{grid-template-columns:1fr 1fr}.profilebox:last-child{grid-column:1/-1}.hero{padding:29px 25px}main{margin-top:32px}}
+@media(max-width:560px){header{height:68px;padding:0 17px}.logo{font-size:17px}nav{gap:12px}nav a{font-size:12px}nav a:not(.home){display:none}main{width:calc(100% - 28px);margin:24px auto 48px}.hero{padding:25px 21px;border-radius:19px}h1{font-size:35px}.profile,.grid{grid-template-columns:1fr}.profilebox:last-child{grid-column:auto}.profilebox,.panel{padding:19px}.panel{min-height:0}.panel p{min-height:0}.section-heading{margin-top:25px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.ambient{display:none}}
+</style>
+</head>
 <body>
-<header><a class="logo" href="index.html">LEVARAGE<span>KING</span></a><nav><a class="home" href="index.html">Home</a><a href="accounts.html">Accounts</a><button class="btn secondary" id="logout">Sign Out</button></nav></header>
+<div class="ambient one" aria-hidden="true"></div><div class="ambient two" aria-hidden="true"></div><div class="ambient three" aria-hidden="true"></div>
+<header><a class="logo" href="index.html">LEVARAGE<span>KING</span></a><nav><a class="home" href="index.html">Home</a><a href="accounts.html">Accounts</a><button class="btn secondary" id="logout" type="button">Sign Out</button></nav></header>
 <main>
-<div class="eyebrow">CLIENT PORTAL</div><h1>My Account</h1><p class="muted">Your LevarageKing customer area.</p>
+<section class="hero">
+ <div class="hero-content">
+  <div class="eyebrow">LevarageKing · Client Portal</div>
+  <h1>Welcome back to <span>your account.</span></h1>
+  <p class="lead">Your trading journey continues here. Manage your customer profile, explore available accounts and keep track of your orders — all in one place.</p>
+  <div class="hero-note"><i></i> Secure customer area · Signed in</div>
+ </div>
+</section>
 <div id="error" role="alert"></div>
-<section class="profile">
-<div class="profilebox"><small>CUSTOMER NAME</small><strong id="customerName">Loading…</strong></div>
-<div class="profilebox"><small>EMAIL ADDRESS</small><strong id="customerEmail">Loading…</strong></div>
-<div class="profilebox"><small>ACCOUNT STATUS</small><span class="status">EMAIL VERIFIED / SIGNED IN</span></div>
+<section class="profile" aria-label="Customer details">
+ <div class="profilebox"><small>CUSTOMER NAME</small><strong id="customerName">Loading…</strong></div>
+ <div class="profilebox"><small>EMAIL ADDRESS</small><strong id="customerEmail">Loading…</strong></div>
+ <div class="profilebox"><small>ACCOUNT STATUS</small><span class="status">EMAIL VERIFIED</span></div>
 </section>
+<div class="section-heading"><div><h2>Your workspace</h2><p>Everything you need to manage your LevarageKing experience.</p></div></div>
 <section class="grid">
-<article class="panel"><h2>My Accounts</h2><p>Your purchased challenge or instant-funding account details will appear here after an order has been confirmed and assigned to your customer profile.</p><a class="btn" href="accounts.html">Browse Accounts</a></article>
-<article class="panel"><h2>My Orders</h2><p>Your order history is not connected to a shared database yet. The current checkout stores demo order information in the browser only, so it cannot safely display verified purchases here.</p><a class="btn secondary" href="how-it-works.html">How It Works</a></article>
+ <article class="panel"><div class="panel-icon" aria-hidden="true">✦</div><h2>My Accounts</h2><p>Your purchased challenge or instant-funding account details will appear here after an order has been confirmed and assigned to your customer profile.</p><a class="btn" href="accounts.html">Browse Accounts <span aria-hidden="true">→</span></a></article>
+ <article class="panel"><div class="panel-icon" aria-hidden="true">▤</div><h2>My Orders</h2><p>Your order history is not connected to a shared database yet. The current checkout stores demo order information in the browser only, so it cannot safely display verified purchases here.</p><a class="btn secondary" href="how-it-works.html">How It Works <span aria-hidden="true">→</span></a></article>
 </section>
-<div class="notice"><strong>Important:</strong> Signing in confirms your customer identity; it does not confirm payment or activate a trading account. Account access must only be issued after payment and order verification.</div>
-</main><footer>© 2026 LevarageKing. Trading involves risk. Only trade with money you can afford to lose.</footer>
+<div class="notice"><strong>Account security:</strong> Signing in confirms your customer identity; it does not confirm payment or activate a trading account. Account access must only be issued after payment and order verification.</div>
+</main>
+<footer>© 2026 LevarageKing. Trading involves risk. Only trade with money you can afford to lose.</footer>
 <script>
 (() => {
 "use strict";
@@ -68,4 +128,6 @@ db.auth.onAuthStateChange((event,session)=>{
 });
 loadCustomer().catch(e=>showError(e.message));
 })();
-</script></body></html>
+</script>
+</body>
+</html>
