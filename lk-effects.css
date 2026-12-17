@@ -188,3 +188,50 @@ header .back {
     transform:none!important;
   }
 }
+
+
+/* Keep the signed-in customer indicator fixed at the top-right, clear of Back */
+header .client-status {
+  position:absolute!important;
+  top:50%!important;
+  right:116px!important;
+  left:auto!important;
+  transform:translateY(-50%)!important;
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:8px!important;
+  width:max-content;
+  max-width:min(260px,28vw);
+  min-width:0;
+  overflow:hidden;
+  white-space:nowrap;
+  text-overflow:ellipsis;
+  z-index:9;
+}
+header .client-status > span:last-child {
+  display:block;
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+header .client-status .online-dot {
+  flex:0 0 8px;
+}
+@media(max-width:760px){
+  header .client-status {
+    top:10px!important;
+    right:88px!important;
+    transform:none!important;
+    max-width:min(150px,34vw);
+  }
+}
+@media(max-width:420px){
+  header .client-status {
+    right:82px!important;
+    max-width:calc(100vw - 210px);
+    padding:6px 8px!important;
+    font-size:11px!important;
+  }
+}
