@@ -97,11 +97,13 @@ footer{padding:25px 0 35px;color:#81798e;font-size:10px;line-height:1.8;text-ali
 @media(max-width:850px){.hero.wrap{grid-template-columns:1fr;text-align:center;gap:0;padding-top:75px}.hero.wrap .hero-inner{margin:auto}.hero.wrap p{margin:auto}.hero.wrap .actions{justify-content:center}.hero-visual{height:390px;margin-top:10px}.portal{width:320px}}
 @media(max-width:500px){.hero-visual{height:320px}.portal{width:260px}.portal-core{width:110px;height:110px;font-size:36px}.float-panel{padding:10px 12px}.float-panel.a{right:-2%}.float-panel.b{left:-2%}.float-panel.c{right:0}}
 </style>
-<link rel="stylesheet" href="lk-effects.css?v=14">
+<link rel="stylesheet" href="lk-effects.css?v=15">
 </head>
 <body>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="lk-auth.js?v=1"></script>
 <div id="scene" aria-hidden="true"></div><div class="glow one" aria-hidden="true"></div><div class="glow two" aria-hidden="true"></div>
-<header class="wrap nav lk-site-header"><a class="brand" href="./index.html"><span class="brand-mark">LK</span>LEVARAGE<span>KING</span></a><nav class="navright lk-main-nav" aria-label="Main navigation"><a href="./index.html" aria-current="page">Home</a><a href="./accounts.html">Account</a><a href="./index.html#about">About</a><a href="./index.html#founder">Founder</a><a class="login" href="./login.html">Client Login</a><a class="back-link" href="./index.html">Back</a></nav></header>
+<header class="wrap nav lk-site-header"><a class="brand" href="./index.html"><span class="brand-mark">LK</span>LEVARAGE<span>KING</span></a><nav class="navright lk-main-nav" aria-label="Main navigation"><a href="./index.html" aria-current="page">Home</a><a href="./accounts.html">Account</a><a href="./index.html#about">About</a><a href="./index.html#founder">Founder</a><a class="login" href="./login.html">Log In</g/a><a class="back-link" href="./index.html">Back</a></nav></header>
 <main>
 <section class="hero wrap">
  <div class="hero-inner">
@@ -147,9 +149,9 @@ footer{padding:25px 0 35px;color:#81798e;font-size:10px;line-height:1.8;text-ali
 <script>
 (function(){
  const link=document.querySelector('.navright a.login');if(!link||!window.supabase)return;
- const db=window.supabase.createClient('https://nkxlinsuqypxwztsykpq.supabase.co','sb_publishable_icNM84RMFTDk-uXVi3fH_Q_XKRDK7uG',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+ const db=window.supabase.createClient('https://nkxlinsuqypxwztsykpq.supabase.co','sb_publishable_icNM84RMFTDk-uXVi3fH_Q_XKRDK7uG',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.lkAuthStorage}});
  function renderClient(session){
-  if(!session||!session.user){link.classList.remove('client-status');link.textContent='Client Login';link.href='./login.html';return;}
+  if(!session||!session.user){link.classList.remove('client-status');link.textContent='Log In';link.href='./login.html';return;}
   const user=session.user;const fullName=(user.user_metadata&&user.user_metadata.full_name)||user.user_metadata?.name||'';
   const displayName=fullName.trim()||((user.email||'Client').split('@')[0]);
   link.classList.add('client-status');link.href='./customer-dashboard.html';link.innerHTML='<span class="online-dot" aria-hidden="true"></span><span></span>';link.querySelector('span:last-child').textContent=displayName;
@@ -158,5 +160,5 @@ footer{padding:25px 0 35px;color:#81798e;font-size:10px;line-height:1.8;text-ali
  db.auth.onAuthStateChange((_event,session)=>renderClient(session));
 })();
 </script>
-<script src="lk-effects.js?v=2" defer></script>
+<script src="lk-effects.js?v=3" defer></script>
 </body></html>
