@@ -1,0 +1,20 @@
+/* LevarageKing shared motion layer */
+:root{--lk-pointer-x:50vw;--lk-pointer-y:35vh;--lk-motion-purple:#9b5cff;--lk-motion-blue:#36cfff;--lk-motion-pink:#ff4fd8}
+html{scroll-behavior:smooth}
+body{position:relative;isolation:isolate;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:-25%;z-index:-2;pointer-events:none;background:radial-gradient(ellipse at 18% 22%,rgba(137,65,255,.20),transparent 34%),radial-gradient(ellipse at 82% 28%,rgba(32,187,255,.13),transparent 32%),radial-gradient(ellipse at 55% 88%,rgba(255,57,193,.10),transparent 34%);background-size:140% 140%;animation:lkAurora 18s ease-in-out infinite alternate}
+.lk-ambient{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.lk-orb{position:absolute;width:clamp(170px,24vw,360px);aspect-ratio:1;border-radius:50%;filter:blur(58px);opacity:.19;mix-blend-mode:screen;animation:lkFloat 17s ease-in-out infinite alternate}
+.lk-orb:nth-child(1){left:-8%;top:12%;background:#913cff}
+.lk-orb:nth-child(2){right:-9%;top:32%;background:#00bfff;animation-delay:-6s}
+.lk-orb:nth-child(3){left:38%;bottom:-22%;background:#f13bc9;animation-delay:-11s}
+.lk-pointer-glow{position:fixed;left:var(--lk-pointer-x);top:var(--lk-pointer-y);width:330px;height:330px;transform:translate(-50%,-50%);border-radius:50%;z-index:0;pointer-events:none;background:radial-gradient(circle,rgba(137,75,255,.12),rgba(40,183,255,.045) 38%,transparent 70%);transition:left .12s ease-out,top .12s ease-out}
+.lk-ripple{position:fixed;width:14px;height:14px;border:1px solid rgba(220,190,255,.9);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);animation:lkRipple .7s ease-out forwards;box-shadow:0 0 18px rgba(153,89,255,.7)}
+a,button,[role=button],input,select,textarea{transition:filter .2s ease,box-shadow .2s ease,border-color .2s ease}
+a:hover,button:hover,[role=button]:hover{filter:brightness(1.13)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #b68aff;outline-offset:3px}
+@keyframes lkAurora{from{transform:translate3d(-2%,0,0) rotate(-3deg)}to{transform:translate3d(2%,1%,0) rotate(3deg)}}
+@keyframes lkFloat{0%{transform:translate3d(0,0,0) scale(.9)}100%{transform:translate3d(7vw,5vh,0) scale(1.18)}}
+@keyframes lkRipple{to{width:95px;height:95px;opacity:0;border-width:2px}}
+@media(max-width:700px){.lk-orb{filter:blur(42px);opacity:.15}.lk-pointer-glow{width:220px;height:220px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.lk-pointer-glow,.lk-ripple{display:none!important}}
