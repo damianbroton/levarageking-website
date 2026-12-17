@@ -393,3 +393,22 @@ header.lk-site-header nav.lk-main-nav > a[aria-current="page"]::after {
   content:none!important;
   display:none!important;
 }
+
+
+/* Desktop safeguard: remove any shared/local pseudo-element underline from the header or nav. */
+header.lk-site-header::after,
+header.lk-site-header nav.lk-main-nav::before,
+header.lk-site-header nav.lk-main-nav::after,
+header.lk-site-header nav.lk-main-nav > a::before,
+header.lk-site-header nav.lk-main-nav > a::after,
+header.lk-site-header nav.lk-main-nav > a[aria-current="page"]::before,
+header.lk-site-header nav.lk-main-nav > a[aria-current="page"]::after,
+header.lk-site-header .navright::after {
+  content:none!important;
+  display:none!important;
+  background:none!important;
+  border:0!important;
+  box-shadow:none!important;
+  height:0!important;
+  width:0!important;
+}
