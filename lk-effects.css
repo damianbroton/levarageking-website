@@ -385,3 +385,11 @@ header.lk-site-header nav.lk-main-nav > a[aria-current="page"]:focus-visible {
   box-shadow:0 0 0 1px rgba(157,111,255,.12),0 0 20px rgba(137,82,255,.22)!important;
   font-weight:800!important;
 }
+
+
+/* Remove the decorative active-link underline; it was crossing the nav row. */
+header.lk-site-header nav.lk-main-nav > a::after,
+header.lk-site-header nav.lk-main-nav > a[aria-current="page"]::after {
+  content:none!important;
+  display:none!important;
+}
