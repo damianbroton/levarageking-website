@@ -432,24 +432,11 @@ function resetAuthStage(){
 function backToAuthDetails(){resetAuthStage()}
 function submitAuth(e){
  e.preventDefault();
- const channel=document.querySelector('input[name="otpChannel"]:checked').value;
- if(authStage==='details'){
-   if(authMode==='register'){
-     const p=document.getElementById('authPassword').value;
-     const c=document.getElementById('authConfirm').value;
-     if(p.length<8){showAuthMessage('Choose a password with at least 8 characters.');return}
-     if(p!==c){showAuthMessage('The passwords do not match.');return}
-   }
-   authStage='otp';
-   document.getElementById('registerFields').hidden=true;
-   document.getElementById('loginFields').hidden=true;
-   document.getElementById('otpStep').hidden=false;
-   document.getElementById('authSubmit').innerHTML='Verify code <span>→</span>';
-   document.getElementById('authBacklink').hidden=false;
-   showAuthMessage('Preview only: the '+(channel==='both'?'email and SMS':channel==='sms'?'SMS':'email')+' OTP delivery service is not connected yet. Connect the authentication backend before accepting real registrations.');
- }else{
-   showAuthMessage('OTP verification cannot complete in this preview because no code is being sent. The live authentication service must be connected first.');
- }
+ let selected=null;
+ try{selected=JSON.parse(localStorage.getItem('lkSelectedAccount')||'null')}catch(error){}
+ const params=new URLSearchParams();
+ if(selected&&selected.type&&selected.size)params.set('intent','checkout');
+ window.location.href='./login.html'+(params.toString()?'?'+params.toString():'');
 }
 function showAuthMessage(message){const el=document.getElementById('authMessage');el.textContent=message;el.classList.add('show')}
 
