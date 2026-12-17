@@ -15,8 +15,58 @@ $("logout").onclick=async()=>{await db.auth.signOut();location.reload()};$("refr
 function money(n){return "£"+Number(n||0).toLocaleString("en-GB",{minimumFractionDigits:2,maximumFractionDigits:2})}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 async function boot(){const {data:{session}}=await db.auth.getSession();if(!session){$("login").hidden=false;return}const {data:admin,error}=await db.from("lk_admins").select("user_id").eq("user_id",session.user.id).maybeSingle();if(error||!admin){$("loginMsg").textContent="This account has not been granted administrator access.";await db.auth.signOut();return}$("login").hidden=true;$("app").hidden=false;$("logout").hidden=false;$("who").textContent=session.user.email||"";await loadOrders()}
-async function loadOrders(){if(busy)return;busy=true;$("message").textContent="Loading orders…";const {data,error}=await db.from("lk_orders").select("*,lk_order_items(*)").order("created_at",{ascending:false});if(error){$("message").textContent=error.message;busy=false;return}const rows=data||[];$("totalOrders").textContent=rows.length;$("pendingOrders").textContent=rows.filter(o=>["pending_payment","payment_submitted"].includes(o.status)).length;$("revenue").textContent=money(rows.filter(o=>["approved","fulfilled"].includes(o.status)).reduce((a,o)=>a+Number(o.total_gbp),0));$("orders").innerHTML=rows.length?rows.map(o=>'<article class="order"><div class="row" style="justify-content:space-between"><div><h3>'+esc(o.order_number)+' · '+esc(o.customer_name)+'</h3><div class="muted">'+esc(o.customer_email)+' · '+new Date(o.created_at).toLocaleString()+'</div></div><span class="pill">'+esc(o.status.replaceAll("_"," ").toUpperCase())+'</span></div><div class="items">'+(o.lk_order_items||[]).map(i=>esc(i.account_type)+' · '+esc(i.account_size)+' × '+i.quantity+' — '+money(i.line_total_gbp)).join("<br>")+'</div><p><b>'+money(o.total_gbp)+'</b> · '+esc(o.payment_method||"Payment method not recorded")+(o.transfer_reference?" · Ref: "+esc(o.transfer_reference):"")+'</p><label>Admin note</label><input id="note-'+o.id+'" value="'+esc(o.admin_note||"")+'" placeholder="Internal note"><div class="row"><select id="status-'+o.id+'"><option value="pending_payment">Pending payment</option><option value="payment_submitted">Payment submitted</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="fulfilled">Fulfilled</option></select><button onclick="updateOrder(\''+o.id+'\')">Save status</button></div></article>').join(""):'<p class="muted">No orders have been submitted.</p>';rows.forEach(o=>{const el=$("status-"+o.id);if(el)el.value=o.status});$("message").textContent="Loaded "+rows.length+" order(s).";busy=false}
-async function updateOrder(id){const status=$("status-"+id).value,note=$("note-"+id).value;const {error}=await db.from("lk_orders").update({status,admin_note:note,updated_at:new Date().toISOString()}).eq("id",id);$("message").textContent=error?error.message:"Order updated.";if(!error)loadOrders()}
+async function loadOrders(){
+ if(busy)return;busy=true;$("message").textContent="Loading orders…";
+ const {data,error}=await db.from("lk_orders").select("*,lk_order_items(*)").order("created_at",{ascending:false});
+ if(error){$("message").textContent=error.message;busy=false;return}
+ const rows=data||[];
+ $("totalOrders").textContent=rows.length;
+ $("pendingOrders").textContent=rows.filter(o=>["pending_payment","payment_submitted"].includes(o.status)).length;
+ $("revenue").textContent=money(rows.filter(o=>["approved","fulfilled"].includes(o.status)).reduce((a,o)=>a+Number(o.total_gbp),0));
+ $("orders").innerHTML=rows.length?rows.map(o=>{
+  const itemCards=(o.lk_order_items||[]).map(i=>{
+   const units=Array.from({length:Number(i.quantity||1)},(_,n)=>{
+    const key=o.id+"_"+i.id+"_"+(n+1);
+    return '<div class="assignment" style="border:1px solid #49365f;border-radius:12px;padding:14px;margin:12px 0;background:#100d18"><h4>'+esc(i.account_type)+' · '+esc(i.account_size)+' · Account '+(n+1)+' of '+i.quantity+'</h4><div class="row"><input id="login-'+key+'" placeholder="MT5 login"><input id="pass-'+key+'" placeholder="Trading password"><input id="server-'+key+'" placeholder="MT5 server"></div><div class="row"><select id="astatus-'+key+'"><option value="awaiting_assignment">Awaiting assignment</option><option value="active">Active</option><option value="paused">Paused</option><option value="breached">Breached</option><option value="completed">Completed</option></select><input id="target-'+key+'" type="number" step="0.01" placeholder="Profit target %"><input id="daily-'+key+'" type="number" step="0.01" placeholder="Daily loss limit %"><input id="maxloss-'+key+'" type="number" step="0.01" placeholder="Max loss %"><input id="consistency-'+key+'" type="number" step="0.01" placeholder="Consistency %"><input id="days-'+key+'" type="number" step="1" placeholder="Minimum trading days"></div><div class="row"><input id="start-'+key+'" type="number" step="0.01" placeholder="Starting balance"><input id="balance-'+key+'" type="number" step="0.01" placeholder="Current balance"><input id="equity-'+key+'" type="number" step="0.01" placeholder="Current equity"><input id="profit-'+key+'" type="number" step="0.01" placeholder="Total profit"><input id="loss-'+key+'" type="number" step="0.01" placeholder="Total loss"></div><div class="row"><input id="trades-'+key+'" type="number" step="1" placeholder="Trades"><input id="wins-'+key+'" type="number" step="1" placeholder="Winning trades"><input id="losses-'+key+'" type="number" step="1" placeholder="Losing trades"><input id="pnote-'+key+'" placeholder="Performance update note"></div><button onclick="saveTradingAccount(\''+o.id+'\',\''+i.id+'\','+(n+1)+',\''+key+'\')">Save account details & performance</button></div>';
+   }).join("");
+   return '<div class="items"><b>'+esc(i.account_type)+' · '+esc(i.account_size)+' × '+i.quantity+'</b>'+units+'</div>';
+  }).join("");
+  return '<article class="order"><div class="row" style="justify-content:space-between"><div><h3>'+esc(o.order_number)+' · '+esc(o.customer_name)+'</h3><div class="muted">'+esc(o.customer_email)+' · '+new Date(o.created_at).toLocaleString()+'</div></div><span class="pill">'+esc(o.status.replaceAll("_"," ").toUpperCase())+'</span></div>'+itemCards+'<p><b>'+money(o.total_gbp)+'</b> · '+esc(o.payment_method||"Payment method not recorded")+(o.transfer_reference?" · Ref: "+esc(o.transfer_reference):"")+'</p><label>Admin note</label><input id="note-'+o.id+'" value="'+esc(o.admin_note||"")+'" placeholder="Internal note"><div class="row"><select id="status-'+o.id+'"><option value="pending_payment">Pending payment</option><option value="payment_submitted">Payment submitted</option><option value="approved">Payment verified</option><option value="rejected">Rejected</option><option value="fulfilled">Fulfilled</option></select><button onclick="updateOrder(\''+o.id+'\')">Save order status</button></div></article>';
+ }).join(""):'<p class="muted">No orders have been submitted.</p>';
+ rows.forEach(o=>{const el=$("status-"+o.id);if(el)el.value=o.status});
+ $("message").textContent="Loaded "+rows.length+" order(s).";busy=false;
+}
+function numOrNull(id){const v=$(id).value;return v===""?null:Number(v)}
+async function saveTradingAccount(orderId,itemId,unit,key){
+ const {data:order,error:orderError}=await db.from("lk_orders").select("user_id,status").eq("id",orderId).single();
+ if(orderError||!order){$("message").textContent="Could not load the order owner.";return}
+ if(!["approved","fulfilled"].includes(order.status)){ $("message").textContent="Verify payment first by setting the order status to Payment verified.";return}
+ const {data:item,error:itemError}=await db.from("lk_order_items").select("account_type,account_size").eq("id",itemId).single();
+ if(itemError||!item){$("message").textContent="Could not load purchased item.";return}
+ const row={
+  order_id:orderId,order_item_id:itemId,user_id:order.user_id,account_number_in_order:unit,
+  account_type:item.account_type,account_size:item.account_size,
+  trading_login:$("login-"+key).value.trim()||null,trading_password:$("pass-"+key).value||null,
+  trading_server:$("server-"+key).value.trim()||null,account_status:$("astatus-"+key).value,
+  profit_target_pct:numOrNull("target-"+key),daily_loss_limit_pct:numOrNull("daily-"+key),
+  max_loss_limit_pct:numOrNull("maxloss-"+key),consistency_rule_pct:numOrNull("consistency-"+key),
+  minimum_trading_days:numOrNull("days-"+key),starting_balance:numOrNull("start-"+key),
+  current_balance:numOrNull("balance-"+key),current_equity:numOrNull("equity-"+key),
+  total_profit:numOrNull("profit-"+key)??0,total_loss:numOrNull("loss-"+key)??0,
+  trades_count:numOrNull("trades-"+key)??0,winning_trades:numOrNull("wins-"+key)??0,
+  losing_trades:numOrNull("losses-"+key)??0,performance_note:$("pnote-"+key).value.trim()||null,
+  performance_updated_at:new Date().toISOString(),assigned_at:new Date().toISOString(),updated_at:new Date().toISOString()
+ };
+ if(!row.trading_login||!row.trading_server){$("message").textContent="Enter at least the MT5 login and server before saving.";return}
+ const {error}=await db.from("lk_trading_accounts").upsert(row,{onConflict:"order_item_id,account_number_in_order"});
+ $("message").textContent=error?"Could not save account: "+error.message:"Trading account and performance saved for the customer.";
+}
+async function updateOrder(id){
+ const status=$("status-"+id).value,note=$("note-"+id).value;
+ const {error}=await db.from("lk_orders").update({status,admin_note:note,updated_at:new Date().toISOString()}).eq("id",id);
+ $("message").textContent=error?error.message:"Order updated.";
+ if(!error)loadOrders();
+}
 boot();
 </script><script src="lk-effects.js?v=4" defer></script>
 </body></html>
