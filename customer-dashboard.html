@@ -80,7 +80,11 @@ footer{text-align:center;color:#817990;padding:24px;border-top:1px solid rgba(25
 .order-history{display:grid;gap:9px;margin:12px 0 17px}
 .order-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px;border:1px solid rgba(190,157,255,.2);border-radius:11px;background:rgba(255,255,255,.035)}
 .order-row b{display:block;font-size:12px}.order-row small{display:block;color:var(--muted);font-size:10px;margin-top:3px}
-.order-pending{white-space:nowrap;color:#f0d99f;font-size:9px;font-weight:850;border:1px solid rgba(231,199,131,.3);background:rgba(76,56,28,.25);border-radius:20px;padding:6px 8px}
+.order-pending{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;color:#f0d99f;font-size:9px;font-weight:850;border:1px solid rgba(231,199,131,.3);background:rgba(76,56,28,.25);border-radius:20px;padding:6px 9px}
+.order-pending:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor}
+.order-pending.status-approved,.order-pending.status-fulfilled{color:#8bf0bf;border-color:rgba(99,226,173,.38);background:rgba(37,130,94,.2)}
+.order-pending.status-rejected{color:#ff8798;border-color:rgba(255,87,112,.4);background:rgba(100,24,40,.25)}
+.order-pending.status-awaiting{color:#f0d99f;border-color:rgba(231,199,131,.4);background:rgba(76,56,28,.25)}
 .order-empty{font-size:11px!important;min-height:0!important;margin:0!important}
 .account-live{border:1px solid rgba(190,157,255,.25);border-radius:13px;padding:15px;margin:12px 0;background:linear-gradient(145deg,rgba(35,25,55,.8),rgba(12,13,28,.8))}
 .account-live h3{margin:0 0 5px;font-size:15px}.account-meta{color:var(--muted);font-size:10px;line-height:1.6}
@@ -156,9 +160,11 @@ async function renderSupabaseOrders(user){
  target.innerHTML=orders.map(order=>{
   const price="£"+Number(order.total_gbp||0).toLocaleString("en-GB",{minimumFractionDigits:2,maximumFractionDigits:2});
   const date=order.created_at?new Date(order.created_at).toLocaleDateString():"";
-  const status=String(order.status||"pending_payment").replaceAll("_"," ").toUpperCase();
+  const rawStatus=String(order.status||"pending_payment");
+  const statusClass=rawStatus==="approved"?"status-approved":rawStatus==="fulfilled"?"status-fulfilled":rawStatus==="rejected"?"status-rejected":"status-awaiting";
+  const statusLabel=rawStatus==="approved"?"APPROVED":rawStatus==="fulfilled"?"FULFILLED":rawStatus==="rejected"?"REJECTED":rawStatus==="payment_submitted"?"AWAITING APPROVAL":"AWAITING PAYMENT";
   const lines=(order.lk_order_items||[]).map(item=>escapeOrder(item.account_size)+" × "+item.quantity).join(", ");
-  return '<div class="order-row"><div><b>'+escapeOrder(lines||"Account order")+'</b><small>'+price+(date?' · '+date:'')+' · '+escapeOrder(order.order_number)+'</small></div><span class="order-pending">'+escapeOrder(status)+'</span></div>';
+  return '<div class="order-row"><div><b>'+escapeOrder(lines||"Account order")+'</b><small>'+price+(date?' · '+date:'')+' · '+escapeOrder(order.order_number)+'</small></div><span class="order-pending '+statusClass+'">'+statusLabel+'</span></div>';
  }).join("");
 }
 async function renderTradingAccounts(user){
