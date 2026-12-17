@@ -41,7 +41,7 @@ Deno.serve(async (req) => {
     const body = await req.json();
     const orderId = String(body?.order_id || "");
     const status = String(body?.status || "");
-    if (!/^[0-9a-f-]{36}$/i.test(orderId) || !["approved", "rejected"].includes(status)) {
+    if (!/^[0-9a-f-]{36}$/i.test(orderId) || !["approved", "rejected", "pending_payment"].includes(status)) {
       return new Response(JSON.stringify({ error: "Invalid order or status." }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
 
@@ -53,14 +53,17 @@ Deno.serve(async (req) => {
     const subjectByStatus: Record<string, string> = {
       approved: `Your LevarageKing order ${order.order_number} is approved`,
       rejected: `Update regarding your LevarageKing order ${order.order_number}`,
+      pending_payment: `Payment needed for your LevarageKing order ${order.order_number}`,
     };
     const headingByStatus: Record<string, string> = {
       approved: "Your order has been approved",
       rejected: "Your order has been rejected",
+      pending_payment: "Payment is still required",
     };
     const messageByStatus: Record<string, string> = {
       approved: "Your payment has been verified and your order has been approved. Sign in to your LevarageKing account to view your order.",
       rejected: "Your order has been rejected. Please sign in to your LevarageKing account to review the order details or contact support if you believe this is incorrect.",
+      pending_payment: "Your order is currently awaiting payment. Please sign in to your LevarageKing account and follow the payment instructions to complete your order.",
     };
 
     const { error: logError } = await adminClient.from("lk_email_notifications")
