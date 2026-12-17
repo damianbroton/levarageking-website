@@ -359,11 +359,11 @@ function selectAccount(i){
  const panel=document.getElementById('selectionPanel');panel.hidden=false;
  requestAnimationFrame(()=>panel.scrollIntoView({behavior:'smooth',block:'center'}));
 }
-async function continueWithSelection(){
+async async function continueWithSelection(){
  let selection;try{selection=JSON.parse(localStorage.getItem('lkSelectedAccount')||'null')}catch(e){}
  if(!selection){alert('Select an account first.');return;}
  try{
-  const client=window.supabase.createClient("https://nkxlinsuqypxwztsykpq.supabase.co","sb_publishable_icNM84RMFTDk-uXVi3Fh_Q_XKRDK7uG");
+  const client=window.supabase.createClient("https://nkxlinsuqypxwztsykpq.supabase.co","sb_publishable_icNM84RMFTDk-uXVi3Fh_Q_XKRDK7uG",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.lkAuthStorage}});
   const {data,error}=await client.auth.getSession();if(error)throw error;
   const params=new URLSearchParams({type:selection.type,size:selection.size,price:String(selection.price)});
   if(data.session)window.location.href='./payment-methods.html?'+params.toString();
