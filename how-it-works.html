@@ -79,6 +79,79 @@ h1 span{background:linear-gradient(100deg,#b18aff,#f1ddff,#9d72ff,#b18aff);backg
 .navright a:hover,.navright a:focus-visible{color:#fff;border-color:#b68aff;background:#a879ff18;box-shadow:0 0 16px #a879ff35;outline:none}
 .navright a[aria-current="page"]{color:#fff;background:#a879ff18;border:1px solid #74549b}
 
+
+
+/* Mobile-only premium luminous borders for the four process cards.
+   Desktop styling is intentionally unchanged. */
+@property --lk-step-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+@media (max-width:650px) {
+  .steps {gap:16px!important}
+  .step {
+    position:relative!important;
+    isolation:isolate!important;
+    border:1px solid rgba(164,125,225,.55)!important;
+    background:
+      linear-gradient(150deg,rgba(30,23,45,.98),rgba(12,11,21,.98)) padding-box,
+      linear-gradient(120deg,rgba(166,112,255,.9),rgba(76,190,255,.45),rgba(211,166,255,.85)) border-box!important;
+    box-shadow:
+      0 12px 30px rgba(0,0,0,.42),
+      0 0 12px rgba(157,105,255,.22),
+      inset 0 0 22px rgba(139,85,255,.08)!important;
+    animation:lkMobileCardGlow 4.8s ease-in-out infinite!important;
+    animation-delay:calc(var(--step-index,0) * .55s)!important;
+  }
+  .step:nth-child(1){--step-index:0}
+  .step:nth-child(2){--step-index:1}
+  .step:nth-child(3){--step-index:2}
+  .step:nth-child(4){--step-index:3}
+  .step:before {
+    content:""!important;
+    position:absolute!important;
+    inset:-1px!important;
+    z-index:3!important;
+    border-radius:inherit!important;
+    padding:1.5px!important;
+    height:auto!important;
+    width:auto!important;
+    background:conic-gradient(from var(--lk-step-angle),transparent 0deg,transparent 205deg,#a879ff 248deg,#65d8ff 278deg,#f1ddff 300deg,transparent 330deg)!important;
+    box-shadow:none!important;
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0)!important;
+    -webkit-mask-composite:xor!important;
+    mask-composite:exclude!important;
+    pointer-events:none!important;
+    animation:lkMobileBorderTravel 7s linear infinite!important;
+  }
+  .step:after {
+    z-index:-1!important;
+    opacity:.8!important;
+    background:radial-gradient(circle,rgba(151,95,255,.34),transparent 70%)!important;
+  }
+  .step h2,.step p,.step-top {position:relative;z-index:2}
+  .step:active {
+    transform:scale(.985)!important;
+    box-shadow:0 8px 26px rgba(0,0,0,.5),0 0 24px rgba(115,210,255,.3),0 0 34px rgba(157,105,255,.35)!important;
+  }
+}
+@keyframes lkMobileBorderTravel {
+  to { --lk-step-angle:360deg; }
+}
+@keyframes lkMobileCardGlow {
+  0%,100% {
+    box-shadow:0 12px 30px rgba(0,0,0,.42),0 0 10px rgba(157,105,255,.18),inset 0 0 18px rgba(139,85,255,.06);
+  }
+  50% {
+    box-shadow:0 14px 34px rgba(0,0,0,.46),0 0 20px rgba(157,105,255,.34),0 0 30px rgba(75,190,255,.12),inset 0 0 24px rgba(139,85,255,.12);
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  .step {animation:none!important}
+  .step:before {animation:none!important}
+}
+
 </style>
 <link rel="stylesheet" href="lk-effects.css?v=26">
 </head>
