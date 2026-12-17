@@ -63,10 +63,7 @@ async function saveTradingAccount(orderId,itemId,unit,key){
 }
 async function updateOrder(id){
  const status=$("status-"+id).value,note=$("note-"+id).value;
- const button=document.querySelector('button[onclick="updateOrder(\\''+id+'\\')"]');
- if(button){button.disabled=true;button.textContent="Saving…";}
  const {error}=await db.from("lk_orders").update({status,admin_note:note}).eq("id",id);
- if(button){button.disabled=false;button.textContent="Save order status";}
  if(error){$("message").textContent="Could not update order: "+error.message;return;}
  $("message").textContent="Order "+status.replaceAll("_"," ")+" saved successfully.";
  await loadOrders();
