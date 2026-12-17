@@ -164,7 +164,17 @@ footer{padding:25px 0 35px;color:#81798e;font-size:10px;line-height:1.8;text-ali
 
 
 /* Three interactive partnership steps */
-.partnership-steps{display:grid;gap:11px;width:min(100%,650px);margin:22px 0 0}
+.partnership-steps{display:grid;grid-template-columns:1fr;gap:17px;width:min(100%,680px);margin:25px 0 0;position:relative}
+.partnership-step:nth-child(1){justify-self:start;width:86%;transform:translateX(0)}
+.partnership-step:nth-child(2){justify-self:end;width:86%;transform:translateX(0)}
+.partnership-step:nth-child(3){justify-self:start;width:86%;transform:translateX(0)}
+.partnership-step:nth-child(1):hover,.partnership-step:nth-child(1):focus-visible{transform:translateY(-3px)}
+.partnership-step:nth-child(2):hover,.partnership-step:nth-child(2):focus-visible{transform:translateY(-3px)}
+.partnership-step:nth-child(3):hover,.partnership-step:nth-child(3):focus-visible{transform:translateY(-3px)}
+.partnership-step .step-number{box-shadow:0 0 18px #a879ff35}
+.partnership-step.is-active{background:linear-gradient(115deg,#25163fee,#101b30f2);border-color:#c5a1ff;box-shadow:0 16px 48px #0007,0 0 32px #9a67ff45, inset 0 0 26px #a879ff0d}
+.partnership-step.is-active .step-title{color:#fff;text-shadow:0 0 20px #c09aff65}
+.partnership-step.is-active .step-number{background:linear-gradient(135deg,#804be0,#3d9bd7);color:white;border-color:#d0b4ff;box-shadow:0 0 20px #a879ff70}
 .partnership-step{--step-glow:#a879ff;position:relative;isolation:isolate;display:block;width:100%;overflow:hidden;text-align:left;color:#f8f4ff;background:linear-gradient(115deg,#171128ed,#0c1020ed);border:1px solid #a879ff50;border-radius:15px;padding:0;cursor:pointer;box-shadow:0 12px 35px #0003;transition:transform .35s,border-color .35s,box-shadow .35s,background .35s}
 .partnership-step:before{content:"";position:absolute;inset:-1px;padding:1.5px;border-radius:inherit;background:conic-gradient(from var(--border-angle,0deg),transparent 0 48%,#a879ff 58%,#56caff 68%,transparent 78% 100%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:stepBorderOrbit 8s linear infinite;pointer-events:none;z-index:2}
 @keyframes stepBorderOrbit{to{--border-angle:360deg}}
@@ -179,7 +189,7 @@ footer{padding:25px 0 35px;color:#81798e;font-size:10px;line-height:1.8;text-ali
 .step-detail{display:block;max-height:0;overflow:hidden;padding:0 19px 0 64px;color:#c1b8d1;font-size:13px;line-height:1.75;opacity:0;transition:max-height .45s ease,padding .4s ease,opacity .35s ease}
 .partnership-step.is-active .step-detail{max-height:110px;padding:0 19px 17px 64px;opacity:1}
 .partnership-step.is-active .step-chevron{transform:rotate(45deg)}
-@media(max-width:850px){.partnership-steps{margin:22px auto 0;text-align:left}.step-top{min-height:58px;padding:13px 15px}.step-detail{padding-left:59px}.partnership-step.is-active .step-detail{padding:0 15px 15px 59px}}
+@media(max-width:850px){.partnership-steps{margin:22px auto 0;text-align:left;gap:12px}.partnership-step:nth-child(1),.partnership-step:nth-child(2),.partnership-step:nth-child(3){width:100%;justify-self:stretch}.step-top{min-height:58px;padding:13px 15px}.step-detail{padding-left:59px}.partnership-step.is-active .step-detail{padding:0 15px 15px 59px}}
 @media(prefers-reduced-motion:reduce){.partnership-step:before{animation:none}.step-detail,.step-chevron{transition:none}}
 
 </style>
