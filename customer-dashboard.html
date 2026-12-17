@@ -93,6 +93,7 @@ footer{text-align:center;color:#817990;padding:24px;border-top:1px solid rgba(25
 .account-credentials b{color:#e9ddff}
 @media(max-width:560px){.account-stats{grid-template-columns:1fr 1fr}}
 #my-orders{scroll-margin-top:105px}
+.account-state.active{color:#8bf0bf;background:rgba(37,130,94,.14);border:1px solid rgba(99,226,173,.3)}.account-state.inactive{color:#ff9aaa;background:rgba(150,40,60,.14);border:1px solid rgba(255,105,125,.3)}.positive{color:#63e2ad}.negative{color:#ff899b}
 </style>
 <link rel="stylesheet" href="lk-effects.css?v=26">
 </head>
@@ -162,14 +163,14 @@ async function renderSupabaseOrders(user){
 async function renderTradingAccounts(user){
  const target=document.getElementById("tradingAccounts");
  const {data:accounts,error}=await db.from("lk_trading_accounts").select("*").eq("user_id",user.id).order("created_at",{ascending:true});
- if(error){target.innerHTML='<p class="order-empty">Trading accounts are not available yet. The account-assignment database setup may still be required.</p>';return}
- if(!accounts?.length){target.innerHTML='<p class="order-empty">No trading accounts have been assigned yet. Once payment is verified and your account is assigned, it will appear here.</p>';return}
+ if(error){target.innerHTML='<p class="order-empty">Your account information is not available yet.</p>';return}
+ if(!accounts?.length){target.innerHTML='<p class="order-empty">No purchased accounts have been assigned yet.</p>';return}
  const money=v=>v==null?"—":"£"+Number(v).toLocaleString("en-GB",{minimumFractionDigits:2,maximumFractionDigits:2});
  target.innerHTML=accounts.map(a=>{
-  const ret=a.starting_balance&&a.current_balance!=null?((Number(a.current_balance)-Number(a.starting_balance))/Number(a.starting_balance)*100).toFixed(2)+"%":"—";
-  const creds=a.trading_login||a.trading_server||a.trading_password?
-   '<div class="account-credentials"><b>Trading credentials</b><br>Platform: '+escapeOrder(a.platform||"MT5")+'<br>Login: '+escapeOrder(a.trading_login||"Not assigned")+'<br>Server: '+escapeOrder(a.trading_server||"Not assigned")+'<br>Password: '+(a.trading_password?'<b>Trading password:</b> '+escapeOrder(a.trading_password):'Not assigned')'</div>':'';
-  return '<div class="account-live"><h3>'+escapeOrder(a.account_type)+' · '+escapeOrder(a.account_size)+'</h3><div class="account-meta">Order account '+a.account_number_in_order+' · Updated '+(a.performance_updated_at?new Date(a.performance_updated_at).toLocaleString():"not yet")+'</div><span class="account-state">'+escapeOrder(String(a.account_status||"awaiting_assignment").replaceAll("_"," ").toUpperCase())+'</span><div class="account-stats"><div class="account-stat"><small>Balance</small><b>'+money(a.current_balance)+'</b></div><div class="account-stat"><small>Equity</small><b>'+money(a.current_equity)+'</b></div><div class="account-stat"><small>Return</small><b>'+ret+'</b></div><div class="account-stat"><small>Total profit</small><b>'+money(a.total_profit)+'</b></div><div class="account-stat"><small>Total loss</small><b>'+money(a.total_loss)+'</b></div><div class="account-stat"><small>Trades · Wins · Losses</small><b>'+Number(a.trades_count||0)+' · '+Number(a.winning_trades||0)+' · '+Number(a.losing_trades||0)+'</b></div></div><div class="account-objectives"><b>Objectives:</b> Profit target '+(a.profit_target_pct==null?"—":a.profit_target_pct+"%")+' · Daily loss limit '+(a.daily_loss_limit_pct==null?"—":a.daily_loss_limit_pct+"%")+' · Max loss '+(a.max_loss_limit_pct==null?"—":a.max_loss_limit_pct+"%")+' · Consistency '+(a.consistency_rule_pct==null?"—":a.consistency_rule_pct+"%")+' · Minimum days '+(a.minimum_trading_days??"—")+'</div>'+(a.performance_note?'<div class="account-meta" style="margin-top:8px">Update: '+escapeOrder(a.performance_note)+'</div>':'')+creds+'</div>';
+  const active=a.account_status==="active";
+  const total=Number(a.current_balance||0)-Number(a.starting_balance||0);
+  const day=Number(a.daily_profit_loss||0);
+  return '<div class="account-live"><h3>'+escapeOrder(a.client_name||user.user_metadata?.full_name||user.user_metadata?.name||"Client")+'</h3><span class="account-state '+(active?"active":"inactive")+'">'+(active?'● ACTIVE':'● INACTIVE')+'</span><div class="account-stats"><div class="account-stat"><small>STARTING BALANCE</small><b>'+money(a.starting_balance)+'</b></div><div class="account-stat"><small>CURRENT BALANCE</small><b>'+money(a.current_balance)+'</b></div><div class="account-stat"><small>TOTAL PROFIT / LOSS</small><b class="'+(total>=0?"positive":"negative")+'">'+(total>0?"+":"")+money(total)+'</b></div><div class="account-stat"><small>TODAY\'S PROFIT / LOSS</small><b class="'+(day>=0?"positive":"negative")+'">'+(day>0?"+":"")+money(day)+'</b></div></div><div class="account-objectives"><b>ACCOUNT OBJECTIVES</b><br>Profit target: '+escapeOrder(a.profit_target_text||"Not set")+'<br>Daily loss limit: '+escapeOrder(a.daily_loss_limit_text||"Not set")+'<br>Maximum loss: '+escapeOrder(a.max_loss_limit_text||"Not set")+'</div></div>';
  }).join("");
 }
 function escapeOrder(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
