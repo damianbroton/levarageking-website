@@ -164,6 +164,10 @@ html{scroll-behavior:smooth;scroll-padding-top:100px}
 .navright a:hover,.navright a:focus-visible{color:#fff;border-color:#b68aff;background:#a879ff18;box-shadow:0 0 16px #a879ff35;outline:none}
 .navright a[aria-current="page"]{color:#fff;background:#a879ff18;border:1px solid #74549b}
 
+
+<style>
+.client-status{display:inline-flex!important;align-items:center;gap:8px;border:1px solid #285d49!important;background:#10251d!important;color:#d9ffeb!important;padding:8px 12px!important;border-radius:10px!important;font-weight:750}.client-status .online-dot{width:8px;height:8px;border-radius:50%;background:#42d99b;box-shadow:0 0 10px #42d99b;display:inline-block}
+</style>
 </style></head>
 <body class="page-accounts"><div class="ambient a"></div><div class="ambient b"></div><div id="particles" aria-hidden="true"></div><header class="wrap nav"><a class="brand" href="./index.html">LEVARAGE<span>KING</span></a><nav class="navright" aria-label="Main navigation">
 <a href="./index.html">Home</a>
@@ -411,5 +415,25 @@ function lkGoBack(event){
   if(ref){try{if(new URL(ref).origin===location.origin && history.length>1){event.preventDefault();history.back();return false;}}catch(e){}}
   return true;
 }
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+ const link=document.querySelector('.navright a.login');
+ if(!link||!window.supabase)return;
+ const db=window.supabase.createClient('https://nkxlinsuqypxwztsykpq.supabase.co','sb_publishable_icNM84RMFTDk-uXVi3Fh_Q_XKRDK7uG',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+ function renderClient(session){
+   if(!session||!session.user){link.classList.remove('client-status');link.textContent='Client Login';link.href='./login.html';link.removeAttribute('aria-label');return;}
+   const user=session.user;
+   const fullName=(user.user_metadata&&user.user_metadata.full_name)||user.user_metadata?.name||'';
+   const displayName=fullName.trim()||((user.email||'Client').split('@')[0]);
+   link.classList.add('client-status');link.href='./customer-dashboard.html';link.innerHTML='<span class="online-dot" aria-hidden="true"></span><span></span>';
+   link.querySelector('span:last-child').textContent=displayName;
+   link.setAttribute('aria-label',displayName+' — signed in');
+ }
+ db.auth.getSession().then(({data,error})=>{if(!error)renderClient(data.session)});
+ db.auth.onAuthStateChange((_event,session)=>renderClient(session));
+})();
 </script>
 </body></html>
