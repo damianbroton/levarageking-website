@@ -82,7 +82,7 @@ $("subtitle").textContent=registering?"Register for your LevarageKing client acc
 $("nameField").classList.toggle("hidden",!registering);$("confirmField").classList.toggle("hidden",!registering);
 $("forgotLink").classList.toggle("hidden",registering);$("fullName").required=registering;$("confirmPassword").required=registering;
 $("password").autocomplete=registering?"new-password":"current-password";$("submitButton").textContent=registering?"Create Account  w^~) v":"Sign In  w^~) v"}
-function showLoggedIn(session){$("authArea").classList.add("hidden");$("resetArea").classList.add("hidden");$("loggedIn").classList.remove("hidden");$("accountEmail").textContent="Signed in as: "+(session.user.email||"Customer")}
+function showLoggedIn(session){if(session?.user){window.location.replace("customer-dashboard.html")}}
 function showAuth(){$("authArea").classList.remove("hidden");$("loggedIn").classList.add("hidden")}
 $("loginTab").addEventListener("click",()=>setMode("login"));$("registerTab").addEventListener("click",()=>setMode("register"));
 $("authForm").addEventListener("submit",async event=>{event.preventDefault();if(busy)return;clearMessage();const email=$("email").value.trim(),password=$("password").value;setBusy(true);
@@ -102,8 +102,8 @@ catch(error){message(error.message,"error","resetMessage")}finally{setBusy(false
 $("logoutButton").addEventListener("click",async()=>{$("logoutButton").disabled=true;try{const {error}=await db.auth.signOut();if(error)throw error;showAuth();setMode("login");message("You have signed out successfully.")}
 catch(error){message(error.message,"error")}finally{$("logoutButton").disabled=false}});
 db.auth.onAuthStateChange((event,session)=>{if(event==="PASSWORD_RECOVERY"){$("authArea").classList.add("hidden");$("loggedIn").classList.add("hidden");$("resetArea").classList.remove("hidden");return}
-if(session&&event!=="SIGNED_OUT")showLoggedIn(session);if(!session)showAuth()});
-db.auth.getSession().then(({data,error})=>{if(error){message(error.message,"error");return}if(data.session)showLoggedIn(data.session)});
+if(session&&event!=="SIGNED_OUT"){showLoggedIn(session);return}if(!session)showAuth()});
+db.auth.getSession().then(({data,error})=>{if(error){message(error.message,"error");return}if(data.session){showLoggedIn(data.session)}});
 setMode("login");
 })();
 </script>
