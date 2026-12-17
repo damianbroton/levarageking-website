@@ -17,26 +17,38 @@ function safe(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 function orderBlock(){const o=params();return `<div class="order-strip"><div><div class="muted small">SELECTED ACCOUNT</div><b>${safe(o.size)} · ${safe(o.type)}</b><div class="muted small" style="margin-top:5px">Order reference: <span class="order-id">${safe(o.order||'Created at checkout')}</span></div></div><div><div class="muted small">AMOUNT DUE</div><div class="price">${money(o.price)}</div></div></div>`;}
 function withOrder(file){const o=params();const q=new URLSearchParams({type:o.type,size:o.size,price:o.price,order:o.order});location.href='./'+file+'?'+q.toString();}
 async function copyText(value,button){try{await navigator.clipboard.writeText(value);button.textContent='Copied ✓';setTimeout(()=>button.textContent='Copy',1500);}catch(e){const t=document.createElement('textarea');t.value=value;document.body.appendChild(t);t.select();try{document.execCommand('copy');button.textContent='Copied ✓';}catch(_){button.textContent='Select & copy';}t.remove();setTimeout(()=>button.textContent='Copy',1500);}}
-async function savePending(method){
- const button=event?.currentTarget;if(button)button.disabled=true;
+async async function savePending(method){
+ const button=event?.currentTarget;
+ if(button){button.disabled=true;button.textContent='Submitting order…';}
  try{
-  const client=window.supabase.createClient("https://nkxlinsuqypxwztsykpq.supabase.co","sb_publishable_icNM84RMFTDk-uXVi3fH_Q_XKRDK7uG",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.lkAuthStorage}});
-  const {data:{session},error:sessionError}=await client.auth.getSession();if(sessionError)throw sessionError;
-  if(!session){location.href="./login.html?intent=checkout";return}
-  let selection=JSON.parse(localStorage.getItem("lkSelectedAccount")||"null");
-  let cart=JSON.parse(localStorage.getItem("lkCheckoutCart")||"[]");
-  if(!Array.isArray(cart)||!cart.length){
-   if(!selection?.size||!selection?.type)throw new Error("Your selected account was not found. Return to Accounts and select it again.");
-   cart=[{size:selection.size,price:selection.price,qty:1}];
+  const o=params();
+  const name=document.getElementById('customerName')?.value.trim()||'';
+  const email=document.getElementById('customerEmail')?.value.trim().toLowerCase()||'';
+  const reference=document.getElementById('transferReference')?.value.trim()||'';
+  if(!name||!email)throw new Error('Please enter your full name and email address.');
+  const db=window.supabase.createClient('https://nkxlinsuqypxwztsykpq.supabase.co','sb_publishable_icNM84RMFTDk-uXVi3Fh_Q_XKRDK7uG',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.lkAuthStorage}});
+  const {data:{session},error:sessionError}=await db.auth.getSession();
+  if(sessionError)throw sessionError;
+  if(!session)throw new Error('Please sign in before submitting your order.');
+  if(email!==String(session.user.email||'').toLowerCase())throw new Error('Use the same email address as your signed-in customer account.');
+  let items=[];
+  try{items=JSON.parse(localStorage.getItem('lkCheckoutCart')||'[]')}catch(_){}
+  if(!Array.isArray(items)||!items.length){
+   let selected=null;try{selected=JSON.parse(localStorage.getItem('lkSelectedAccount')||'null')}catch(_){}
+   if(selected)items=[{type:selected.type,size:selected.size,qty:Number(selected.quantity||1)}];
   }
-  const items=cart.map(x=>({account_type:selection?.type||"1-Step Challenge",account_size:x.size,quantity:Number(x.qty||x.quantity||1)}));
-  const reference=document.getElementById("transferReference")?.value.trim()||"";
-  const name=session.user.user_metadata?.full_name||session.user.user_metadata?.name||session.user.email.split("@")[0];
-  const orderNumber=params().order||("LK-"+Date.now().toString(36).toUpperCase());
-  const {data:orderId,error}=await client.rpc("lk_create_order",{p_order_number:orderNumber,p_customer_name:name,p_customer_email:session.user.email,p_payment_method:method,p_transfer_reference:reference,p_items:items});
+  if(!items.length)throw new Error('Your selected account was not found. Return to Accounts and select an account again.');
+  const p_items=items.map(x=>({account_type:x.type||'1-Step Challenge',account_size:x.size,quantity:Number(x.qty||x.quantity||1)}));
+  if(!o.order)throw new Error('The order reference is missing. Return to checkout and try again.');
+  const {data,error}=await db.rpc('lk_create_order',{p_order_number:o.order,p_customer_name:name,p_customer_email:email,p_payment_method:method,p_transfer_reference:reference,p_items});
   if(error)throw error;
-  const q=new URLSearchParams({order:orderNumber,method});location.href="./payment-submitted.html?"+q.toString();
- }catch(e){alert("We could not submit your order: "+e.message);if(button)button.disabled=false;console.error(e)}
+  const q=new URLSearchParams({order:o.order,method});
+  location.href='./payment-submitted.html?'+q.toString();
+ }catch(error){
+  alert(error.message||'We could not submit your order. Please try again.');
+  if(button){button.disabled=false;button.textContent="I've sent the payment →";}
+  console.error(error);
+ }
 }
 document.getElementById('orderSummary').innerHTML=orderBlock();</script><script src="lk-effects.js?v=4" defer></script>
 </body></html>
