@@ -82,13 +82,13 @@ $("subtitle").textContent=registering?"Register for your LevarageKing client acc
 $("nameField").classList.toggle("hidden",!registering);$("confirmField").classList.toggle("hidden",!registering);
 $("forgotLink").classList.toggle("hidden",registering);$("fullName").required=registering;$("confirmPassword").required=registering;
 $("password").autocomplete=registering?"new-password":"current-password";$("submitButton").textContent=registering?"Create Account  w^~) v":"Sign In  w^~) v"}
-function showLoggedIn(session){if(session?.user){window.location.replace("customer-dashboard.html")}}
+function showLoggedIn(session){if(session?.user){const intent=new URLSearchParams(window.location.search).get("intent");if(intent==="checkout"){let selected=null;try{selected=JSON.parse(localStorage.getItem("lkSelectedAccount")||"null")}catch(e){}if(selected?.type&&selected?.size&&selected?.price!=null){const params=new URLSearchParams({type:selected.type,size:selected.size,price:String(selected.price)});window.location.replace("payment-methods.html?"+params.toString());return;}}window.location.replace("customer-dashboard.html")}}
 function showAuth(){$("authArea").classList.remove("hidden");$("loggedIn").classList.add("hidden")}
 $("loginTab").addEventListener("click",()=>setMode("login"));$("registerTab").addEventListener("click",()=>setMode("register"));
 $("authForm").addEventListener("submit",async event=>{event.preventDefault();if(busy)return;clearMessage();const email=$("email").value.trim(),password=$("password").value;setBusy(true);
 try{if(mode==="register"){const name=$("fullName").value.trim(),confirm=$("confirmPassword").value;
 if(password.length<8)throw new Error("Password must contain at least 8 characters.");if(password!==confirm)throw new Error("Your passwords do not match.");
-const {data,error}=await db.auth.signUp({email,password,options:{data:{full_name:name},emailRedirectTo:window.location.origin+window.location.pathname}});
+const {data,error}=await db.auth.signUp({email,password,options:{data:{full_name:name},emailRedirectTo:window.location.origin+window.location.pathname+window.location.search}});
 if(error)throw error;if(data.session){showLoggedIn(data.session)}else{message("Registration successful. Please check your email and confirm your account before logging in.");setMode("login")}}
 else{const {data,error}=await db.auth.signInWithPassword({email,password});if(error)throw error;if(data.session)showLoggedIn(data.session)}}
 catch(error){message(error.message,"error")}finally{setBusy(false)}});
