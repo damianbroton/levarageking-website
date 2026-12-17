@@ -85,6 +85,15 @@ $("subtitle").textContent=registering?"Register for your LevarageKing client acc
 $("nameField").classList.toggle("hidden",!registering);$("confirmField").classList.toggle("hidden",!registering);
 $("forgotLink").classList.toggle("hidden",registering);$("fullName").required=registering;$("confirmPassword").required=registering;
 $("password").autocomplete=registering?"new-password":"current-password";$("submitButton").textContent=registering?"Create Account":"Sign In";}
+function showLoggedIn(session){
+ if(!session||!session.user)return;
+ const user=session.user;
+ $("accountEmail").textContent=user.email||"";
+ $("authArea").classList.add("hidden");
+ $("resetArea").classList.add("hidden");
+ $("loggedIn").classList.remove("hidden");
+ window.location.replace("customer-dashboard.html");
+}
 function showAuth(){$("authArea").classList.remove("hidden");$("loggedIn").classList.add("hidden")}
 $("loginTab").addEventListener("click",()=>setMode("login"));$("registerTab").addEventListener("click",()=>setMode("register"));
 $("authForm").addEventListener("submit",async event=>{event.preventDefault();if(busy)return;clearMessage();const email=$("email").value.trim(),password=$("password").value;setBusy(true);
