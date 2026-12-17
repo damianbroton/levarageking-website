@@ -51,6 +51,8 @@ h1 span{background:linear-gradient(100deg,#fff 15%,#c9aaff 65%,#8bd6ff);-webkit-
 .profilebox:after,.panel:after{content:"";position:absolute;top:0;left:18px;right:18px;height:1px;background:linear-gradient(90deg,transparent,rgba(203,173,255,.42),transparent)}
 .profilebox small{display:block;color:#a89dbb;font-size:10px;font-weight:800;letter-spacing:1.6px;margin-bottom:11px}
 .profilebox strong{font-size:14px;overflow-wrap:anywhere}
+.client-online-dot{display:inline-block;width:8px;height:8px;margin-left:9px;vertical-align:middle;border-radius:50%;background:#63e2ad;box-shadow:0 0 0 3px rgba(99,226,173,.13),0 0 12px rgba(99,226,173,.9);animation:clientOnlinePulse 2.2s ease-in-out infinite}
+@keyframes clientOnlinePulse{0%,100%{box-shadow:0 0 0 3px rgba(99,226,173,.13),0 0 12px rgba(99,226,173,.9)}50%{box-shadow:0 0 0 5px rgba(99,226,173,.06),0 0 18px rgba(99,226,173,1)}}
 .status{display:inline-flex;align-items:center;gap:7px;padding:8px 10px;border-radius:30px;background:rgba(37,130,94,.17);border:1px solid rgba(99,226,173,.22);color:#8bf0bf;font-size:9px;font-weight:850;letter-spacing:.8px;white-space:nowrap}
 .status:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 9px var(--green)}
 .section-heading{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:30px 2px 14px}
@@ -98,7 +100,7 @@ footer{text-align:center;color:#817990;padding:24px;border-top:1px solid rgba(25
 </section>
 <div id="error" role="alert"></div>
 <section class="profile" aria-label="Customer details">
- <div class="profilebox"><small>CUSTOMER NAME</small><strong id="customerName">Loading…</strong></div>
+ <div class="profilebox"><small>CUSTOMER NAME</small><strong id="customerName"><span id="customerNameText">Loading…</span><i class="client-online-dot" id="clientOnlineDot" aria-label="Client signed in" title="Client signed in"></i></strong></div>
  <div class="profilebox"><small>EMAIL ADDRESS</small><strong id="customerEmail">Loading…</strong></div>
  <div class="profilebox"><small>ACCOUNT STATUS</small><span class="status">EMAIL VERIFIED</span></div>
 </section>
@@ -124,7 +126,8 @@ async function loadCustomer(){
  if(!data.session){window.location.replace("login.html");return}
  const user=data.session.user;
  document.getElementById("customerEmail").textContent=user.email||"Not available";
- document.getElementById("customerName").textContent=user.user_metadata?.full_name||user.user_metadata?.name||"Customer";
+ document.getElementById("customerNameText").textContent=user.user_metadata?.full_name||user.user_metadata?.name||"Customer";
+ document.getElementById("clientOnlineDot").hidden=false;
  await renderSupabaseOrders(user);
  if(location.hash==="#my-orders")setTimeout(()=>document.getElementById("my-orders").scrollIntoView({behavior:"smooth",block:"center"}),350);
 }
