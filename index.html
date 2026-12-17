@@ -230,6 +230,13 @@ footer{padding:25px 0 35px;color:#81798e;font-size:10px;line-height:1.8;text-ali
  .step-chevron{transition:transform .38s cubic-bezier(.2,.75,.25,1)!important}
 }
 @media(prefers-reduced-motion:reduce){.partnership-step:before{animation:none!important}.partnership-step:after{display:none!important}.step-detail,.step-chevron,.partnership-step{transition:none!important}}
+
+/* Text-led partnership tiles replace the previous stock photos. */
+.image-tile{min-height:160px;height:auto;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;background:radial-gradient(ellipse at 18% 0%,#9b69ff25,transparent 58%),linear-gradient(135deg,#1d1531f2,#0b1425f5);border:1px solid #a879ff55;box-shadow:inset 0 0 30px #9b69ff0b,0 12px 30px #0003;transition:transform .4s ease,border-color .4s ease,box-shadow .45s ease}
+.image-tile:before{content:"";position:absolute;inset:0;background:linear-gradient(112deg,transparent 20%,#9b69ff14 48%,#55caff18 55%,transparent 80%);transform:translateX(-110%);transition:transform .8s cubic-bezier(.2,.7,.2,1);z-index:0}
+.image-tile:hover{transform:translateY(-4px);border-color:#c3a0ff;box-shadow:inset 0 0 34px #9b69ff18,0 18px 38px #0005,0 0 22px #55caff1b}
+.image-tile:hover:before{transform:translateX(110%)}
+.image-tile span{position:relative;z-index:1;bottom:auto;left:auto;font:700 clamp(16px,2vw,20px) "Space Grotesk",sans-serif;letter-spacing:.02em;color:#fff;text-shadow:0 0 22px #b58aff55}
 </style>
 <link rel="stylesheet" href="lk-effects.css?v=26">
 </head>
@@ -274,7 +281,7 @@ footer{padding:25px 0 35px;color:#81798e;font-size:10px;line-height:1.8;text-ali
  <div class="ribbon-heading"><span>THE LEVARAGEKING WORLD</span><b>Built for people who think bigger.</b></div>
  <div class="ribbon-track">
   <article class="image-tile"><span>Your account</span></article>
-  <article class="image-tile"><span>Our expert traders</span></article>
+  <article class="image-tile"><span>Traded by our experts</span></article>
   <article class="image-tile"><span>Everyone gets paid</span></article>
  </div>
 </section>
