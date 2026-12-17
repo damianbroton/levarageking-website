@@ -556,3 +556,26 @@ header.lk-site-header nav.lk-main-nav > a.login[hidden] { display:none!important
 @media (min-width: 1241px) {
   body main.wrap { width: min(1240px,calc(100% - 80px))!important; }
 }
+
+
+/* Laptop header: full viewport width and evenly distributed navigation. */
+@media (min-width: 901px) {
+  header.lk-site-header {
+    width:100%!important; max-width:none!important; margin:0!important;
+    padding:12px clamp(24px,4vw,64px)!important;
+    border-radius:0 0 18px 18px!important; box-sizing:border-box!important;
+    gap:10px 24px!important;
+  }
+  header.lk-site-header > .brand { flex:0 1 auto!important; margin-right:auto!important; }
+  header.lk-site-header > .lk-client-identity { margin-left:auto!important; max-width:32vw!important; }
+  header.lk-site-header nav.lk-main-nav {
+    display:flex!important; flex:1 0 100%!important; width:100%!important;
+    justify-content:space-between!important; align-items:center!important;
+    gap:clamp(8px,2vw,28px)!important;
+    padding:0 clamp(4px,1vw,16px)!important; box-sizing:border-box!important;
+  }
+  header.lk-site-header nav.lk-main-nav > a {
+    flex:0 1 auto!important; padding:10px clamp(10px,1.5vw,22px)!important;
+    white-space:nowrap!important; text-align:center!important;
+  }
+}
