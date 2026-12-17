@@ -37,11 +37,14 @@ footer{padding:22px;text-align:center;color:#70697e;font-size:11px;border-top:1p
 #loggedIn{text-align:center}#loggedIn p{color:var(--muted);font-size:13px;line-height:1.7;margin:15px 0;overflow-wrap:anywhere}
 .secondary{width:100%;padding:13px;border:1px solid var(--border);border-radius:9px;color:white;background:transparent;cursor:pointer;margin-top:12px}
 @media(max-width:480px){header{padding:0 20px}.card{padding:25px 20px}h1{font-size:25px}}
+.remember-option{display:flex;align-items:center;gap:9px;margin:12px 0 16px;color:var(--muted);font-size:13px;cursor:pointer}.remember-option input{width:16px;height:16px;accent-color:#9860f4}
 </style>
-<link rel="stylesheet" href="lk-effects.css?v=14">
+<link rel="stylesheet" href="lk-effects.css?v=15">
 </head>
 <body>
-<header class="wrap nav lk-site-header"><a class="brand" href="./index.html"><span class="brand-mark">LK</span>LEVARAGE<span>KING</span></a><nav class="navright lk-main-nav" aria-label="Main navigation"><a href="./index.html">Home</a><a href="./accounts.html">Account</a><a href="./index.html#about">About</a><a href="./index.html#founder">Founder</a><a class="login" href="./login.html">Client Login</a><a class="back-link" href="./index.html">Back</a></nav></header>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="lk-auth.js?v=1"></script>
+<header class="wrap nav lk-site-header"><a class="brand" href="./index.html"><span class="brand-mark">LK</span>LEVARAGE<span>KING</span></a><nav class="navright lk-main-nav" aria-label="Main navigation"><a href="./index.html">Home</a><a href="./accounts.html">Account</a><a href="./index.html#about">About</a><a href="./index.html#founder">Founder</a><a class="login" href="./login.html">Log In</g/a><a class="back-link" href="./index.html">Back</a></nav></header>
 <main><section class="card">
 <div id="authArea">
 <div class="eyebrow">CLIENT PORTAL</div><h1 id="heading">Welcome Back</h1>
@@ -53,6 +56,7 @@ footer{padding:22px;text-align:center;color:#70697e;font-size:11px;border-top:1p
 <div class="field"><label for="email">EMAIL ADDRESS</label><input id="email" name="email" type="email" placeholder="Enter your email" autocomplete="username" autocapitalize="none" spellcheck="false" required></div>
 <div class="field"><label for="password">PASSWORD</label><input id="password" name="password" type="password" placeholder="Enter your password" autocomplete="current-password" inputmode="text" minlength="8" required></div>
 <div class="field hidden" id="confirmField"><label for="confirmPassword">CONFIRM PASSWORD</label><input id="confirmPassword" name="confirm-password" type="password" placeholder="Confirm your password" autocomplete="new-password" minlength="8"></div>
+<label class="remember-option" for="rememberClient"><input id="rememberClient" type="checkbox" checked> <span>Remember me on this device</span></label>
 <a href="#" class="forgot" id="forgotLink">Forgot your password?</a>
 <button class="primary" type="submit" id="submitButton">Sign In</button>
 </form>
@@ -70,7 +74,7 @@ footer{padding:22px;text-align:center;color:#70697e;font-size:11px;border-top:1p
 "use strict";
 const SUPABASE_URL="https://nkxlinsuqypxwztsykpq.supabase.co";
 const SUPABASE_KEY="sb_publishable_icNM84RMFTDk-uXVi3Fh_Q_XKRDK7uG";
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.lkAuthStorage}});
 const $=id=>document.getElementById(id);
 let mode="login",busy=false,redirecting=false;
 let recoveryMode=new URLSearchParams(window.location.hash.slice(1)).get("type")==="recovery"||new URLSearchParams(window.location.search).get("type")==="recovery";
@@ -97,7 +101,7 @@ function showLoggedIn(session){
 }
 function showAuth(){$("authArea").classList.remove("hidden");$("loggedIn").classList.add("hidden")}
 $("loginTab").addEventListener("click",()=>setMode("login"));$("registerTab").addEventListener("click",()=>setMode("register"));
-$("authForm").addEventListener("submit",async event=>{event.preventDefault();if(busy)return;clearMessage();const email=$("email").value.trim(),password=$("password").value;setBusy(true);
+$("authForm").addEventListener("submit",async event=>{event.preventDefault();if(busy)return;clearMessage();const email=$("email").value.trim(),password=$("password").value;localStorage.setItem("lkRememberClient",$("rememberClient").checked?"true":"false");setBusy(true);
 try{if(mode==="register"){const name=$("fullName").value.trim(),confirm=$("confirmPassword").value;
 if(password.length<8)throw new Error("Password must contain at least 8 characters.");if(password!==confirm)throw new Error("Your passwords do not match.");
 const {data,error}=await db.auth.signUp({email,password,options:{data:{full_name:name},emailRedirectTo:window.location.origin+window.location.pathname+window.location.search}});
@@ -130,6 +134,6 @@ if(new URLSearchParams(window.location.search).get("password_updated")==="1"){me
 if(recoveryMode)showReset();
 })();
 </script>
-<script src="lk-effects.js?v=2" defer></script>
+<script src="lk-effects.js?v=3" defer></script>
 </body>
 </html>
