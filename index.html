@@ -193,18 +193,43 @@ footer{padding:25px 0 35px;color:#81798e;font-size:10px;line-height:1.8;text-ali
 @media(prefers-reduced-motion:reduce){.partnership-step:before{animation:none}.step-detail,.step-chevron{transition:none}}
 
 
-/* Mobile accordion: smoother expansion with a brighter travelling theme border. */
+/* Mobile accordion: GPU-friendly expansion with a soft travelling light transfer. */
 @media(max-width:850px){
- .partnership-step{transition:transform .55s cubic-bezier(.22,.8,.24,1),border-color .55s ease,box-shadow .65s ease,background .65s ease!important}
- .partnership-step:before{background:conic-gradient(from var(--border-angle,0deg),transparent 0 34%,#9b69ff 45%,#55caff 56%,#f0c7ff 64%,#8d55ff 73%,transparent 84% 100%);animation:stepBorderOrbit 5s linear infinite;opacity:.72;transition:opacity .45s ease}
- .partnership-step.is-active:before{opacity:1;animation-duration:3.2s}
- .step-detail{max-height:0;opacity:0;transform:translateY(-7px);transition:max-height .72s cubic-bezier(.22,.8,.24,1),padding .62s cubic-bezier(.22,.8,.24,1),opacity .42s ease,transform .62s cubic-bezier(.22,.8,.24,1)!important}
- .partnership-step.is-active .step-detail{max-height:180px;opacity:1;transform:translateY(0)}
- .partnership-step.is-active{box-shadow:0 14px 38px #0006,0 0 18px #9b69ff38,0 0 34px #55caff20,inset 0 0 28px #a879ff12!important}
- .partnership-step.is-active .step-number{box-shadow:0 0 18px #a879ff80,0 0 28px #55caff35}
- .step-chevron{transition:transform .55s cubic-bezier(.22,.8,.24,1)!important}
+ .partnership-step{
+  transform:translateZ(0);
+  backface-visibility:hidden;
+  transition:transform .38s cubic-bezier(.2,.75,.25,1),border-color .42s ease,box-shadow .46s ease,background-color .42s ease!important;
+ }
+ .partnership-step:before{
+  background:conic-gradient(from var(--border-angle,0deg),transparent 0 34%,#9b69ff 45%,#55caff 56%,#f0c7ff 64%,#8d55ff 73%,transparent 84% 100%);
+  animation:stepBorderOrbit 8s linear infinite;
+  opacity:.72;
+  transition:opacity .35s ease;
+ }
+ .partnership-step.is-active:before{opacity:1}
+ .partnership-step:after{
+  z-index:0!important;
+  opacity:1!important;
+  background:linear-gradient(112deg,transparent 18%,rgba(151,105,255,.08) 38%,rgba(85,202,255,.2) 50%,rgba(240,199,255,.11) 61%,transparent 82%)!important;
+  transform:translate3d(-115%,0,0);
+  transition:transform .95s cubic-bezier(.18,.68,.22,1)!important;
+  will-change:transform;
+ }
+ .partnership-step.is-active:after{transform:translate3d(115%,0,0)}
+ .step-top,.step-detail{position:relative;z-index:1}
+ .step-detail{
+  max-height:0;
+  opacity:0;
+  transform:translate3d(0,-5px,0);
+  transition:max-height .42s cubic-bezier(.2,.75,.25,1),padding .34s cubic-bezier(.2,.75,.25,1),opacity .26s ease,transform .34s cubic-bezier(.2,.75,.25,1)!important;
+  will-change:max-height,opacity,transform;
+ }
+ .partnership-step.is-active .step-detail{max-height:180px;opacity:1;transform:translate3d(0,0,0)}
+ .partnership-step.is-active{box-shadow:0 12px 30px #0005,0 0 16px #9b69ff32,0 0 25px #55caff18,inset 0 0 22px #a879ff0d!important}
+ .partnership-step.is-active .step-number{box-shadow:0 0 14px #a879ff70,0 0 22px #55caff28}
+ .step-chevron{transition:transform .38s cubic-bezier(.2,.75,.25,1)!important}
 }
-@media(prefers-reduced-motion:reduce){.partnership-step:before{animation:none!important}.step-detail,.step-chevron,.partnership-step{transition:none!important}}
+@media(prefers-reduced-motion:reduce){.partnership-step:before{animation:none!important}.partnership-step:after{display:none!important}.step-detail,.step-chevron,.partnership-step{transition:none!important}}
 </style>
 <link rel="stylesheet" href="lk-effects.css?v=26">
 </head>
