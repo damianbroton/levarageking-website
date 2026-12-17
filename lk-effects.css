@@ -510,3 +510,49 @@ header.lk-site-header nav.lk-main-nav > a.login[hidden] { display:none!important
     font-size:11px!important;
   }
 }
+
+
+/* Desktop/laptop density pass: balanced content widths, tighter vertical rhythm and
+   symmetric two-column layouts. Phone layout remains controlled by existing breakpoints. */
+@media (min-width: 901px) {
+  header.lk-site-header { padding-left:max(24px,calc((100vw - 1240px)/2))!important; padding-right:max(24px,calc((100vw - 1240px)/2))!important; }
+  body main { max-width:1240px; margin-left:auto!important; margin-right:auto!important; }
+  body main.wrap { width:min(1240px,calc(100% - 64px))!important; }
+  body main > .wrap { width:min(1160px,calc(100% - 64px))!important; }
+  body main > section:not(.hero) { margin-left:auto; margin-right:auto; }
+  body .hero:not(.hero.wrap) { padding-top:42px!important; padding-bottom:28px!important; }
+  body .hero h1 { margin-top:16px!important; margin-bottom:12px!important; }
+  body .hero p, body .lead { line-height:1.6!important; }
+  body .section { padding-top:58px!important; padding-bottom:58px!important; }
+  body .mission-grid, body .founder { margin-top:24px!important; gap:16px!important; }
+  body .mission-main, body .founder-card { padding:24px!important; }
+  body .challenge-basket { margin-top:18px!important; margin-bottom:26px!important; padding:20px!important; }
+  body .panel { padding:24px!important; }
+  body .method-grid { gap:12px!important; }
+  body main.wrap > .hero-title { margin-top:10px!important; }
+  body main.wrap > .lead { margin-bottom:20px!important; }
+}
+
+/* Homepage: use the laptop viewport efficiently and balance copy against the chart visual. */
+@media (min-width: 901px) {
+  body:has(.home-visual) .hero.wrap {
+    width:min(1240px,calc(100% - 64px))!important;
+    min-height:calc(100svh - 94px)!important;
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+    gap:clamp(28px,4vw,64px)!important;
+    padding:34px 0 54px!important;
+    align-items:center!important;
+  }
+  body:has(.home-visual) .hero.wrap .hero-inner { max-width:560px!important; }
+  body:has(.home-visual) .hero.wrap h1 { font-size:clamp(48px,5.3vw,76px)!important; line-height:1.02!important; margin:18px 0 16px!important; }
+  body:has(.home-visual) .hero.wrap p { max-width:520px!important; font-size:15px!important; line-height:1.65!important; }
+  body:has(.home-visual) .hero.wrap .actions { margin-top:22px!important; }
+  body:has(.home-visual) .hero.wrap .home-visual { height:clamp(310px,46vh,430px)!important; min-height:0!important; width:100%!important; }
+  body:has(.home-visual) .hero.wrap .scroll-cue { bottom:10px!important; }
+  body:has(.home-visual) .section { padding-top:62px!important; padding-bottom:62px!important; }
+}
+
+/* Keep common page content centred rather than stretched across very wide laptop screens. */
+@media (min-width: 1241px) {
+  body main.wrap { width: min(1240px,calc(100% - 80px))!important; }
+}
