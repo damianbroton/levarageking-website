@@ -86,9 +86,10 @@ async function updateOrder(id){
  }
  const {data:before,error:readError}=await db.from("lk_orders").select("status").eq("id",id).single();
  if(readError||!before){$("message").textContent="Could not read the current order: "+(readError?.message||"Order not found.");return;}
- if(before.status===status){$("message").textContent="This order is already "+status.replaceAll("_"," ")+". No email was sent.";return;}
- const {error:updateError}=await db.from("lk_orders").update({status,admin_note:note}).eq("id",id);
- if(updateError){$("message").textContent="Could not update order: "+updateError.message;return;}
+ if(before.status!==status){
+  const {error:updateError}=await db.from("lk_orders").update({status,admin_note:note}).eq("id",id);
+  if(updateError){$("message").textContent="Could not update order: "+updateError.message;return;}
+ }
  $("message").textContent="Order status saved. Sending customer email…";
  const {data:emailData,error:emailError}=await db.functions.invoke("send-order-status-email",{body:{order_id:id,status}});
  if(emailError || emailData?.ok!==true){
