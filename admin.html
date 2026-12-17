@@ -80,16 +80,24 @@ async function saveTradingAccount(orderId,itemId,unit,key){
 }
 async function updateOrder(id){
  const status=$("status-"+id).value,note=$("note-"+id).value;
- const {data:before,error:readError}=await db.from("lk_orders").select("status").eq("id",id).single();
- if(readError||!before){$("message").textContent="Could not read the current order status: "+(readError?.message||"Order not found.");return;}
+ const {data:before,error:readError}=await db.from("lk_orders").select("status,customer_email,customer_name,order_number,total_gbp").eq("id",id).single();
+ if(readError||!before){$("message").textContent="Could not read the current order details: "+(readError?.message||"Order not found.");return;}
  const {error}=await db.from("lk_orders").update({status,admin_note:note}).eq("id",id);
  if(error){$("message").textContent="Could not update order: "+error.message;return;}
  $("message").textContent="Order "+status.replaceAll("_"," ")+" saved successfully.";
  if(before.status!==status && ["payment_submitted","approved","rejected"].includes(status)){
   $("message").textContent="Order saved. Sending customer email…";
-  const {error:emailError}=await db.functions.invoke("send-order-status-email",{body:{order_id:id,status}});
-  if(emailError){
-   $("message").textContent="Order status saved, but the customer email was not sent: "+emailError.message+". Check the Supabase email function and secrets.";
+  const {data:emailData,error:emailError}=await db.functions.invoke("send-order-status-email",{body:{
+   order_id:id,
+   status,
+   to:before.customer_email,
+   customer_name:before.customer_name||"Customer",
+   order_number:before.order_number||id,
+   total:before.total_gbp,
+   admin_note:note
+  }});
+  if(emailError || emailData?.success===false){
+   $("message").textContent="Order status saved, but the customer email was not sent: "+(emailError?.message||emailData?.error||"Email service error")+".";
   }else{
    $("message").textContent="Order status saved and customer email sent.";
   }
