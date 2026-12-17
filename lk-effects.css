@@ -165,3 +165,89 @@ header::before {
 }
 
 
+
+
+/* One identical navigation layout across every LevarageKing page. */
+header.lk-site-header {
+  box-sizing:border-box!important;
+  width:100%!important;
+  max-width:none!important;
+  min-height:76px!important;
+  height:auto!important;
+  margin:0!important;
+  padding:10px max(22px,calc((100vw - 1160px)/2))!important;
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:20px!important;
+  flex-wrap:nowrap!important;
+  position:relative!important;
+  top:auto!important;
+  z-index:100!important;
+}
+header.lk-site-header > .brand {
+  flex:0 0 auto!important;
+  margin:0!important;
+}
+header.lk-site-header nav.lk-main-nav {
+  display:flex!important;
+  flex:0 1 auto!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:flex-end!important;
+  gap:clamp(10px,1.5vw,22px)!important;
+  width:auto!important;
+  min-width:0!important;
+  margin:0 0 0 auto!important;
+  padding:0!important;
+  flex-wrap:nowrap!important;
+  white-space:nowrap!important;
+}
+header.lk-site-header nav.lk-main-nav > a {
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  flex:0 0 auto!important;
+  position:static!important;
+  transform:none!important;
+  margin:0!important;
+  min-height:36px!important;
+  padding:7px 10px!important;
+  white-space:nowrap!important;
+}
+header.lk-site-header nav.lk-main-nav > a.back-link {
+  border:1px solid rgba(185,140,255,.75)!important;
+  border-radius:9px!important;
+  color:#eadcff!important;
+  background:rgba(137,82,255,.12)!important;
+}
+@media(max-width:900px) {
+  header.lk-site-header {
+    padding:10px 16px!important;
+    gap:10px!important;
+    flex-wrap:wrap!important;
+  }
+  header.lk-site-header nav.lk-main-nav {
+    flex:1 0 100%!important;
+    width:100%!important;
+    justify-content:center!important;
+    gap:clamp(5px,1.5vw,14px)!important;
+    flex-wrap:wrap!important;
+    margin:0!important;
+  }
+  header.lk-site-header nav.lk-main-nav > a {
+    padding:7px 8px!important;
+    font-size:12px!important;
+  }
+}
+@media(max-width:420px) {
+  header.lk-site-header nav.lk-main-nav {
+    justify-content:space-between!important;
+    gap:3px!important;
+  }
+  header.lk-site-header nav.lk-main-nav > a {
+    padding:6px 5px!important;
+    font-size:10px!important;
+  }
+}
