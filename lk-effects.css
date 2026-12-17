@@ -412,3 +412,36 @@ header.lk-site-header .navright::after {
   height:0!important;
   width:0!important;
 }
+
+
+/* Signed-in client indicator: explicitly render the green status dot on mobile and desktop. */
+header.lk-site-header nav.lk-main-nav > a.login.client-status {
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:8px!important;
+  color:#d9ffeb!important;
+  background:rgba(16,37,29,.96)!important;
+  border:1px solid #42d99b!important;
+  border-radius:10px!important;
+  padding:7px 10px!important;
+  visibility:visible!important;
+  opacity:1!important;
+}
+header.lk-site-header nav.lk-main-nav > a.login.client-status .online-dot {
+  display:inline-block!important;
+  flex:0 0 8px!important;
+  width:8px!important;
+  min-width:8px!important;
+  height:8px!important;
+  min-height:8px!important;
+  border-radius:50%!important;
+  background:#42d99b!important;
+  box-shadow:0 0 0 3px rgba(66,217,155,.14),0 0 10px #42d99b!important;
+  visibility:visible!important;
+  opacity:1!important;
+}
+@media(max-width:900px){
+  header.lk-site-header nav.lk-main-nav > a.login.client-status {gap:6px!important;padding:6px 7px!important;}
+  header.lk-site-header nav.lk-main-nav > a.login.client-status .online-dot {width:8px!important;height:8px!important;}
+}
