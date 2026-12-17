@@ -27,7 +27,7 @@ async function loadOrders(){
   const itemCards=(o.lk_order_items||[]).map(i=>{
    const units=Array.from({length:Number(i.quantity||1)},(_,n)=>{
     const key=o.id+"_"+i.id+"_"+(n+1);
-    return '<div class="assignment" style="border:1px solid #49365f;border-radius:12px;padding:14px;margin:12px 0;background:#100d18"><h4>'+esc(i.account_type)+' · '+esc(i.account_size)+' · Account '+(n+1)+' of '+i.quantity+'</h4><div class="row"><input id="login-'+key+'" placeholder="MT5 login"><input id="pass-'+key+'" placeholder="Trading password"><input id="server-'+key+'" placeholder="MT5 server"></div><div class="row"><select id="astatus-'+key+'"><option value="awaiting_assignment">Awaiting assignment</option><option value="active">Active</option><option value="paused">Paused</option><option value="breached">Breached</option><option value="completed">Completed</option></select><input id="target-'+key+'" type="number" step="0.01" placeholder="Profit target %"><input id="daily-'+key+'" type="number" step="0.01" placeholder="Daily loss limit %"><input id="maxloss-'+key+'" type="number" step="0.01" placeholder="Max loss %"><input id="consistency-'+key+'" type="number" step="0.01" placeholder="Consistency %"><input id="days-'+key+'" type="number" step="1" placeholder="Minimum trading days"></div><div class="row"><input id="start-'+key+'" type="number" step="0.01" placeholder="Starting balance"><input id="balance-'+key+'" type="number" step="0.01" placeholder="Current balance"><input id="equity-'+key+'" type="number" step="0.01" placeholder="Current equity"><input id="profit-'+key+'" type="number" step="0.01" placeholder="Total profit"><input id="loss-'+key+'" type="number" step="0.01" placeholder="Total loss"></div><div class="row"><input id="trades-'+key+'" type="number" step="1" placeholder="Trades"><input id="wins-'+key+'" type="number" step="1" placeholder="Winning trades"><input id="losses-'+key+'" type="number" step="1" placeholder="Losing trades"><input id="pnote-'+key+'" placeholder="Performance update note"></div><button onclick="saveTradingAccount(\''+o.id+'\',\''+i.id+'\','+(n+1)+',\''+key+'\')">Save account details & performance</button></div>';
+    return '<div class="assignment" style="border:1px solid #49365f;border-radius:12px;padding:14px;margin:12px 0;background:#100d18"><h4>'+esc(i.account_size)+' · Account '+(n+1)+' of '+i.quantity+'</h4><div class="row"><input id="client-'+key+'" placeholder="Client name"><select id="astatus-'+key+'"><option value="active">Active (green)</option><option value="paused">Inactive (red)</option><option value="breached">Inactive (red)</option><option value="completed">Inactive (red)</option><option value="awaiting_assignment">Awaiting assignment (red)</option></select></div><div class="row"><input id="start-'+key+'" type="number" step="0.01" placeholder="Starting balance"><input id="balance-'+key+'" type="number" step="0.01" placeholder="Current balance"><input id="daily-'+key+'" type="number" step="0.01" placeholder="Daily profit / loss"></div><div class="row"><input id="target-'+key+'" placeholder="Profit target"><input id="daily-limit-'+key+'" placeholder="Daily loss limit"><input id="maxloss-'+key+'" placeholder="Maximum loss"></div><button onclick="saveTradingAccount(\\''+o.id+'\\',\\''+i.id+'\\','+(n+1)+',\\''+key+'\\')">Save account update</button></div>';
    }).join("");
    return '<div class="items"><b>'+esc(i.account_type)+' · '+esc(i.account_size)+' × '+i.quantity+'</b>'+units+'</div>';
   }).join("");
@@ -39,7 +39,7 @@ async function loadOrders(){
    const {data:assigned}=await db.from("lk_trading_accounts").select("*").eq("order_item_id",i.id).order("account_number_in_order");
    (assigned||[]).forEach(x=>{
     const key=o.id+"_"+i.id+"_"+x.account_number_in_order;
-    const values={login:x.trading_login,pass:x.trading_password,server:x.trading_server,target:x.profit_target_pct,daily:x.daily_loss_limit_pct,maxloss:x.max_loss_limit_pct,consistency:x.consistency_rule_pct,days:x.minimum_trading_days,start:x.starting_balance,balance:x.current_balance,equity:x.current_equity,profit:x.total_profit,loss:x.total_loss,trades:x.trades_count,wins:x.winning_trades,losses:x.losing_trades,pnote:x.performance_note};
+    const values={client:x.client_name,target:x.profit_target_text,daily_limit:x.daily_loss_limit_text,maxloss:x.max_loss_limit_text,start:x.starting_balance,balance:x.current_balance,daily:x.daily_profit_loss};
     Object.entries(values).forEach(([k,v])=>{const el=$(k+"-"+key);if(el&&v!=null)el.value=v});
     const st=$("astatus-"+key);if(st)st.value=x.account_status||"awaiting_assignment";
    });
@@ -49,28 +49,17 @@ async function loadOrders(){
 }
 function numOrNull(id){const v=$(id).value;return v===""?null:Number(v)}
 async function saveTradingAccount(orderId,itemId,unit,key){
- const {data:order,error:orderError}=await db.from("lk_orders").select("user_id,status").eq("id",orderId).single();
- if(orderError||!order){$("message").textContent="Could not load the order owner.";return}
- if(!["approved","fulfilled"].includes(order.status)){ $("message").textContent="Verify payment first by setting the order status to Payment verified.";return}
- const {data:item,error:itemError}=await db.from("lk_order_items").select("account_type,account_size").eq("id",itemId).single();
- if(itemError||!item){$("message").textContent="Could not load purchased item.";return}
- const row={
-  order_id:orderId,order_item_id:itemId,user_id:order.user_id,account_number_in_order:unit,
-  account_type:item.account_type,account_size:item.account_size,
-  trading_login:$("login-"+key).value.trim()||null,trading_password:$("pass-"+key).value||null,
-  trading_server:$("server-"+key).value.trim()||null,account_status:$("astatus-"+key).value,
-  profit_target_pct:numOrNull("target-"+key),daily_loss_limit_pct:numOrNull("daily-"+key),
-  max_loss_limit_pct:numOrNull("maxloss-"+key),consistency_rule_pct:numOrNull("consistency-"+key),
-  minimum_trading_days:numOrNull("days-"+key),starting_balance:numOrNull("start-"+key),
-  current_balance:numOrNull("balance-"+key),current_equity:numOrNull("equity-"+key),
-  total_profit:numOrNull("profit-"+key)??0,total_loss:numOrNull("loss-"+key)??0,
-  trades_count:numOrNull("trades-"+key)??0,winning_trades:numOrNull("wins-"+key)??0,
-  losing_trades:numOrNull("losses-"+key)??0,performance_note:$("pnote-"+key).value.trim()||null,
-  performance_updated_at:new Date().toISOString(),assigned_at:new Date().toISOString(),updated_at:new Date().toISOString()
- };
- if(!row.trading_login||!row.trading_server){$("message").textContent="Enter at least the MT5 login and server before saving.";return}
+ const {data:order,error:oe}=await db.from("lk_orders").select("user_id,status,customer_name").eq("id",orderId).single();
+ if(oe||!order){$("message").textContent="Could not load order.";return}
+ if(!["approved","fulfilled"].includes(order.status)){$("message").textContent="Verify payment first.";return}
+ const {data:item,error:ie}=await db.from("lk_order_items").select("account_type,account_size").eq("id",itemId).single();
+ if(ie||!item){$("message").textContent="Could not load purchased account.";return}
+ const val=id=>$(id+"-"+key).value;
+ const num=id=>val(id)===""?null:Number(val(id));
+ const row={order_id:orderId,order_item_id:itemId,user_id:order.user_id,account_number_in_order:unit,account_type:item.account_type,account_size:item.account_size,client_name:val("client").trim()||order.customer_name||"Customer",account_status:val("astatus"),starting_balance:num("start"),current_balance:num("balance"),daily_profit_loss:num("daily")??0,profit_target_text:val("target").trim()||null,daily_loss_limit_text:val("daily-limit").trim()||null,max_loss_limit_text:val("maxloss").trim()||null,daily_updated_at:new Date().toISOString(),performance_updated_at:new Date().toISOString(),assigned_at:new Date().toISOString(),updated_at:new Date().toISOString()};
+ if(row.starting_balance===null||row.current_balance===null){$("message").textContent="Enter starting and current balance.";return}
  const {error}=await db.from("lk_trading_accounts").upsert(row,{onConflict:"order_item_id,account_number_in_order"});
- $("message").textContent=error?"Could not save account: "+error.message:"Trading account and performance saved for the customer.";
+ $("message").textContent=error?"Could not save: "+error.message:"Account update saved for the customer.";
 }
 async function updateOrder(id){
  const status=$("status-"+id).value,note=$("note-"+id).value;
