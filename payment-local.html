@@ -17,7 +17,7 @@ function safe(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 function orderBlock(){const o=params();return `<div class="order-strip"><div><div class="muted small">SELECTED ACCOUNT</div><b>${safe(o.size)} · ${safe(o.type)}</b><div class="muted small" style="margin-top:5px">Order reference: <span class="order-id">${safe(o.order||'Created at checkout')}</span></div></div><div><div class="muted small">AMOUNT DUE</div><div class="price">${money(o.price)}</div></div></div>`;}
 function withOrder(file){const o=params();const q=new URLSearchParams({type:o.type,size:o.size,price:o.price,order:o.order});location.href='./'+file+'?'+q.toString();}
 async function copyText(value,button){try{await navigator.clipboard.writeText(value);button.textContent='Copied ✓';setTimeout(()=>button.textContent='Copy',1500);}catch(e){const t=document.createElement('textarea');t.value=value;document.body.appendChild(t);t.select();try{document.execCommand('copy');button.textContent='Copied ✓';}catch(_){button.textContent='Select & copy';}t.remove();setTimeout(()=>button.textContent='Copy',1500);}}
-async async function savePending(method){
+async function savePending(method){
  const button=document.querySelector('button[onclick^="savePending"]');
  if(button){button.disabled=true;button.textContent='Submitting order…';}
  try{
