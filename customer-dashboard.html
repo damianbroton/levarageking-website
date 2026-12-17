@@ -143,7 +143,8 @@ async function loadCustomer(){
  document.getElementById("customerEmail").textContent=user.email||"Not available";
  document.getElementById("customerNameText").textContent=user.user_metadata?.full_name||user.user_metadata?.name||"Customer";
  document.getElementById("clientOnlineDot").hidden=false;
- await renderSupabaseOrders(user);\n await renderTradingAccounts(user);
+ await renderSupabaseOrders(user);
+ await renderTradingAccounts(user);
  if(location.hash==="#my-orders")setTimeout(()=>document.getElementById("my-orders").scrollIntoView({behavior:"smooth",block:"center"}),350);
 }
 async function renderSupabaseOrders(user){
