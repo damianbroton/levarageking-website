@@ -812,3 +812,64 @@ header.lk-site-header nav.lk-main-nav > a.login[hidden] { display:none!important
     text-align:center!important;
   }
 }
+
+
+/* Authenticated header state: logo centred at the top, client badge directly
+   beneath it, and the same navigation row below on every page. Logged-out
+   headers retain the original layout. */
+header.lk-site-header.is-client-authenticated {
+  display:flex!important; flex-direction:column!important;
+  align-items:center!important; justify-content:flex-start!important;
+  gap:0!important; width:100%!important; max-width:none!important;
+  padding:18px clamp(16px,3vw,42px) 20px!important; box-sizing:border-box!important;
+}
+header.lk-site-header.is-client-authenticated > .brand {
+  order:1!important; align-self:center!important; flex:0 0 auto!important;
+  margin:0 auto!important;
+}
+header.lk-site-header.is-client-authenticated > .lk-client-identity {
+  order:2!important; display:inline-flex!important; align-self:center!important;
+  align-items:center!important; justify-content:center!important; flex:0 0 auto!important;
+  margin:14px auto 0!important; max-width:min(90%,420px)!important;
+  padding:10px 20px!important; gap:11px!important; color:#d9ffeb!important;
+  background:linear-gradient(120deg,rgba(8,42,31,.96),rgba(8,30,29,.96))!important;
+  border:1.5px solid #42d99b!important; border-radius:17px!important;
+  box-shadow:0 0 0 4px rgba(66,217,155,.08),0 0 28px rgba(66,217,155,.17),inset 0 0 18px rgba(66,217,155,.06)!important;
+  text-decoration:none!important; white-space:nowrap!important;
+  font-size:clamp(15px,1.35vw,22px)!important; font-weight:800!important;
+}
+header.lk-site-header.is-client-authenticated > .lk-client-identity[hidden] {display:none!important}
+header.lk-site-header.is-client-authenticated > .lk-client-identity .online-dot {
+  display:inline-block!important; flex:0 0 11px!important;
+  width:11px!important; min-width:11px!important; height:11px!important;
+  min-height:11px!important; border-radius:50%!important; background:#42d99b!important;
+  box-shadow:0 0 0 6px rgba(66,217,155,.13),0 0 18px #42d99b!important;
+}
+header.lk-site-header.is-client-authenticated nav.lk-main-nav {
+  order:3!important; display:flex!important; flex:0 0 auto!important;
+  align-self:stretch!important; width:100%!important; max-width:1100px!important;
+  margin:clamp(24px,3.2vw,42px) auto 0!important; padding:0!important;
+  align-items:center!important; justify-content:space-evenly!important;
+  gap:clamp(4px,1vw,14px)!important; box-sizing:border-box!important;
+}
+header.lk-site-header.is-client-authenticated nav.lk-main-nav > a {
+  flex:1 1 0!important; min-width:0!important; justify-content:center!important;
+  text-align:center!important; white-space:nowrap!important;
+}
+header.lk-site-header.is-client-authenticated nav.lk-main-nav > a.login[hidden] {display:none!important}
+@media(max-width:760px) {
+  header.lk-site-header.is-client-authenticated {padding:12px 12px 15px!important;gap:0!important}
+  header.lk-site-header.is-client-authenticated > .brand {max-width:100%!important}
+  header.lk-site-header.is-client-authenticated > .lk-client-identity {
+    margin-top:10px!important;padding:7px 13px!important;font-size:13px!important;border-radius:12px!important;
+  }
+  header.lk-site-header.is-client-authenticated > .lk-client-identity .online-dot {
+    width:8px!important;height:8px!important;min-width:8px!important;min-height:8px!important;flex-basis:8px!important;
+  }
+  header.lk-site-header.is-client-authenticated nav.lk-main-nav {
+    margin-top:18px!important;max-width:none!important;gap:2px!important;justify-content:space-between!important;
+  }
+  header.lk-site-header.is-client-authenticated nav.lk-main-nav > a {
+    flex:0 1 auto!important;padding:7px 4px!important;font-size:clamp(9px,2.4vw,12px)!important;
+  }
+}
