@@ -77,6 +77,10 @@ const SUPABASE_KEY="sb_publishable_icNM84RMFTDk-uXVi3Fh_Q_XKRDK7uG";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.lkAuthStorage}});
 const $=id=>document.getElementById(id);
 let mode="login",busy=false,redirecting=false;
+const rememberBox=$("rememberClient");
+rememberBox.checked=localStorage.getItem("lkRememberClient")!=="false";
+rememberBox.addEventListener("change",()=>localStorage.setItem("lkRememberClient",rememberBox.checked?"true":"false"));
+
 let recoveryMode=new URLSearchParams(window.location.hash.slice(1)).get("type")==="recovery"||new URLSearchParams(window.location.search).get("type")==="recovery";
 function showReset(){ $("authArea").classList.add("hidden"); $("loggedIn").classList.add("hidden"); $("resetArea").classList.remove("hidden"); }
 function message(text,type="success",area="message"){const box=$(area);box.textContent=text;box.className="message show "+type}
