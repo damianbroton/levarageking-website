@@ -39,7 +39,7 @@
    if(!window.supabase?.createClient)return;
    const db=window.supabase.createClient(
      "https://nkxlinsuqypxwztsykpq.supabase.co",
-     "sb_publishable_icNM84RMFTDk-uXVi3fH_Q_XKRDK7uG",
+     "sb_publishable_icNM84RMFTDk-uXVi3Fh_Q_XKRDK7uG",
      {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.lkAuthStorage}}
    );
    db.auth.getSession().then(({data,error})=>{if(!error)render(data.session)});
