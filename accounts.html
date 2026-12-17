@@ -340,7 +340,7 @@ async function checkoutChallengeBasket(){
  try{localStorage.setItem('lkSelectedAccount',JSON.stringify(selection));localStorage.setItem('lkCheckoutCart',JSON.stringify(selection.items));}
  catch(e){alert('Your browser could not save this order. Please check your browser storage settings.');return;}
  try{
-  const client=window.supabase.createClient("https://nkxlinsuqypxwztsykpq.supabase.co","sb_publishable_icNM84RMFTDk-uXVi3fH_Q_XKRDK7uG",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.lkAuthStorage}});
+  const client=window.supabase.createClient("https://nkxlinsuqypxwztsykpq.supabase.co","sb_publishable_icNM84RMFTDk-uXVi3Fh_Q_XKRDK7uG",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.lkAuthStorage}});
   const {data,error}=await client.auth.getSession();if(error)throw error;
   const params=new URLSearchParams({type:selection.type,size:selection.size,price:String(total),quantity:String(count)});
   if(data.session)window.location.href='./payment-methods.html?'+params.toString();
@@ -363,7 +363,7 @@ async function continueWithSelection(){
  let selection;try{selection=JSON.parse(localStorage.getItem('lkSelectedAccount')||'null')}catch(e){}
  if(!selection){alert('Select an account first.');return;}
  try{
-  const client=window.supabase.createClient("https://nkxlinsuqypxwztsykpq.supabase.co","sb_publishable_icNM84RMFTDk-uXVi3fH_Q_XKRDK7uG");
+  const client=window.supabase.createClient("https://nkxlinsuqypxwztsykpq.supabase.co","sb_publishable_icNM84RMFTDk-uXVi3Fh_Q_XKRDK7uG");
   const {data,error}=await client.auth.getSession();if(error)throw error;
   const params=new URLSearchParams({type:selection.type,size:selection.size,price:String(selection.price)});
   if(data.session)window.location.href='./payment-methods.html?'+params.toString();
@@ -537,7 +537,7 @@ function lkGoBack(event){
 (function(){
  const link=document.querySelector('.navright a.login');
  if(!link||!window.supabase)return;
- const db=window.supabase.createClient('https://nkxlinsuqypxwztsykpq.supabase.co','sb_publishable_icNM84RMFTDk-uXVi3fH_Q_XKRDK7uG',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.lkAuthStorage}});
+ const db=window.supabase.createClient('https://nkxlinsuqypxwztsykpq.supabase.co','sb_publishable_icNM84RMFTDk-uXVi3Fh_Q_XKRDK7uG',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.lkAuthStorage}});
  function renderClient(session){
    if(!session||!session.user){link.classList.remove('client-status');link.textContent='Log In';link.href='./login.html';link.removeAttribute('aria-label');return;}
    const user=session.user;
