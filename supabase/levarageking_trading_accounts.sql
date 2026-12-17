@@ -59,3 +59,12 @@ grant insert,update,delete on public.lk_trading_accounts to authenticated;
 
 -- Allow the admin workflow to mark an order payment verified and then fulfilled.
 -- Existing lk_orders status values already include approved and fulfilled.
+
+-- Fields used by the compact My Accounts daily dashboard
+alter table public.lk_trading_accounts
+ add column if not exists client_name text,
+ add column if not exists daily_profit_loss numeric(14,2) not null default 0,
+ add column if not exists daily_updated_at timestamptz,
+ add column if not exists profit_target_text text,
+ add column if not exists daily_loss_limit_text text,
+ add column if not exists max_loss_limit_text text;
