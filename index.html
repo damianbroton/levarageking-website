@@ -192,6 +192,19 @@ footer{padding:25px 0 35px;color:#81798e;font-size:10px;line-height:1.8;text-ali
 @media(max-width:850px){.partnership-steps{margin:22px auto 0;text-align:left;gap:12px}.partnership-step:nth-child(1),.partnership-step:nth-child(2),.partnership-step:nth-child(3){width:100%;justify-self:stretch}.step-top{min-height:58px;padding:13px 15px}.step-detail{padding-left:59px}.partnership-step.is-active .step-detail{padding:0 15px 15px 59px}}
 @media(prefers-reduced-motion:reduce){.partnership-step:before{animation:none}.step-detail,.step-chevron{transition:none}}
 
+
+/* Mobile accordion: smoother expansion with a brighter travelling theme border. */
+@media(max-width:850px){
+ .partnership-step{transition:transform .55s cubic-bezier(.22,.8,.24,1),border-color .55s ease,box-shadow .65s ease,background .65s ease!important}
+ .partnership-step:before{background:conic-gradient(from var(--border-angle,0deg),transparent 0 34%,#9b69ff 45%,#55caff 56%,#f0c7ff 64%,#8d55ff 73%,transparent 84% 100%);animation:stepBorderOrbit 5s linear infinite;opacity:.72;transition:opacity .45s ease}
+ .partnership-step.is-active:before{opacity:1;animation-duration:3.2s}
+ .step-detail{max-height:0;opacity:0;transform:translateY(-7px);transition:max-height .72s cubic-bezier(.22,.8,.24,1),padding .62s cubic-bezier(.22,.8,.24,1),opacity .42s ease,transform .62s cubic-bezier(.22,.8,.24,1)!important}
+ .partnership-step.is-active .step-detail{max-height:180px;opacity:1;transform:translateY(0)}
+ .partnership-step.is-active{box-shadow:0 14px 38px #0006,0 0 18px #9b69ff38,0 0 34px #55caff20,inset 0 0 28px #a879ff12!important}
+ .partnership-step.is-active .step-number{box-shadow:0 0 18px #a879ff80,0 0 28px #55caff35}
+ .step-chevron{transition:transform .55s cubic-bezier(.22,.8,.24,1)!important}
+}
+@media(prefers-reduced-motion:reduce){.partnership-step:before{animation:none!important}.step-detail,.step-chevron,.partnership-step{transition:none!important}}
 </style>
 <link rel="stylesheet" href="lk-effects.css?v=26">
 </head>
