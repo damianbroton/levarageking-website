@@ -162,6 +162,26 @@ footer{padding:25px 0 35px;color:#81798e;font-size:10px;line-height:1.8;text-ali
 }
 @media(prefers-reduced-motion:reduce){.pulse-btn:before,.live-pulse{animation:none!important}}
 
+
+/* Three interactive partnership steps */
+.partnership-steps{display:grid;gap:11px;width:min(100%,650px);margin:22px 0 0}
+.partnership-step{--step-glow:#a879ff;position:relative;isolation:isolate;display:block;width:100%;overflow:hidden;text-align:left;color:#f8f4ff;background:linear-gradient(115deg,#171128ed,#0c1020ed);border:1px solid #a879ff50;border-radius:15px;padding:0;cursor:pointer;box-shadow:0 12px 35px #0003;transition:transform .35s,border-color .35s,box-shadow .35s,background .35s}
+.partnership-step:before{content:"";position:absolute;inset:-1px;padding:1.5px;border-radius:inherit;background:conic-gradient(from var(--border-angle,0deg),transparent 0 48%,#a879ff 58%,#56caff 68%,transparent 78% 100%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:stepBorderOrbit 8s linear infinite;pointer-events:none;z-index:2}
+@keyframes stepBorderOrbit{to{--border-angle:360deg}}
+@property --border-angle{syntax:"<angle>";inherits:false;initial-value:0deg}
+.partnership-step:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 0% 50%,#9b69ff18,transparent 65%);opacity:.3;transition:opacity .3s;pointer-events:none;z-index:-1}
+.partnership-step:hover,.partnership-step:focus-visible{transform:translateY(-2px);border-color:#b995ff;box-shadow:0 16px 42px #0005,0 0 25px #9a67ff2b;outline:none}
+.partnership-step.is-active{border-color:#b995ffb0;box-shadow:0 12px 38px #0004,0 0 25px #9a67ff26}
+.step-top{display:flex;align-items:center;gap:14px;min-height:62px;padding:15px 19px}
+.step-number{display:grid;place-items:center;flex:0 0 31px;width:31px;height:31px;border:1px solid #a879ff78;border-radius:9px;color:#cbb2ff;background:#9a68ff17;font-size:10px;font-weight:800;letter-spacing:.08em}
+.step-title{font:700 clamp(15px,1.7vw,19px) "Space Grotesk",sans-serif;letter-spacing:-.02em}
+.step-chevron{margin-left:auto;color:#c6a5ff;font-size:21px;line-height:1;transition:transform .35s}
+.step-detail{display:block;max-height:0;overflow:hidden;padding:0 19px 0 64px;color:#c1b8d1;font-size:13px;line-height:1.75;opacity:0;transition:max-height .45s ease,padding .4s ease,opacity .35s ease}
+.partnership-step.is-active .step-detail{max-height:110px;padding:0 19px 17px 64px;opacity:1}
+.partnership-step.is-active .step-chevron{transform:rotate(45deg)}
+@media(max-width:850px){.partnership-steps{margin:22px auto 0;text-align:left}.step-top{min-height:58px;padding:13px 15px}.step-detail{padding-left:59px}.partnership-step.is-active .step-detail{padding:0 15px 15px 59px}}
+@media(prefers-reduced-motion:reduce){.partnership-step:before{animation:none}.step-detail,.step-chevron{transition:none}}
+
 </style>
 <link rel="stylesheet" href="lk-effects.css?v=25">
 </head>
@@ -176,7 +196,20 @@ footer{padding:25px 0 35px;color:#81798e;font-size:10px;line-height:1.8;text-ali
  <div class="hero-inner">
   <div class="kicker"><i></i> The LevarageKing experience</div>
   <h1>BE A PART OF<br><span class="gradient">THE LEVARAGEKING FAMILY.</span></h1>
-  <p class="hero-pitch">It’s so simple and easy: <strong>you buy the account, we trade it, and the best part?</strong> We make money together.</p>
+  <div class="partnership-steps" aria-label="How the LevarageKing partnership works">
+  <button class="partnership-step is-active" type="button" aria-expanded="true" data-step="0">
+   <span class="step-top"><span class="step-number">01</span><span class="step-title">You buy the account</span><span class="step-chevron">+</span></span>
+   <span class="step-detail">Choose the account option that suits you. Review the price, rules and terms before you proceed.</span>
+  </button>
+  <button class="partnership-step" type="button" aria-expanded="false" data-step="1">
+   <span class="step-top"><span class="step-number">02</span><span class="step-title">We trade it</span><span class="step-chevron">+</span></span>
+   <span class="step-detail">Our trading activity follows the agreed approach and the account provider’s rules. Trading involves risk, and losses can occur.</span>
+  </button>
+  <button class="partnership-step" type="button" aria-expanded="false" data-step="2">
+   <span class="step-top"><span class="step-number">03</span><span class="step-title">We make money together</span><span class="step-chevron">+</span></span>
+   <span class="step-detail">Where profits are made and eligible under the account terms, the agreed split applies. Returns are not guaranteed.</span>
+  </button>
+ </div>
   <p class="hero-sub">A partnership built around clear account options, active trading and shared goals. Trading involves risk, and profits are never guaranteed.</p>
   <div class="actions"><a class="btn primary pulse-btn" href="./accounts.html">Explore accounts <span>↗</span></a><a class="btn secondary" href="./how-it-works.html">See how it works <span>→</span></a></div>
   <div class="hero-proof"><span><i></i> Clear account options</span><span><i></i> Straightforward process</span><span><i></i> Built around partnership</span></div>
@@ -219,6 +252,37 @@ footer{padding:25px 0 35px;color:#81798e;font-size:10px;line-height:1.8;text-ali
 <section class="section"><div class="wrap reveal"><div class="final-cta"><div class="section-label">Your next step</div><h2>Ready to get started?</h2><p>Explore the available account options and find the route that suits your goals.</p><div class="actions"><a class="btn primary" href="./accounts.html">View accounts <span>→</span></a></div></div></div></section>
 </main>
 <footer><div class="wrap"><strong>LEVARAGEKING</strong> · Trading involves risk. Funded-account programmes are subject to provider rules, eligibility and applicable terms. No profits or outcomes are guaranteed.</div></footer>
+
+<script>
+(function(){
+ const steps=[...document.querySelectorAll('.partnership-step')];
+ if(!steps.length)return;
+ const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ let active=0, timer=null, paused=false;
+ function activate(index){
+  active=(index+steps.length)%steps.length;
+  steps.forEach((step,i)=>{
+   const selected=i===active;
+   step.classList.toggle('is-active',selected);
+   step.setAttribute('aria-expanded',String(selected));
+  });
+ }
+ function schedule(){
+  if(reduce)return;
+  clearInterval(timer);
+  timer=setInterval(()=>{if(!paused)activate(active+1)},4000);
+ }
+ steps.forEach((step,i)=>{
+  step.addEventListener('click',()=>{activate(i);schedule()});
+  step.addEventListener('mouseenter',()=>{paused=true});
+  step.addEventListener('mouseleave',()=>{paused=false});
+  step.addEventListener('focusin',()=>{paused=true});
+  step.addEventListener('focusout',()=>{paused=false});
+ });
+ activate(0);schedule();
+ document.addEventListener('visibilitychange',()=>{paused=document.hidden});
+})();
+</script>
 <script>
 (function(){
  const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
