@@ -359,7 +359,7 @@ function selectAccount(i){
  const panel=document.getElementById('selectionPanel');panel.hidden=false;
  requestAnimationFrame(()=>panel.scrollIntoView({behavior:'smooth',block:'center'}));
 }
-async async function continueWithSelection(){
+async function continueWithSelection(){
  let selection;try{selection=JSON.parse(localStorage.getItem('lkSelectedAccount')||'null')}catch(e){}
  if(!selection){alert('Select an account first.');return;}
  try{
