@@ -38,9 +38,10 @@ footer{padding:22px;text-align:center;color:#70697e;font-size:11px;border-top:1p
 .secondary{width:100%;padding:13px;border:1px solid var(--border);border-radius:9px;color:white;background:transparent;cursor:pointer;margin-top:12px}
 @media(max-width:480px){header{padding:0 20px}.card{padding:25px 20px}h1{font-size:25px}}
 </style>
+<link rel="stylesheet" href="lk-effects.css?v=1">
 </head>
 <body>
-<header><div class="logo">LEVARAGE<span>KING</span></div><a class="back" href="index.html"> w^~) t Back to Home</a></header>
+<header><div class="logo">LEVARAGE<span>KING</span></div><a class="back" href="index.html">Back to Home</a></header>
 <main><section class="card">
 <div id="authArea">
 <div class="eyebrow">CLIENT PORTAL</div><h1 id="heading">Welcome Back</h1>
@@ -53,14 +54,14 @@ footer{padding:22px;text-align:center;color:#70697e;font-size:11px;border-top:1p
 <div class="field"><label for="password">PASSWORD</label><input id="password" type="password" placeholder="Enter your password" autocomplete="current-password" minlength="8" required></div>
 <div class="field hidden" id="confirmField"><label for="confirmPassword">CONFIRM PASSWORD</label><input id="confirmPassword" type="password" placeholder="Confirm your password" autocomplete="new-password" minlength="8"></div>
 <a href="#" class="forgot" id="forgotLink">Forgot your password?</a>
-<button class="primary" type="submit" id="submitButton">Sign In+ u   R</button>
+<button class="primary" type="submit" id="submitButton">Sign In</button>
 </form>
-<div class="divider"></div><div class="security"><span>  y  y </span> SECURE CLIENT AUTHENTICATION<br>Your account credentials are protected by Supabase.</div>
+<div class="divider"></div><div class="security"><span>✓</span> SECURE CLIENT AUTHENTICATION<br>Your account credentials are protected by Supabase.</div>
 </div>
 <div id="resetArea" class="hidden"><div class="eyebrow">ACCOUNT SECURITY</div><h1>Reset Password</h1><p class="subtitle">Enter your new password below.</p><div id="resetMessage" class="message" role="status"></div>
 <form id="resetForm"><div class="field"><label for="newPassword">NEW PASSWORD</label><input id="newPassword" type="password" minlength="8" required placeholder="New password"></div>
 <div class="field"><label for="newPasswordConfirm">CONFIRM NEW PASSWORD</label><input id="newPasswordConfirm" type="password" minlength="8" required placeholder="Confirm new password"></div>
-<button class="primary" type="submit" id="resetButton">Update Password"  y  y </button></form></div>
+<button class="primary" type="submit" id="resetButton">Update Password</button></form></div>
 <div id="loggedIn" class="hidden"><div class="eyebrow">AUTHENTICATION SUCCESSFUL</div><h1>You're Signed In</h1><p id="accountEmail"></p><p>Your LevarageKing account session is active.</p><button class="secondary" id="logoutButton">Sign Out</button></div>
 </section></main>
 <footer>  2026 LevarageKing. All rights reserved.<br><br>Trading involves risk. Only trade with money you can afford to lose.</footer>
@@ -111,5 +112,6 @@ if(new URLSearchParams(window.location.search).get("password_updated")==="1"){me
 if(recoveryMode)showReset();
 })();
 </script>
+<script src="lk-effects.js?v=1" defer></script>
 </body>
 </html>
