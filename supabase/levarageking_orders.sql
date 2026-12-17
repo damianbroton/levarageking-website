@@ -15,6 +15,10 @@ insert into public.lk_products(account_type,account_size,unit_price_gbp) values
  ('1-Step Challenge','$50,000',290),('1-Step Challenge','$100,000',360),
  ('1-Step Challenge','$200,000',870)
 on conflict(account_type,account_size) do update set unit_price_gbp=excluded.unit_price_gbp;
+insert into public.lk_products(account_type,account_size,unit_price_gbp) values
+ ('Instant Funding','$5,000',160),('Instant Funding','$10,000',310),
+ ('Instant Funding','$25,000',660),('Instant Funding','$50,000',1290),('Instant Funding','$100,000',2550)
+on conflict(account_type,account_size) do update set unit_price_gbp=excluded.unit_price_gbp;
 
 create table if not exists public.lk_admins (
  user_id uuid primary key references auth.users(id) on delete cascade,
