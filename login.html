@@ -39,7 +39,6 @@ footer{padding:22px;text-align:center;color:#70697e;font-size:11px;border-top:1p
 @media(max-width:480px){header{padding:0 20px}.card{padding:25px 20px}h1{font-size:25px}}
 </style>
 <link rel="stylesheet" href="lk-effects.css?v=1">
-<link rel="stylesheet" href="lk-effects.css?v=1">
 </head>
 <body>
 <header><div class="logo">LEVARAGE<span>KING</span></div><a class="back" href="index.html">Back to Home</a></header>
@@ -85,8 +84,7 @@ $("heading").textContent=registering?"Create Your Account":"Welcome Back";
 $("subtitle").textContent=registering?"Register for your LevarageKing client account.":"Sign in to access your LevarageKing client account.";
 $("nameField").classList.toggle("hidden",!registering);$("confirmField").classList.toggle("hidden",!registering);
 $("forgotLink").classList.toggle("hidden",registering);$("fullName").required=registering;$("confirmPassword").required=registering;
-$("password").autocomplete=registering?"new-password":"current-password";$("submitButton").textContent=registering?"Create Account":"Sign In"}
-function showLoggedIn(session){if(session?.user){const intent=new URLSearchParams(window.location.search).get("intent");if(intent==="checkout"){let selected=null;try{selected=JSON.parse(localStorage.getItem("lkSelectedAccount")||"null")}catch(e){}if(selected?.type&&selected?.size&&selected?.price!=null){const params=new URLSearchParams({type:selected.type,size:selected.size,price:String(selected.price)});window.location.replace("payment-methods.html?"+params.toString());return;}}window.location.replace("customer-dashboard.html")}}
+$("password").autocomplete=registering?"new-password":"current-password";$("submitButton").textContent=registering?"Create Account":"Sign In";if(intent==="checkout"){let selected=null;try{selected=JSON.parse(localStorage.getItem("lkSelectedAccount")||"null")}catch(e){}if(selected?.type&&selected?.size&&selected?.price!=null){const params=new URLSearchParams({type:selected.type,size:selected.size,price:String(selected.price)});window.location.replace("payment-methods.html?"+params.toString());return;}}window.location.replace("customer-dashboard.html")}}
 function showAuth(){$("authArea").classList.remove("hidden");$("loggedIn").classList.add("hidden")}
 $("loginTab").addEventListener("click",()=>setMode("login"));$("registerTab").addEventListener("click",()=>setMode("register"));
 $("authForm").addEventListener("submit",async event=>{event.preventDefault();if(busy)return;clearMessage();const email=$("email").value.trim(),password=$("password").value;setBusy(true);
@@ -113,7 +111,6 @@ if(new URLSearchParams(window.location.search).get("password_updated")==="1"){me
 if(recoveryMode)showReset();
 })();
 </script>
-<script src="lk-effects.js?v=1" defer></script>
 <script src="lk-effects.js?v=1" defer></script>
 </body>
 </html>
