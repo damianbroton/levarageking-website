@@ -681,3 +681,83 @@ header.lk-site-header nav.lk-main-nav > a.login[hidden] { display:none!important
     background:transparent!important;
   }
 }
+
+
+/* Exact approved header reference: logo left, six evenly spaced nav items,
+   signed-in client badge right. No blue divider lines or underline. */
+@media (min-width:901px) {
+  header.lk-site-header {
+    display:flex!important;
+    flex-flow:row nowrap!important;
+    align-items:center!important;
+    justify-content:space-between!important;
+    width:100%!important;
+    max-width:none!important;
+    margin:0!important;
+    padding:12px clamp(22px,3vw,46px)!important;
+    gap:clamp(16px,2vw,30px)!important;
+    box-sizing:border-box!important;
+  }
+  header.lk-site-header > .brand {
+    order:1!important;
+    flex:0 0 auto!important;
+    margin:0!important;
+  }
+  header.lk-site-header nav.lk-main-nav {
+    order:2!important;
+    display:flex!important;
+    flex:1 1 auto!important;
+    width:auto!important;
+    max-width:none!important;
+    min-width:0!important;
+    margin:0 clamp(16px,2vw,32px)!important;
+    padding:0!important;
+    align-items:center!important;
+    justify-content:space-evenly!important;
+    gap:clamp(4px,.5vw,8px)!important;
+    overflow:visible!important;
+    box-sizing:border-box!important;
+  }
+  header.lk-site-header nav.lk-main-nav > a {
+    flex:1 1 0!important;
+    min-width:0!important;
+    display:inline-flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+    margin:0!important;
+    padding:10px clamp(5px,.7vw,12px)!important;
+    border:1px solid transparent!important;
+    border-right:0!important;
+    border-left:0!important;
+    border-radius:10px!important;
+    box-shadow:none!important;
+    background:transparent!important;
+    text-align:center!important;
+    white-space:nowrap!important;
+    box-sizing:border-box!important;
+  }
+  header.lk-site-header nav.lk-main-nav > a[aria-current="page"] {
+    color:#fff!important;
+    background:linear-gradient(110deg,rgba(137,82,255,.25),rgba(70,174,255,.12))!important;
+    border:1px solid rgba(177,137,255,.9)!important;
+    border-radius:10px!important;
+    box-shadow:0 0 0 1px rgba(157,111,255,.12),0 0 18px rgba(137,82,255,.24)!important;
+    font-weight:800!important;
+  }
+  header.lk-site-header nav.lk-main-nav > a::before,
+  header.lk-site-header nav.lk-main-nav > a::after,
+  header.lk-site-header nav.lk-main-nav > a[aria-current="page"]::before,
+  header.lk-site-header nav.lk-main-nav > a[aria-current="page"]::after {
+    content:none!important;
+    display:none!important;
+    border:0!important;
+    background:none!important;
+    box-shadow:none!important;
+  }
+  header.lk-site-header > .lk-client-identity {
+    order:3!important;
+    flex:0 0 auto!important;
+    margin:0!important;
+    max-width:24vw!important;
+  }
+}
