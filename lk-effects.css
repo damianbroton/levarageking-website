@@ -1225,3 +1225,31 @@ header.lk-site-header > a.brand span:not(.brand-mark){display:none!important}
     transform:none!important;
   }
 }
+
+
+/* Mobile navigation panel: size to its contents and remove excess space above links.
+   Preserve the animated gradient frame, rounded lower corners and active HOME pill. */
+@media (max-width:760px) {
+  header.lk-site-header,
+  header.lk-site-header.is-client-authenticated {
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+    padding:16px 14px 14px!important;
+    margin-top:0!important;
+    box-sizing:border-box!important;
+  }
+  header.lk-site-header > .brand {
+    margin-top:0!important;
+  }
+  header.lk-site-header nav.lk-main-nav {
+    height:auto!important;
+    min-height:0!important;
+    margin-top:0!important;
+    padding-top:0!important;
+    align-self:stretch!important;
+  }
+  header.lk-site-header.is-client-authenticated nav.lk-main-nav {
+    margin-top:0!important;
+  }
+}
