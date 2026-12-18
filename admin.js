@@ -7,6 +7,7 @@
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storage: window.lkAuthStorage || window.localStorage }
   });
   const $ = (id) => document.getElementById(id);
+  try { $("email").value = localStorage.getItem("lkAdminEmail") || ""; } catch {}
   const state = { session: null, role: "admin", page: "overview", orders: [], accounts: [], customers: [], products: [], activity: [], orderPage: 1, busy: false };
   const ORDER_PAGE_SIZE = 12;
   const TITLES = {
@@ -447,6 +448,7 @@
       const { data, error } = await db.auth.signInWithPassword({ email: $("email").value.trim().toLowerCase(), password: $("password").value });
       if (error) throw error;
       if (!data.session) throw new Error("Sign-in completed but no session was returned.");
+      try { localStorage.setItem("lkAdminEmail", $("email").value.trim().toLowerCase()); } catch {}
       $("password").value = "";
       state.session = data.session;
       await checkSession();
