@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1766 863" role="img" aria-label="LevarageKing navigation artwork">
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#090719"/><stop offset=".48" stop-color="#080719"/><stop offset="1" stop-color="#05091c"/></linearGradient>
+ <radialGradient id="purple"><stop stop-color="#6d00ad" stop-opacity=".65"/><stop offset="1" stop-color="#4c00a0" stop-opacity="0"/></radialGradient>
+ <radialGradient id="blue"><stop stop-color="#0077b7" stop-opacity=".48"/><stop offset="1" stop-color="#003f88" stop-opacity="0"/></radialGradient>
+ <linearGradient id="edge"><stop stop-color="#9d54ff"/><stop offset=".48" stop-color="#a77cff"/><stop offset="1" stop-color="#a83fff"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="13"/></filter>
+ <filter id="soft"><feGaussianBlur stdDeviation="3"/></filter>
+ <filter id="whiteglow"><feGaussianBlur stdDeviation="7"/></filter>
+ <linearGradient id="logo" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#dedcff"/></linearGradient>
+</defs>
+<rect width="1766" height="863" fill="url(#bg)"/>
+<ellipse cx="310" cy="170" rx="540" ry="310" fill="url(#purple)"/>
+<ellipse cx="1420" cy="190" rx="510" ry="300" fill="url(#blue)"/>
+<g fill="none" stroke-linecap="round">
+ <path d="M-70 105 C120 30 180 95 310 170 S470 310 610 270 S690 145 790 155" stroke="#b500ff" stroke-width="54" opacity=".34" filter="url(#glow)"/>
+ <path d="M-70 105 C120 30 180 95 310 170 S470 310 610 270 S690 145 790 155" stroke="#bb24ff" stroke-width="8" opacity=".48" filter="url(#soft)"/>
+ <path d="M-60 250 C110 210 180 310 335 355 S540 410 670 330" stroke="#9d27ff" stroke-width="24" opacity=".28" filter="url(#glow)"/>
+ <path d="M1110 170 C1250 100 1320 90 1430 150 S1620 200 1810 60" stroke="#087fc6" stroke-width="42" opacity=".35" filter="url(#glow)"/>
+ <path d="M1110 170 C1250 100 1320 90 1430 150 S1620 200 1810 60" stroke="#15a9ef" stroke-width="7" opacity=".4" filter="url(#soft)"/>
+ <path d="M1110 300 C1260 260 1370 300 1500 260 S1690 180 1820 145" stroke="#6b25ff" stroke-width="28" opacity=".3" filter="url(#glow)"/>
+</g>
+<rect x="3" y="3" width="1760" height="857" rx="0" fill="none" stroke="url(#edge)" stroke-width="5"/>
+<g transform="translate(883 0)" text-anchor="middle">
+ <g transform="translate(0 104)" fill="none" stroke="#fff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M-75 0 L-105 -40 L-68 -28 L-47 -78 L-9 -44 L34 -83 L48 -30 L88 -45 L61 10 L15 24 L-28 15 Z"/>
+  <path d="M-105 -40 L-75 0 L-28 15 L15 24 L61 10 L88 -45"/>
+ </g>
+ <g fill="#fff"><circle cx="-105" cy="64" r="7"/><circle cx="-68" cy="26" r="6"/><circle cx="-9" cy="60" r="6"/><circle cx="34" cy="21" r="6"/><circle cx="88" cy="59" r="6"/></g>
+ <text x="0" y="260" font-family="cursive,serif" font-size="190" font-style="italic" font-weight="400" fill="url(#logo)" stroke="#fff" stroke-width="1.5" letter-spacing="-16">LK</text>
+ <text x="0" y="325" font-family="Arial,sans-serif" font-size="25" font-weight="600" letter-spacing="15" fill="#fff">LEVARAGEKING</text>
+ <path d="M-190 351 H190" stroke="#fff" stroke-width="2" opacity=".65"/>
+ <ellipse cx="0" cy="351" rx="58" ry="5" fill="#fff" filter="url(#whiteglow)"/>
+</g>
+<g font-family="Arial,Helvetica,sans-serif" font-size="42" fill="#f8f5ff" text-anchor="middle">
+ <rect x="61" y="630" width="168" height="142" rx="34" fill="#351064" fill-opacity=".26" stroke="#a56cff" stroke-width="5"/>
+ <text x="145" y="718" font-weight="700">HOME</text>
+ <text x="510" y="718">ACCOUNTS</text>
+ <text x="902" y="718">ABOUT</text>
+ <text x="1292" y="718">FOUNDER</text>
+ <text x="1620" y="718">BACK</text>
+</g>
+<path d="M3 760 Q3 860 78 860 H1688 Q1763 860 1763 760" fill="none" stroke="url(#edge)" stroke-width="5"/>
+</svg>
