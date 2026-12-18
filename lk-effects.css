@@ -1152,3 +1152,37 @@ header.lk-site-header > a.brand span:not(.brand-mark){display:none!important}
   min-height:74px!important;
  }
 }
+
+
+/* Clean transparent logo asset: only crown, LK signature and wordmark remain. */
+header.lk-site-header > a.brand{
+  position:relative!important;
+  display:block!important;
+  flex:0 0 auto!important;
+  width:clamp(245px,27vw,330px)!important;
+  height:82px!important;
+  min-height:82px!important;
+  max-width:34vw!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent url("./levarageking-logo-clean.svg") center/contain no-repeat!important;
+  box-shadow:none!important;
+  color:transparent!important;
+  font-size:0!important;
+  line-height:0!important;
+  letter-spacing:0!important;
+  overflow:visible!important;
+  filter:drop-shadow(0 0 5px rgba(255,255,255,.25)) drop-shadow(0 0 12px rgba(156,91,255,.28))!important;
+  mix-blend-mode:normal!important;
+}
+header.lk-site-header > a.brand::before{content:none!important;display:none!important;background:none!important}
+header.lk-site-header > a.brand .brand-mark,
+header.lk-site-header > a.brand span:not(.brand-mark){display:none!important}
+@media(max-width:900px){
+ header.lk-site-header > a.brand{width:min(76vw,310px)!important;max-width:76vw!important;height:78px!important;min-height:78px!important;margin:0 auto!important}
+}
+@media(max-width:600px){
+ header.lk-site-header > a.brand{width:min(82vw,300px)!important;max-width:82vw!important;height:74px!important;min-height:74px!important}
+}
