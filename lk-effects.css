@@ -1186,33 +1186,3 @@ header.lk-site-header > a.brand span:not(.brand-mark){display:none!important}
 @media(max-width:600px){
  header.lk-site-header > a.brand{width:min(82vw,300px)!important;max-width:82vw!important;height:74px!important;min-height:74px!important}
 }
-
-
-/* Phone-only navigation alignment refinement.
-   Centre the navigation row and lift it slightly within the existing panel.
-   Desktop styles and desktop geometry are not changed. */
-@media(max-width:760px){
-  header.lk-site-header{
-    padding-top:8px!important;
-    padding-bottom:12px!important;
-  }
-  header.lk-site-header nav.lk-main-nav{
-    align-self:center!important;
-    width:100%!important;
-    justify-content:space-evenly!important;
-    margin-top:8px!important;
-    margin-left:auto!important;
-    margin-right:auto!important;
-    gap:clamp(3px,1vw,8px)!important;
-  }
-  header.lk-site-header nav.lk-main-nav > a{
-    flex:1 1 0!important;
-    text-align:center!important;
-    justify-content:center!important;
-  }
-  header.lk-site-header.is-client-authenticated nav.lk-main-nav{
-    margin-top:8px!important;
-    max-width:100%!important;
-    justify-content:space-evenly!important;
-  }
-}
