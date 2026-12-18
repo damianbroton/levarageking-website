@@ -1203,3 +1203,25 @@ header.lk-site-header > a.brand span:not(.brand-mark){display:none!important}
     border-radius:18px!important;
   }
 }
+
+
+/* Mobile scroll stability: prevent automatic scroll animation/anchoring and
+   stop fixed decorative layers from repainting with moving transforms.
+   This does not lock scrolling; normal finger scrolling and touch controls remain. */
+@media (max-width:760px) {
+  html, body {
+    scroll-behavior:auto!important;
+    overflow-anchor:none!important;
+  }
+  body::before,
+  .lk-ambient,
+  .lk-orb {
+    animation:none!important;
+  }
+  body::before {
+    transform:none!important;
+  }
+  .lk-orb {
+    transform:none!important;
+  }
+}
