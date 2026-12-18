@@ -169,6 +169,7 @@
     const revenue = orders.filter((o) => ["approved", "fulfilled"].includes(o.status)).reduce((sum, o) => sum + Number(o.total_gbp || 0), 0);
     const activeRows = state.accounts.filter((a) => String(a.account_status || "").toLowerCase() === "active");
     const activeAccounts = activeRows.length;
+    const orderMap = new Map(orders.map((order) => [order.id, order]));
     $("metricOrders").textContent = orders.length.toLocaleString("en-GB");
     $("metricReview").textContent = pending.length.toLocaleString("en-GB");
     $("metricRevenue").textContent = money(revenue);
@@ -184,7 +185,7 @@
     activity.innerHTML = state.activity.length ? state.activity.slice(0, 5).map((a) =>
       '<div class="queue-row"><span><strong>' + esc(a.summary) + '</strong><small>' + esc(a.actor_email || "System") + ' · ' + dateTime(a.created_at) + '</small></span>' + statusPill(a.action) + '</div>'
     ).join("") : '<div class="empty">New team and order actions will appear here.</div>';
-    const orderMap = new Map(orders.map((order) => [order.id, order]));
+    $("activeAccountPreview").textContent = activeRows.length ? activeRows.slice(0, 2).map((account) => (account.client_name || orderMap.get(account.order_id)?.customer_name || "Client name needed") + " · " + account.account_size).join(" · ") + (activeRows.length > 2 ? " · +" + (activeRows.length - 2) + " more" : "") : "No active client right now";
     $("activeAccountSummary").textContent = activeAccounts + (activeAccounts === 1 ? " active account" : " active accounts") + " · click Edit to update it";
     $("overviewAccounts").innerHTML = activeRows.length ? activeRows.slice(0, 5).map((account) => {
       const order = orderMap.get(account.order_id);
