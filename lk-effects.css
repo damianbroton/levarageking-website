@@ -1003,3 +1003,37 @@ header.lk-site-header > .brand{
     min-height:72px!important;
   }
 }
+
+
+/* Carry the signature marble artwork across the complete navigation panel.
+   The artwork is deliberately softened and darkened so the tabs stay readable
+   and the logo remains the sharp focal point. */
+header.lk-site-header{
+  isolation:isolate!important;
+  overflow:hidden!important;
+  border-radius:0 0 24px 24px!important;
+  background:rgba(13,10,27,.82)!important;
+  background-image:none!important;
+}
+header.lk-site-header::before{
+  content:""!important;
+  position:absolute!important;
+  inset:-14px!important;
+  z-index:-1!important;
+  pointer-events:none!important;
+  background-image:
+    linear-gradient(110deg,rgba(13,8,28,.76),rgba(14,15,37,.62) 52%,rgba(5,22,38,.72)),
+    url("./levarageking-header.jpg")!important;
+  background-size:cover!important;
+  background-position:center 48%!important;
+  background-repeat:no-repeat!important;
+  filter:blur(8px) brightness(.68) saturate(.9)!important;
+  opacity:.88!important;
+  transform:scale(1.035)!important;
+}
+@media(max-width:900px){
+  header.lk-site-header::before{
+    background-position:center 48%!important;
+    filter:blur(7px) brightness(.72) saturate(.92)!important;
+  }
+}
