@@ -104,7 +104,7 @@ async function updateOrder(id){
  $("message").textContent="Order status saved. Sending customer email…";
  const {data:emailData,error:emailError}=await db.functions.invoke("send-order-status-email",{body:{order_id:id,to:before.customer_email,customer_name:before.customer_name,order_number:before.order_number||id,total:before.total_gbp,admin_note:note,status}});
  let emailResult;
- if(emailError || emailData?.ok!==true){
+ if(emailError || (emailData?.ok!==true && emailData?.success!==true)){
   emailResult="Order status saved, but the customer email failed: "+(emailError?.message||emailData?.error||"Email service did not confirm delivery")+".";
  }else if(emailData?.duplicate){
   emailResult="Order status saved. This status email was already sent for this order.";
