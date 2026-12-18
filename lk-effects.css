@@ -1186,3 +1186,20 @@ header.lk-site-header > a.brand span:not(.brand-mark){display:none!important}
 @media(max-width:600px){
  header.lk-site-header > a.brand{width:min(82vw,300px)!important;max-width:82vw!important;height:74px!important;min-height:74px!important}
 }
+
+
+/* Phone-only navigation container refinement.
+   Tighten only the space above the header; preserve every nav link's
+   dimensions, gaps, padding, typography and alignment. */
+@media (max-width:760px) {
+  header.lk-site-header {
+    padding-top:4px!important;
+    border-radius:18px!important;
+    backdrop-filter:blur(22px)!important;
+    -webkit-backdrop-filter:blur(22px)!important;
+  }
+  header.lk-site-header.is-client-authenticated {
+    padding-top:4px!important;
+    border-radius:18px!important;
+  }
+}
