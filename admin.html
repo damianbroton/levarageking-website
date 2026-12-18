@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#090711">
   <meta name="robots" content="noindex,nofollow">
   <title>LevarageKing · Admin workspace</title>
-  <link rel="stylesheet" href="admin.css?v=2">
+  <link rel="stylesheet" href="admin.css?v=3">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="lk-auth.js?v=1"></script>
 </head>
@@ -49,6 +49,7 @@
     <div class="main">
       <header class="topbar">
         <div class="row" style="display:flex;align-items:center;gap:12px">
+          <button id="backPage" class="secondary back-button" type="button" title="Go back to the previous page">← Back</button>
           <button id="mobileMenu" class="secondary mobile-menu" type="button" aria-label="Open menu">☰</button>
           <div><h1 id="pageTitle">Overview</h1><p id="pageSubtitle">Your orders, customers, and operations at a glance.</p></div>
         </div>
@@ -70,6 +71,7 @@
             <section class="card"><div class="card-title"><h3>Order queue</h3><button class="quiet" data-go="orders">Open all →</button></div><div id="overviewQueue" class="queue"><div class="empty">Loading the order queue…</div></div></section>
             <section class="card"><div class="card-title"><h3>Recent team activity</h3><button class="quiet" data-go="activity">View activity →</button></div><div id="overviewActivity" class="queue"><div class="empty">Loading recent activity…</div></div></section>
           </div>
+          <section class="card active-account-card"><div class="card-title"><div><h3>Active trading accounts</h3><small id="activeAccountSummary">Loading active accounts…</small></div><button class="quiet" data-go="accounts">Manage accounts →</button></div><div id="overviewAccounts" class="queue"><div class="empty">Loading active accounts…</div></div></section>
         </section>
 
         <section id="page-orders" class="page">
@@ -112,7 +114,25 @@
   </div>
 
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
-  <script src="admin.js?v=2" defer></script>
+  <div id="accountEditModal" class="account-edit-backdrop hidden" role="presentation">
+    <form id="accountEditForm" class="account-edit-card" role="dialog" aria-modal="true" aria-labelledby="accountEditTitle">
+      <div class="card-title"><div><h2 id="accountEditTitle">Edit trading account</h2><small id="accountEditSubtitle">Update the client and account performance.</small></div><button id="closeAccountEditor" class="secondary" type="button" aria-label="Close account editor">✕</button></div>
+      <input id="accountEditId" type="hidden">
+      <div class="account-edit-grid">
+        <div class="field"><label for="accountEditClient">CLIENT NAME</label><input id="accountEditClient" class="control" required></div>
+        <div class="field"><label for="accountEditStatus">ACCOUNT STATUS</label><select id="accountEditStatus" class="control"><option value="awaiting_assignment">Awaiting assignment</option><option value="active">Active</option><option value="paused">Paused</option><option value="breached">Breached</option><option value="completed">Completed</option></select></div>
+        <div class="field"><label for="accountEditStarting">STARTING BALANCE (£)</label><input id="accountEditStarting" class="control" type="number" min="0" step="0.01" required></div>
+        <div class="field"><label for="accountEditBalance">CURRENT BALANCE (£)</label><input id="accountEditBalance" class="control" type="number" min="0" step="0.01" required></div>
+        <div class="field"><label for="accountEditDaily">TODAY PROFIT / LOSS (£)</label><input id="accountEditDaily" class="control" type="number" step="0.01"></div>
+        <div class="field"><label for="accountEditTarget">PROFIT TARGET</label><input id="accountEditTarget" class="control" placeholder="e.g. £1,000 or 10%"></div>
+        <div class="field"><label for="accountEditDailyLimit">DAILY LOSS LIMIT</label><input id="accountEditDailyLimit" class="control" placeholder="e.g. 3% or £300"></div>
+        <div class="field"><label for="accountEditMaxLoss">MAXIMUM LOSS</label><input id="accountEditMaxLoss" class="control" placeholder="e.g. 10% or £1,000"></div>
+      </div>
+      <div id="accountEditMessage" class="message" role="status" aria-live="polite"></div>
+      <div class="account-edit-actions"><button id="cancelAccountEditor" class="secondary" type="button">Cancel</button><button id="saveAccountEditor" class="primary" type="submit">Save account</button></div>
+    </form>
+  </div>
+  <script src="admin.js?v=3" defer></script>
 </body>
 </html>
 
