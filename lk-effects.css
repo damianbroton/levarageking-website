@@ -1153,3 +1153,43 @@ header.lk-site-header > a.brand > *{
     mask-image:radial-gradient(ellipse 70% 74% at 50% 50%,#000 25%,rgba(0,0,0,.96) 42%,rgba(0,0,0,.76) 60%,rgba(0,0,0,.38) 78%,rgba(0,0,0,.10) 92%,transparent 100%)!important;
   }
 }
+
+
+/* LevarageKing signature navigation treatment v36:
+   brighter crown/lettering, with the existing feathered edge retained;
+   extend the blended artwork texture across the complete navigation frame. */
+header.lk-site-header{
+  position:relative!important;
+  isolation:isolate!important;
+  overflow:hidden!important;
+}
+header.lk-site-header::before{
+  inset:1px!important;
+  background-image:
+    linear-gradient(105deg,rgba(13,7,28,.26),rgba(17,10,35,.30) 48%,rgba(5,20,36,.34)),
+    url("./levarageking-header.jpg")!important;
+  background-size:100% 100%,cover!important;
+  background-position:center,center!important;
+  background-repeat:no-repeat!important;
+  filter:blur(1.5px) brightness(.94) saturate(1.12)!important;
+  opacity:1!important;
+}
+header.lk-site-header > a.brand::before{
+  filter:brightness(1.42) contrast(1.16) saturate(1.28)
+    drop-shadow(0 0 5px rgba(255,222,145,.52))
+    drop-shadow(0 0 13px rgba(181,116,255,.52))
+    drop-shadow(0 0 22px rgba(90,190,255,.22))!important;
+  opacity:1!important;
+}
+@media(max-width:900px){
+  header.lk-site-header::before{
+    background-size:100% 100%,cover!important;
+    background-position:center,center!important;
+    filter:blur(1.5px) brightness(.92) saturate(1.12)!important;
+  }
+  header.lk-site-header > a.brand::before{
+    filter:brightness(1.38) contrast(1.14) saturate(1.24)
+      drop-shadow(0 0 5px rgba(255,222,145,.48))
+      drop-shadow(0 0 12px rgba(181,116,255,.48))!important;
+  }
+}
