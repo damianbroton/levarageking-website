@@ -95,14 +95,14 @@ async function updateOrder(id){
   $("message").textContent="Choose Approve order or Reject order.";
   return;
  }
- const {data:before,error:readError}=await db.from("lk_orders").select("status").eq("id",id).single();
+ const {data:before,error:readError}=await db.from("lk_orders").select("status,customer_email,customer_name,order_number,total_gbp,admin_note").eq("id",id).single();
  if(readError||!before){$("message").textContent="Could not read the current order: "+(readError?.message||"Order not found.");return;}
  if(before.status!==status){
   const {error:updateError}=await db.from("lk_orders").update({status,admin_note:note}).eq("id",id);
   if(updateError){$("message").textContent="Could not update order: "+updateError.message;return;}
  }
  $("message").textContent="Order status saved. Sending customer email…";
- const {data:emailData,error:emailError}=await db.functions.invoke("send-order-status-email",{body:{order_id:id,status}});
+ const {data:emailData,error:emailError}=await db.functions.invoke("send-order-status-email",{body:{order_id:id,to:before.customer_email,customer_name:before.customer_name,order_number:before.order_number||id,total:before.total_gbp,admin_note:note,status}});
  let emailResult;
  if(emailError || emailData?.ok!==true){
   emailResult="Order status saved, but the customer email failed: "+(emailError?.message||emailData?.error||"Email service did not confirm delivery")+".";
