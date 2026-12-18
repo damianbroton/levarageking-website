@@ -1730,3 +1730,103 @@ header.lk-site-header > .lk-client-identity{
  }
  header.lk-site-header > nav.lk-main-nav > a.login[hidden]{display:none!important}
 }
+
+
+/* FINAL RESPONSIVE SINGLE-ARTWORK HEADER.
+   The complete crown/logo/background/border/navigation composition is one image.
+   Real anchors remain as transparent hit areas over the lettering in that artwork. */
+header.lk-site-header{
+  position:relative!important;
+  display:block!important;
+  width:100%!important;
+  max-width:none!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  aspect-ratio:1766 / 863!important;
+  margin:0!important;
+  padding:0!important;
+  box-sizing:border-box!important;
+  overflow:hidden!important;
+  border:0!important;
+  border-radius:0!important;
+  background:#080719 url("./navigation-header.svg") center center/100% 100% no-repeat!important;
+  box-shadow:none!important;
+}
+header.lk-site-header::before,
+header.lk-site-header::after{
+  content:none!important;
+  display:none!important;
+  background:none!important;
+}
+header.lk-site-header > a.brand,
+header.lk-site-header > .lk-client-identity{
+  display:none!important;
+}
+header.lk-site-header > nav.lk-main-nav{
+  position:absolute!important;
+  z-index:5!important;
+  left:2.4%!important;
+  right:2.4%!important;
+  bottom:6.5%!important;
+  display:flex!important;
+  width:auto!important;
+  max-width:none!important;
+  min-width:0!important;
+  height:21%!important;
+  margin:0!important;
+  padding:0!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:0!important;
+  box-sizing:border-box!important;
+  background:transparent!important;
+}
+header.lk-site-header > nav.lk-main-nav > a{
+  display:flex!important;
+  flex:0 0 auto!important;
+  height:100%!important;
+  min-width:0!important;
+  margin:0!important;
+  padding:0!important;
+  align-items:center!important;
+  justify-content:center!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  color:transparent!important;
+  font-size:0!important;
+  line-height:0!important;
+  text-shadow:none!important;
+  -webkit-tap-highlight-color:transparent!important;
+}
+header.lk-site-header > nav.lk-main-nav > a:nth-child(1){width:14%!important}
+header.lk-site-header > nav.lk-main-nav > a:nth-child(2){width:24%!important}
+header.lk-site-header > nav.lk-main-nav > a:nth-child(3){width:17%!important}
+header.lk-site-header > nav.lk-main-nav > a:nth-child(4){width:22%!important}
+header.lk-site-header > nav.lk-main-nav > a.login{display:none!important}
+header.lk-site-header > nav.lk-main-nav > a.back-link{width:14%!important}
+header.lk-site-header > nav.lk-main-nav > a:hover,
+header.lk-site-header > nav.lk-main-nav > a:focus-visible{
+  outline:1px solid rgba(183,125,255,.55)!important;
+  outline-offset:-5px!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+@media(max-width:760px){
+  header.lk-site-header{
+    width:100%!important;
+    aspect-ratio:1766 / 863!important;
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+    background-size:100% 100%!important;
+  }
+  header.lk-site-header > nav.lk-main-nav{
+    left:2.4%!important;
+    right:2.4%!important;
+    bottom:6.5%!important;
+    height:21%!important;
+  }
+}
