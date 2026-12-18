@@ -258,7 +258,7 @@ footer{padding:25px 0 35px;color:#81798e;font-size:10px;line-height:1.8;text-ali
 }
 
 </style>
-<link rel="stylesheet" href="lk-effects.css?v=51">
+<link rel="stylesheet" href="lk-effects.css?v=52">
 </head>
 <body>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -343,8 +343,10 @@ footer{padding:25px 0 35px;color:#81798e;font-size:10px;line-height:1.8;text-ali
   });
  }
  function schedule(){
-  if(reduce)return;
   clearInterval(timer);
+  // On phones, keep the page height stable: no timed accordion changes.
+  // Visitors can still open any step themselves by tapping it.
+  if(reduce || window.matchMedia('(max-width:760px)').matches)return;
   timer=setInterval(()=>{if(!paused)activate(active+1)},4000);
  }
  steps.forEach((step,i)=>{
