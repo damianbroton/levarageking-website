@@ -1005,34 +1005,38 @@ header.lk-site-header > .brand{
 }
 
 
-/* Marble texture fills the navigation panel; the logo stays separate in its fixed brand slot. */
+/* Marble background sits inside the nav frame; logo remains a separate fixed element. */
 header.lk-site-header{
   position:relative!important;
   isolation:isolate!important;
   overflow:hidden!important;
   border-radius:0 0 24px 24px!important;
-  background:rgba(13,10,27,.82)!important;
+  background:transparent!important;
   background-image:none!important;
 }
 header.lk-site-header::before{
   content:""!important;
   position:absolute!important;
-  inset:-10px!important;
-  z-index:-1!important;
+  inset:1px!important;
+  z-index:0!important;
   pointer-events:none!important;
+  border-radius:inherit!important;
   background-image:
-    linear-gradient(110deg,rgba(13,8,28,.48),rgba(14,15,37,.42) 52%,rgba(5,22,38,.50)),
+    linear-gradient(110deg,rgba(13,8,28,.38),rgba(14,15,37,.34) 52%,rgba(5,22,38,.40)),
     url("./levarageking-header.jpg")!important;
   background-size:100% 100%, 260% auto!important;
   background-position:center, left top!important;
   background-repeat:no-repeat!important;
-  filter:blur(1.5px) brightness(.78) saturate(.9)!important;
-  opacity:.96!important;
-  transform:none!important;
+  filter:blur(1px) brightness(.82) saturate(.92)!important;
+  opacity:1!important;
+}
+header.lk-site-header > .brand,
+header.lk-site-header > nav.lk-main-nav,
+header.lk-site-header > .lk-client-identity{
+  position:relative!important;
+  z-index:1!important;
 }
 header.lk-site-header > .brand{
-  position:relative!important;
-  z-index:2!important;
   flex:0 0 auto!important;
   background-image:url("./levarageking-header.jpg")!important;
   background-position:center!important;
@@ -1043,6 +1047,6 @@ header.lk-site-header > .brand{
   header.lk-site-header::before{
     background-size:100% 100%, 320% auto!important;
     background-position:center, left top!important;
-    filter:blur(1.5px) brightness(.76) saturate(.92)!important;
+    filter:blur(1px) brightness(.80) saturate(.92)!important;
   }
 }
