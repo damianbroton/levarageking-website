@@ -1962,3 +1962,42 @@ header.wrap.nav > nav.navright > a:hover{color:#fff!important}
  header.wrap.nav > nav.navright{gap:12px!important}
  header.wrap.nav > nav.navright > a:not(.login){display:none!important}
 }
+
+
+/* Keep the existing full-width navigation panel and restore only the original wordmark. */
+header.lk-site-header > a.brand{
+  display:inline-flex!important;
+  position:absolute!important;
+  z-index:6!important;
+  top:5%!important;
+  left:3%!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  width:auto!important;
+  height:auto!important;
+  min-height:0!important;
+  margin:0!important;
+  padding:9px 13px!important;
+  border:1px solid #9a6aff!important;
+  border-radius:13px!important;
+  background:linear-gradient(135deg,#211532b8,#100d18e8)!important;
+  box-shadow:0 0 12px #925cff55,inset 0 0 12px #925cff18!important;
+  color:#f7f4ff!important;
+  font-size:20px!important;
+  line-height:1.5!important;
+  font-weight:900!important;
+  letter-spacing:.07em!important;
+  white-space:nowrap!important;
+  filter:none!important;
+  -webkit-mask-image:none!important;
+  mask-image:none!important;
+  animation:none!important;
+}
+header.lk-site-header > a.brand::before{content:none!important;display:none!important}
+header.lk-site-header > a.brand > span{color:#b18aff!important}
+@media(max-width:760px){
+ header.lk-site-header > a.brand{
+  top:4%!important;left:4%!important;
+  padding:6px 9px!important;font-size:15px!important;border-radius:10px!important;
+ }
+}
