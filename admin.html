@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#090711">
   <meta name="robots" content="noindex,nofollow">
   <title>LevarageKing · Admin workspace</title>
-  <link rel="stylesheet" href="admin.css?v=3">
+  <link rel="stylesheet" href="admin.css?v=4">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="lk-auth.js?v=1"></script>
 </head>
@@ -65,7 +65,7 @@
             <article class="card metric"><small>Total orders</small><strong id="metricOrders">—</strong><span>All submitted customer orders</span></article>
             <article class="card metric"><small>Needs review</small><strong id="metricReview">—</strong><span>Payment submitted or awaiting payment</span></article>
             <article class="card metric"><small>Approved revenue</small><strong id="metricRevenue">—</strong><span>Orders approved or fulfilled</span></article>
-            <article class="card metric"><small>Active accounts</small><strong id="metricAccounts">—</strong><span>Customer accounts marked active</span></article>
+            <article class="card metric"><small>Active accounts</small><strong id="metricAccounts">—</strong><span id="activeAccountPreview">Loading active clients…</span><button class="quiet metric-link" type="button" data-go="accounts">View and edit →</button></article>
           </div>
           <div class="grid split-grid">
             <section class="card"><div class="card-title"><h3>Order queue</h3><button class="quiet" data-go="orders">Open all →</button></div><div id="overviewQueue" class="queue"><div class="empty">Loading the order queue…</div></div></section>
@@ -132,7 +132,7 @@
       <div class="account-edit-actions"><button id="cancelAccountEditor" class="secondary" type="button">Cancel</button><button id="saveAccountEditor" class="primary" type="submit">Save account</button></div>
     </form>
   </div>
-  <script src="admin.js?v=3" defer></script>
+  <script src="admin.js?v=4" defer></script>
 </body>
 </html>
 
