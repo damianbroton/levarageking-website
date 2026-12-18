@@ -1631,3 +1631,68 @@ header.lk-site-header > .lk-client-identity{
     margin-top:auto!important;
   }
 }
+
+
+/* Mobile final fit: one artwork image fills the entire bordered navigation panel.
+   Hide the separate brand element so the logo cannot render as a second small tile. */
+@media(max-width:760px){
+  header.lk-site-header{
+    display:flex!important;
+    position:relative!important;
+    flex-direction:column!important;
+    align-items:stretch!important;
+    justify-content:flex-end!important;
+    width:100%!important;
+    height:296px!important;
+    min-height:296px!important;
+    max-height:296px!important;
+    margin:0!important;
+    padding:0 12px 12px!important;
+    box-sizing:border-box!important;
+    overflow:hidden!important;
+    border:1.5px solid rgba(174,130,255,.92)!important;
+    border-radius:0 0 25px 25px!important;
+    background:#090817 url("./levarageking-header.jpg") center center/100% 100% no-repeat!important;
+  }
+  header.lk-site-header::before,
+  header.lk-site-header::after{
+    content:none!important;
+    display:none!important;
+    background:none!important;
+  }
+  header.lk-site-header > a.brand{
+    display:none!important;
+  }
+  header.lk-site-header > .lk-client-identity{
+    display:none!important;
+  }
+  header.lk-site-header > nav.lk-main-nav{
+    display:flex!important;
+    order:3!important;
+    flex:0 0 48px!important;
+    width:100%!important;
+    height:48px!important;
+    min-height:48px!important;
+    margin:0!important;
+    padding:0!important;
+    align-items:center!important;
+    justify-content:space-between!important;
+    gap:2px!important;
+    position:relative!important;
+    z-index:2!important;
+  }
+  header.lk-site-header > nav.lk-main-nav > a{
+    display:inline-flex!important;
+    flex:0 1 auto!important;
+    align-items:center!important;
+    justify-content:center!important;
+    padding:9px 7px!important;
+    margin:0!important;
+    border:1px solid transparent!important;
+    border-radius:10px!important;
+    color:#fff!important;
+    font-size:clamp(10px,2.8vw,14px)!important;
+    line-height:1!important;
+    white-space:nowrap!important;
+  }
+}
