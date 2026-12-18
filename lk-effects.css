@@ -1035,3 +1035,62 @@ header.lk-site-header > a.brand::before{
 @media(max-width:600px){
  header.lk-site-header > a.brand{width:min(86vw,310px)!important;height:74px!important;min-height:74px!important}
 }
+
+
+/* Full, uncropped LevarageKing signature logo.
+   Use the complete source artwork once; remove the duplicate pseudo-image and feather mask.
+   Header navigation, client badge and panel layout are intentionally untouched. */
+header.lk-site-header > a.brand{
+  display:block!important;
+  flex:0 0 auto!important;
+  width:clamp(270px,30vw,390px)!important;
+  height:116px!important;
+  min-height:116px!important;
+  max-width:min(38vw,390px)!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background-color:transparent!important;
+  background-image:url("./levarageking-header.jpg")!important;
+  background-position:center center!important;
+  background-repeat:no-repeat!important;
+  background-size:contain!important;
+  box-shadow:none!important;
+  color:transparent!important;
+  font-size:0!important;
+  line-height:0!important;
+  letter-spacing:0!important;
+  overflow:visible!important;
+  filter:brightness(1.35) contrast(1.12) saturate(1.2)
+    drop-shadow(0 0 8px rgba(181,116,255,.34))
+    drop-shadow(0 0 14px rgba(90,190,255,.18))!important;
+  mix-blend-mode:screen!important;
+}
+header.lk-site-header > a.brand::before{
+  content:none!important;
+  display:none!important;
+  background:none!important;
+  -webkit-mask-image:none!important;
+  mask-image:none!important;
+}
+header.lk-site-header > a.brand .brand-mark,
+header.lk-site-header > a.brand span:not(.brand-mark){display:none!important}
+@media(max-width:900px){
+ header.lk-site-header > a.brand{
+  width:min(84vw,340px)!important;
+  max-width:84vw!important;
+  height:96px!important;
+  min-height:96px!important;
+  margin:0 auto!important;
+  background-size:contain!important;
+ }
+}
+@media(max-width:600px){
+ header.lk-site-header > a.brand{
+  width:min(88vw,330px)!important;
+  max-width:88vw!important;
+  height:88px!important;
+  min-height:88px!important;
+ }
+}
