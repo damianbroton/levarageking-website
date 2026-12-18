@@ -1596,3 +1596,38 @@ header.lk-site-header > .lk-client-identity{
     display:none!important;
   }
 }
+
+
+/* Single-image mobile header: the logo artwork and lightning are one source image.
+   Do not stack a separate logo image or a second background layer over it. */
+@media(max-width:760px){
+  header.lk-site-header{
+    background-color:#090817!important;
+    background-image:url("./levarageking-header.jpg")!important;
+    background-position:center center!important;
+    background-size:100% 100%!important;
+    background-repeat:no-repeat!important;
+  }
+  header.lk-site-header::before{
+    content:none!important;
+    display:none!important;
+    background:none!important;
+  }
+  header.lk-site-header > a.brand{
+    background:none!important;
+    -webkit-mask-image:none!important;
+    mask-image:none!important;
+  }
+  header.lk-site-header > a.brand::before{
+    content:none!important;
+    display:none!important;
+    background:none!important;
+    filter:none!important;
+  }
+  header.lk-site-header > .lk-client-identity{
+    display:none!important;
+  }
+  header.lk-site-header > nav.lk-main-nav{
+    margin-top:auto!important;
+  }
+}
