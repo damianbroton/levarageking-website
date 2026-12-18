@@ -1071,3 +1071,42 @@ header.lk-site-header > .brand{
   mask-image:radial-gradient(ellipse 84% 80% at 50% 50%,#000 38%,rgba(0,0,0,.94) 54%,rgba(0,0,0,.68) 72%,rgba(0,0,0,.26) 90%,transparent 100%)!important;
  }
 }
+
+
+/* Stronger perimeter feather: remove the visible rectangular tile around the signature.
+   Keep the crown and lettering sharp in the centre; fade only the outer image edges. */
+header.lk-site-header > .brand{
+  background-color:transparent!important;
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  mix-blend-mode:screen!important;
+  -webkit-mask-image:radial-gradient(ellipse 66% 70% at 50% 50%,
+    #000 36%,
+    rgba(0,0,0,.98) 48%,
+    rgba(0,0,0,.82) 62%,
+    rgba(0,0,0,.48) 76%,
+    rgba(0,0,0,.16) 90%,
+    transparent 100%)!important;
+  mask-image:radial-gradient(ellipse 66% 70% at 50% 50%,
+    #000 36%,
+    rgba(0,0,0,.98) 48%,
+    rgba(0,0,0,.82) 62%,
+    rgba(0,0,0,.48) 76%,
+    rgba(0,0,0,.16) 90%,
+    transparent 100%)!important;
+  -webkit-mask-repeat:no-repeat!important;
+  mask-repeat:no-repeat!important;
+  -webkit-mask-size:100% 100%!important;
+  mask-size:100% 100%!important;
+}
+@media(max-width:900px){
+  header.lk-site-header > .brand{
+    -webkit-mask-image:radial-gradient(ellipse 70% 72% at 50% 50%,
+      #000 34%,rgba(0,0,0,.97) 48%,rgba(0,0,0,.78) 64%,
+      rgba(0,0,0,.40) 80%,rgba(0,0,0,.12) 92%,transparent 100%)!important;
+    mask-image:radial-gradient(ellipse 70% 72% at 50% 50%,
+      #000 34%,rgba(0,0,0,.97) 48%,rgba(0,0,0,.78) 64%,
+      rgba(0,0,0,.40) 80%,rgba(0,0,0,.12) 92%,transparent 100%)!important;
+  }
+}
