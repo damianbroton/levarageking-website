@@ -103,14 +103,16 @@ async function updateOrder(id){
  }
  $("message").textContent="Order status saved. Sending customer email…";
  const {data:emailData,error:emailError}=await db.functions.invoke("send-order-status-email",{body:{order_id:id,status}});
+ let emailResult;
  if(emailError || emailData?.ok!==true){
-  $("message").textContent="Order status saved, but the customer email failed: "+(emailError?.message||emailData?.error||"Email service did not confirm delivery")+".";
+  emailResult="Order status saved, but the customer email failed: "+(emailError?.message||emailData?.error||"Email service did not confirm delivery")+".";
  }else if(emailData?.duplicate){
-  $("message").textContent="Order status saved. This status email was already sent for this order.";
+  emailResult="Order status saved. This status email was already sent for this order.";
  }else{
-  $("message").textContent="Order "+status+" and customer email sent successfully.";
+  emailResult="Order "+status+" and customer email was accepted by the email service.";
  }
  await loadOrders();
+ $("message").textContent=emailResult;
 }
 boot().catch(error=>{$("loginMsg").textContent=error.message||"Could not restore your admin session. Please sign in again.";});
 </script><script src="lk-effects.js?v=4" defer></script>
