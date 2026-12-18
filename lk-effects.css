@@ -1193,3 +1193,138 @@ header.lk-site-header > a.brand::before{
       drop-shadow(0 0 12px rgba(181,116,255,.48))!important;
   }
 }
+
+
+/* Mobile navigation matched to the supplied reference screenshot.
+   This is intentionally limited to the header; page content and desktop layout stay unchanged. */
+@media(max-width:760px){
+  header.lk-site-header{
+    display:flex!important;
+    flex-direction:column!important;
+    flex-wrap:nowrap!important;
+    align-items:center!important;
+    justify-content:flex-start!important;
+    gap:0!important;
+    width:100%!important;
+    max-width:none!important;
+    min-height:0!important;
+    height:auto!important;
+    margin:0!important;
+    padding:6px 13px 12px!important;
+    box-sizing:border-box!important;
+    border:1px solid rgba(177,132,255,.88)!important;
+    border-top:1px solid rgba(104,190,255,.72)!important;
+    border-radius:0 0 27px 27px!important;
+    background:transparent!important;
+    box-shadow:0 8px 28px rgba(111,55,190,.12)!important;
+    overflow:hidden!important;
+  }
+  header.lk-site-header::before{
+    content:""!important;
+    position:absolute!important;
+    inset:1px!important;
+    z-index:0!important;
+    border-radius:0 0 25px 25px!important;
+    background-image:
+      linear-gradient(110deg,rgba(13,7,28,.25),rgba(17,10,35,.28) 48%,rgba(5,20,36,.30)),
+      url("./levarageking-header.jpg")!important;
+    background-size:100% 100%,cover!important;
+    background-position:center,center!important;
+    background-repeat:no-repeat!important;
+    filter:blur(1.2px) brightness(.94) saturate(1.12)!important;
+    opacity:1!important;
+  }
+  header.lk-site-header > a.brand{
+    order:1!important;
+    display:block!important;
+    align-self:center!important;
+    flex:0 0 auto!important;
+    width:min(78vw,310px)!important;
+    height:76px!important;
+    min-height:76px!important;
+    margin:0 auto 5px!important;
+    padding:0!important;
+    background:none!important;
+    overflow:visible!important;
+  }
+  header.lk-site-header > a.brand::before{
+    inset:-2px -6px!important;
+    background-image:url("./levarageking-header.jpg")!important;
+    background-position:center!important;
+    background-size:contain!important;
+    background-repeat:no-repeat!important;
+    filter:brightness(1.38) contrast(1.14) saturate(1.22)
+      drop-shadow(0 0 5px rgba(255,230,165,.48))
+      drop-shadow(0 0 12px rgba(181,116,255,.42))!important;
+    opacity:1!important;
+  }
+  header.lk-site-header > .lk-client-identity{
+    order:2!important;
+    display:inline-flex!important;
+    align-self:center!important;
+    flex:0 0 auto!important;
+    max-width:90%!important;
+    margin:0 auto!important;
+    padding:8px 15px!important;
+    min-height:0!important;
+    border:1.5px solid #20e99a!important;
+    border-radius:14px!important;
+    background:rgba(7,28,25,.82)!important;
+    box-shadow:0 0 12px rgba(32,233,154,.22),inset 0 0 10px rgba(32,233,154,.06)!important;
+    color:#f3fff9!important;
+    font-size:14px!important;
+    line-height:1.2!important;
+    font-weight:750!important;
+    white-space:nowrap!important;
+  }
+  header.lk-site-header > .lk-client-identity .online-dot{
+    width:9px!important;
+    height:9px!important;
+    min-width:9px!important;
+    min-height:9px!important;
+    flex:0 0 9px!important;
+    margin-right:1px!important;
+  }
+  header.lk-site-header > nav.lk-main-nav{
+    order:3!important;
+    display:flex!important;
+    align-self:stretch!important;
+    flex:0 0 auto!important;
+    width:100%!important;
+    max-width:none!important;
+    min-width:0!important;
+    margin:12px 0 0!important;
+    padding:0!important;
+    align-items:center!important;
+    justify-content:space-between!important;
+    gap:3px!important;
+    box-sizing:border-box!important;
+    white-space:nowrap!important;
+  }
+  header.lk-site-header > nav.lk-main-nav > a{
+    display:inline-flex!important;
+    flex:0 1 auto!important;
+    align-items:center!important;
+    justify-content:center!important;
+    min-width:0!important;
+    margin:0!important;
+    padding:8px 6px!important;
+    border:1px solid transparent!important;
+    border-radius:10px!important;
+    color:#f4efff!important;
+    font-size:clamp(9px,2.65vw,12px)!important;
+    line-height:1.1!important;
+    font-weight:500!important;
+    letter-spacing:-.02em!important;
+    text-align:center!important;
+    white-space:nowrap!important;
+  }
+  header.lk-site-header > nav.lk-main-nav > a[aria-current="page"]{
+    border-color:#a783ff!important;
+    background:rgba(31,20,57,.48)!important;
+    box-shadow:0 0 12px rgba(153,105,255,.12)!important;
+  }
+  header.lk-site-header > nav.lk-main-nav > a.login[hidden]{
+    display:none!important;
+  }
+}
