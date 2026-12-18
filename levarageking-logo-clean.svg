@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="220 0 380 200">
+ <defs>
+  <filter id="logoAlpha" color-interpolation-filters="sRGB">
+   <feColorMatrix type="matrix" values="
+    0 0 0 0 1
+    0 0 0 0 1
+    0 0 0 0 1
+    0.65 0.65 0.65 0 -0.62"/>
+  </filter>
+  <mask id="cutout" maskUnits="userSpaceOnUse" x="0" y="0" width="800" height="200">
+   <image href="./levarageking-header.jpg" x="0" y="0" width="800" height="200"
+    preserveAspectRatio="none" filter="url(#logoAlpha)"/>
+  </mask>
+ </defs>
+ <image href="./levarageking-header.jpg" x="0" y="0" width="800" height="200"
+  preserveAspectRatio="none" mask="url(#cutout)"/>
+</svg>
