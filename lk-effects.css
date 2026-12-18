@@ -965,3 +965,41 @@ header.lk-site-header > .brand span:not(.brand-mark){display:none!important}
     min-height:74px!important;
   }
 }
+
+
+/* Seamless logo integration: feather the artwork into the header on desktop and mobile. */
+header.lk-site-header > .brand{
+  position:relative!important;
+  isolation:isolate!important;
+  background-color:transparent!important;
+  background-image:url("./levarageking-header.jpg")!important;
+  background-repeat:no-repeat!important;
+  background-position:center!important;
+  background-size:contain!important;
+  -webkit-mask-image:radial-gradient(ellipse 78% 72% at 50% 50%,#000 46%,rgba(0,0,0,.94) 62%,rgba(0,0,0,.55) 82%,transparent 100%)!important;
+  mask-image:radial-gradient(ellipse 78% 72% at 50% 50%,#000 46%,rgba(0,0,0,.94) 62%,rgba(0,0,0,.55) 82%,transparent 100%)!important;
+  filter:drop-shadow(0 0 12px rgba(155,104,255,.28)) drop-shadow(0 0 18px rgba(76,190,255,.13))!important;
+  mix-blend-mode:screen!important;
+}
+@media(min-width:901px){
+  header.lk-site-header > .brand{
+    width:clamp(250px,29vw,350px)!important;
+    height:88px!important;
+    min-height:88px!important;
+  }
+}
+@media(max-width:900px){
+  header.lk-site-header > .brand{
+    width:min(82vw,330px)!important;
+    height:78px!important;
+    min-height:78px!important;
+    margin:0 auto!important;
+  }
+}
+@media(max-width:600px){
+  header.lk-site-header > .brand{
+    width:min(86vw,310px)!important;
+    height:72px!important;
+    min-height:72px!important;
+  }
+}
