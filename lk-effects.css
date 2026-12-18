@@ -1050,3 +1050,24 @@ header.lk-site-header > .brand{
     filter:blur(1px) brightness(.80) saturate(.92)!important;
   }
 }
+
+
+/* Final edge blend: fade the logo tile smoothly into the header colours. */
+header.lk-site-header > .brand{
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  background-color:transparent!important;
+  -webkit-mask-image:radial-gradient(ellipse 82% 78% at 50% 50%,#000 42%,rgba(0,0,0,.96) 56%,rgba(0,0,0,.72) 72%,rgba(0,0,0,.30) 88%,transparent 100%)!important;
+  mask-image:radial-gradient(ellipse 82% 78% at 50% 50%,#000 42%,rgba(0,0,0,.96) 56%,rgba(0,0,0,.72) 72%,rgba(0,0,0,.30) 88%,transparent 100%)!important;
+  -webkit-mask-repeat:no-repeat!important;
+  mask-repeat:no-repeat!important;
+  -webkit-mask-size:100% 100%!important;
+  mask-size:100% 100%!important;
+}
+@media(max-width:900px){
+ header.lk-site-header > .brand{
+  -webkit-mask-image:radial-gradient(ellipse 84% 80% at 50% 50%,#000 38%,rgba(0,0,0,.94) 54%,rgba(0,0,0,.68) 72%,rgba(0,0,0,.26) 90%,transparent 100%)!important;
+  mask-image:radial-gradient(ellipse 84% 80% at 50% 50%,#000 38%,rgba(0,0,0,.94) 54%,rgba(0,0,0,.68) 72%,rgba(0,0,0,.26) 90%,transparent 100%)!important;
+ }
+}
