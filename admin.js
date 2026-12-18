@@ -8,7 +8,7 @@
   });
   const $ = (id) => document.getElementById(id);
   try { $("email").value = localStorage.getItem("lkAdminEmail") || ""; } catch {}
-  const state = { session: null, role: "admin", page: "overview", orders: [], accounts: [], customers: [], products: [], activity: [], orderPage: 1, busy: false };
+  const state = { session: null, role: "admin", page: "overview", navigationReady: false, orders: [], accounts: [], customers: [], products: [], activity: [], orderPage: 1, busy: false };
   const ORDER_PAGE_SIZE = 12;
   const TITLES = {
     overview: ["Overview", "Your orders, customers, and operations at a glance."],
@@ -67,8 +67,11 @@
     state.busy = busy;
     $("syncText").textContent = busy ? text : "Connected";
   }
-  function setPage(name) {
+  function setPage(name, options = {}) {
     if (!TITLES[name] || (name === "team" && state.role !== "owner")) return;
+    if (name !== state.page && options.history !== false) {
+      window.history.pushState({ adminPage: name }, "", window.location.pathname + window.location.search + "#" + name);
+    }
     state.page = name;
     document.querySelectorAll(".page").forEach((el) => el.classList.toggle("active", el.id === "page-" + name));
     document.querySelectorAll(".nav-button[data-page]").forEach((el) => el.classList.toggle("active", el.dataset.page === name));
@@ -81,6 +84,13 @@
     if (name === "products") renderProducts();
     if (name === "team") loadTeam().catch((error) => { $("teamList").innerHTML = '<div class="empty">Could not load team access: ' + esc(error.message) + '</div>'; });
     if (name === "activity") renderActivity();
+  }
+  function initializeNavigation() {
+    if (state.navigationReady) return;
+    const requested = window.location.hash.slice(1);
+    state.page = TITLES[requested] && (requested !== "team" || state.role === "owner") ? requested : "overview";
+    window.history.replaceState({ adminPage: state.page }, "", window.location.pathname + window.location.search + "#" + state.page);
+    state.navigationReady = true;
   }
   async function checkSession() {
     const { data, error } = await db.auth.getSession();
@@ -95,6 +105,7 @@
       return;
     }
     state.role = membership.role || "admin";
+    initializeNavigation();
     showApp();
     await refreshAll();
   }
@@ -117,7 +128,7 @@
     try {
       await Promise.all([loadOrders(), loadAccounts(), loadCustomers(), loadProducts(), loadActivity()]);
       renderOverview();
-      setPage(state.page);
+      setPage(state.page, { history: false });
       showMessage("");
     } catch (error) {
       showMessage(error.message || "Some workspace information could not be refreshed.", "error");
@@ -156,7 +167,8 @@
     const orders = state.orders;
     const pending = orders.filter((o) => ["payment_submitted", "pending_payment"].includes(o.status));
     const revenue = orders.filter((o) => ["approved", "fulfilled"].includes(o.status)).reduce((sum, o) => sum + Number(o.total_gbp || 0), 0);
-    const activeAccounts = state.accounts.filter((a) => a.account_status === "active").length;
+    const activeRows = state.accounts.filter((a) => String(a.account_status || "").toLowerCase() === "active");
+    const activeAccounts = activeRows.length;
     $("metricOrders").textContent = orders.length.toLocaleString("en-GB");
     $("metricReview").textContent = pending.length.toLocaleString("en-GB");
     $("metricRevenue").textContent = money(revenue);
@@ -172,6 +184,12 @@
     activity.innerHTML = state.activity.length ? state.activity.slice(0, 5).map((a) =>
       '<div class="queue-row"><span><strong>' + esc(a.summary) + '</strong><small>' + esc(a.actor_email || "System") + ' · ' + dateTime(a.created_at) + '</small></span>' + statusPill(a.action) + '</div>'
     ).join("") : '<div class="empty">New team and order actions will appear here.</div>';
+    const orderMap = new Map(orders.map((order) => [order.id, order]));
+    $("activeAccountSummary").textContent = activeAccounts + (activeAccounts === 1 ? " active account" : " active accounts") + " · click Edit to update it";
+    $("overviewAccounts").innerHTML = activeRows.length ? activeRows.slice(0, 5).map((account) => {
+      const order = orderMap.get(account.order_id);
+      return '<div class="overview-account-row"><span><strong>' + esc(account.client_name || order?.customer_name || "Client name needed") + ' · ' + esc(account.account_size) + '</strong><small>' + esc(order?.order_number || "Account") + ' · ' + esc(order?.customer_email || "") + '</small></span><span class="overview-account-meta"><span>Balance ' + money(account.current_balance) + ' · Today ' + money(account.daily_profit_loss) + '</span><button class="quiet" type="button" data-edit-account="' + esc(account.id) + '">Edit</button></span></div>';
+    }).join("") : '<div class="empty">No active trading accounts right now.</div>';
     const newest = [...state.customers].sort((a, b) => new Date(b.registered_at) - new Date(a.registered_at))[0];
     $("customerCount").textContent = state.customers.length.toLocaleString("en-GB");
     $("latestCustomer").textContent = newest?.full_name || newest?.email || "—";
@@ -219,9 +237,10 @@
       const unit = index + 1;
       const account = state.accounts.find((a) => a.order_item_id === item.id && Number(a.account_number_in_order) === unit);
       const key = esc(order.id + "|" + item.id + "|" + unit);
-      const disabled = approved ? "" : " disabled";
+      const editable = approved || Boolean(account);
+      const disabled = editable ? "" : " disabled";
       const status = account?.account_status || "awaiting_assignment";
-      return '<div class="assignment" data-assignment="' + key + '"><h4>Account ' + unit + ' of ' + units + ' · ' + esc(item.account_size) + ' ' + (account ? statusPill(status) : '<span class="pill amber">Awaiting assignment</span>') + '</h4><div class="assignment-grid"><div class="field"><label>CLIENT NAME</label><input class="control" data-field="client" value="' + esc(account?.client_name || order.customer_name || "") + '" placeholder="Customer name"' + disabled + '></div><div class="field"><label>STATUS</label><select class="control" data-field="status"' + disabled + '>' + ['awaiting_assignment','active','paused','breached','completed'].map((value) => '<option value="' + value + '" ' + (status === value ? 'selected' : '') + '>' + esc(STATUS_LABELS[value] || value.replaceAll("_", " ")) + '</option>').join("") + '</select></div><div class="field"><label>START BALANCE (£)</label><input class="control" data-field="starting" type="number" min="0" step="0.01" value="' + (account?.starting_balance ?? "") + '" placeholder="Required"' + disabled + '></div><div class="field"><label>CURRENT BALANCE (£)</label><input class="control" data-field="balance" type="number" min="0" step="0.01" value="' + (account?.current_balance ?? "") + '" placeholder="Required"' + disabled + '></div><div class="field"><label>TODAY P/L (£)</label><input class="control" data-field="daily" type="number" step="0.01" value="' + (account?.daily_profit_loss ?? 0) + '"' + disabled + '></div><div class="field"><label>PROFIT TARGET</label><input class="control" data-field="target" value="' + esc(account?.profit_target_text || "") + '" placeholder="e.g. 10%"' + disabled + '></div><div class="field"><label>DAILY LOSS LIMIT</label><input class="control" data-field="dailyLimit" value="' + esc(account?.daily_loss_limit_text || "") + '" placeholder="e.g. 3%"' + disabled + '></div><div class="field"><label>MAX LOSS LIMIT</label><input class="control" data-field="maxLoss" value="' + esc(account?.max_loss_limit_text || "") + '" placeholder="e.g. 10%"' + disabled + '></div></div><button class="primary" type="button" data-save-account="' + key + '"' + disabled + '>Save account update</button>' + (!approved ? '<p class="status-text">Approve payment before assigning a trading account.</p>' : '') + '</div>';
+      return '<div class="assignment" data-assignment="' + key + '"><h4>Account ' + unit + ' of ' + units + ' · ' + esc(item.account_size) + ' ' + (account ? statusPill(status) : '<span class="pill amber">Awaiting assignment</span>') + '</h4><div class="assignment-grid"><div class="field"><label>CLIENT NAME</label><input class="control" data-field="client" value="' + esc(account?.client_name || order.customer_name || "") + '" placeholder="Customer name"' + disabled + '></div><div class="field"><label>STATUS</label><select class="control" data-field="status"' + disabled + '>' + ['awaiting_assignment','active','paused','breached','completed'].map((value) => '<option value="' + value + '" ' + (status === value ? 'selected' : '') + '>' + esc(STATUS_LABELS[value] || value.replaceAll("_", " ")) + '</option>').join("") + '</select></div><div class="field"><label>START BALANCE (£)</label><input class="control" data-field="starting" type="number" min="0" step="0.01" value="' + (account?.starting_balance ?? "") + '" placeholder="Required"' + disabled + '></div><div class="field"><label>CURRENT BALANCE (£)</label><input class="control" data-field="balance" type="number" min="0" step="0.01" value="' + (account?.current_balance ?? "") + '" placeholder="Required"' + disabled + '></div><div class="field"><label>TODAY P/L (£)</label><input class="control" data-field="daily" type="number" step="0.01" value="' + (account?.daily_profit_loss ?? 0) + '"' + disabled + '></div><div class="field"><label>PROFIT TARGET</label><input class="control" data-field="target" value="' + esc(account?.profit_target_text || "") + '" placeholder="e.g. 10%"' + disabled + '></div><div class="field"><label>DAILY LOSS LIMIT</label><input class="control" data-field="dailyLimit" value="' + esc(account?.daily_loss_limit_text || "") + '" placeholder="e.g. 3%"' + disabled + '></div><div class="field"><label>MAX LOSS LIMIT</label><input class="control" data-field="maxLoss" value="' + esc(account?.max_loss_limit_text || "") + '" placeholder="e.g. 10%"' + disabled + '></div></div><button class="primary" type="button" data-save-account="' + key + '"' + disabled + '>Save account update</button>' + (!editable ? '<p class="status-text">Approve payment before assigning this account.</p>' : '') + '</div>';
     }).join("");
   }
 
@@ -265,14 +284,14 @@
     const [orderId, itemId, unitRaw] = key.split("|");
     const order = state.orders.find((item) => item.id === orderId);
     const item = order?.lk_order_items?.find((line) => line.id === itemId);
-    if (!order || !item || !["approved", "fulfilled"].includes(order.status)) return toast("Approve the payment before assigning the account.", "error");
+    const unit = Number(unitRaw);
+    const old = state.accounts.find((a) => a.order_item_id === itemId && Number(a.account_number_in_order) === unit);
+    if (!order || !item || (!old && !["approved", "fulfilled"].includes(order.status))) return toast("Approve the payment before assigning a new account. Existing assignments can still be updated.", "error");
     const holder = [...document.querySelectorAll("[data-assignment]")].find((el) => el.dataset.assignment === key);
     if (!holder) return;
     const get = (name) => holder.querySelector('[data-field="' + name + '"]')?.value ?? "";
     const start = get("starting"); const balance = get("balance");
     if (start === "" || balance === "" || !Number.isFinite(Number(start)) || !Number.isFinite(Number(balance))) return toast("Enter valid starting and current balances.", "error");
-    const unit = Number(unitRaw);
-    const old = state.accounts.find((a) => a.order_item_id === item.id && Number(a.account_number_in_order) === unit);
     const now = new Date().toISOString();
     const row = {
       order_id: order.id, order_item_id: item.id, user_id: order.user_id,
@@ -308,15 +327,82 @@
     const orderMap = new Map(state.orders.map((o) => [o.id, o]));
     const rows = state.accounts.filter((a) => {
       const order = orderMap.get(a.order_id);
-      if (filter !== "all" && a.account_status !== filter) return false;
+      if (filter !== "all" && String(a.account_status || "").toLowerCase() !== filter) return false;
       const haystack = [a.client_name, a.account_size, a.account_type, order?.order_number, order?.customer_email].join(" ").toLowerCase();
       return !search || haystack.includes(search);
     });
     $("accountsList").innerHTML = rows.length ? '<table class="data-table"><thead><tr><th>Client / Order</th><th>Account</th><th>Status</th><th>Starting</th><th>Current</th><th>Today P/L</th><th>Last updated</th><th></th></tr></thead><tbody>' + rows.map((a) => {
       const order = orderMap.get(a.order_id);
       const pnl = Number(a.daily_profit_loss || 0);
-      return '<tr><td><strong>' + esc(a.client_name || order?.customer_name || "Customer") + '</strong><small>' + esc(order?.order_number || "Order") + ' · ' + esc(order?.customer_email || "") + '</small></td><td>' + esc(a.account_size) + '<small>' + esc(a.account_type) + ' · #' + Number(a.account_number_in_order || 1) + '</small></td><td>' + statusPill(a.account_status) + '</td><td>' + money(a.starting_balance) + '</td><td>' + money(a.current_balance) + '</td><td class="' + (pnl >= 0 ? "success" : "error") + '">' + (pnl > 0 ? "+" : "") + money(pnl) + '</td><td>' + dateTime(a.daily_updated_at || a.performance_updated_at || a.updated_at) + '</td><td><button class="quiet" type="button" data-open-order="' + esc(a.order_id) + '">Open order</button></td></tr>';
+      return '<tr><td><strong>' + esc(a.client_name || order?.customer_name || "Client name needed") + '</strong><small>' + esc(order?.order_number || "Order") + ' · ' + esc(order?.customer_email || "") + '</small></td><td>' + esc(a.account_size) + '<small>' + esc(a.account_type) + ' · #' + Number(a.account_number_in_order || 1) + '</small></td><td>' + statusPill(String(a.account_status || "unknown").toLowerCase()) + '</td><td>' + money(a.starting_balance) + '</td><td>' + money(a.current_balance) + '</td><td class="' + (pnl >= 0 ? "success" : "error") + '">' + (pnl > 0 ? "+" : "") + money(pnl) + '</td><td>' + dateTime(a.daily_updated_at || a.performance_updated_at || a.updated_at) + '</td><td><div class="account-table-actions"><button class="primary" type="button" data-edit-account="' + esc(a.id) + '">Edit</button><button class="quiet" type="button" data-open-order="' + esc(a.order_id) + '">Open order</button></div></td></tr>';
     }).join("") + '</tbody></table>' : '<div class="empty">No trading accounts match those filters.</div>';
+  }
+
+  function openAccountEditor(id) {
+    const account = state.accounts.find((row) => row.id === id);
+    if (!account) return toast("That account is no longer in the list. Refresh and try again.", "error");
+    const order = state.orders.find((row) => row.id === account.order_id);
+    $("accountEditId").value = account.id;
+    $("accountEditTitle").textContent = "Edit " + (account.account_size || "trading account");
+    $("accountEditSubtitle").textContent = [account.account_type, order?.order_number, order?.customer_email].filter(Boolean).join(" · ");
+    $("accountEditClient").value = account.client_name || order?.customer_name || "";
+    $("accountEditStatus").value = String(account.account_status || "awaiting_assignment").toLowerCase();
+    $("accountEditStarting").value = account.starting_balance ?? "";
+    $("accountEditBalance").value = account.current_balance ?? "";
+    $("accountEditDaily").value = account.daily_profit_loss ?? 0;
+    $("accountEditTarget").value = account.profit_target_text || "";
+    $("accountEditDailyLimit").value = account.daily_loss_limit_text || "";
+    $("accountEditMaxLoss").value = account.max_loss_limit_text || "";
+    showMessage("", "", "accountEditMessage");
+    $("accountEditModal").classList.remove("hidden");
+    document.body.style.overflow = "hidden";
+    $("accountEditClient").focus();
+  }
+  function closeAccountEditor() {
+    $("accountEditModal").classList.add("hidden");
+    document.body.style.overflow = "";
+  }
+  async function saveAccountEditor(event) {
+    event.preventDefault();
+    const account = state.accounts.find((row) => row.id === $("accountEditId").value);
+    if (!account) return showMessage("Account not found. Refresh the workspace and try again.", "error", "accountEditMessage");
+    const starting = Number($("accountEditStarting").value);
+    const balance = Number($("accountEditBalance").value);
+    const daily = $("accountEditDaily").value === "" ? 0 : Number($("accountEditDaily").value);
+    if (!Number.isFinite(starting) || starting < 0 || !Number.isFinite(balance) || balance < 0 || !Number.isFinite(daily)) {
+      return showMessage("Enter valid balances and daily profit or loss.", "error", "accountEditMessage");
+    }
+    const button = $("saveAccountEditor");
+    button.disabled = true;
+    button.textContent = "Saving…";
+    try {
+      const now = new Date().toISOString();
+      const { error } = await db.from("lk_trading_accounts").update({
+        client_name: $("accountEditClient").value.trim() || "Customer",
+        account_status: $("accountEditStatus").value,
+        starting_balance: starting,
+        current_balance: balance,
+        daily_profit_loss: daily,
+        profit_target_text: $("accountEditTarget").value.trim() || null,
+        daily_loss_limit_text: $("accountEditDailyLimit").value.trim() || null,
+        max_loss_limit_text: $("accountEditMaxLoss").value.trim() || null,
+        daily_updated_at: now,
+        performance_updated_at: now,
+        updated_at: now
+      }).eq("id", account.id);
+      if (error) throw error;
+      await Promise.all([loadAccounts(), loadActivity()]);
+      renderAccounts();
+      renderOverview();
+      renderActivity();
+      closeAccountEditor();
+      toast("Trading account updated.");
+    } catch (error) {
+      showMessage("Could not save this account: " + (error.message || "Please try again."), "error", "accountEditMessage");
+    } finally {
+      button.disabled = false;
+      button.textContent = "Save account";
+    }
   }
 
   function renderCustomers() {
@@ -415,6 +501,8 @@
     if (nav) return setPage(nav.dataset.page);
     const go = event.target.closest("[data-go]");
     if (go) return setPage(go.dataset.go);
+    const editAccount = event.target.closest("[data-edit-account]");
+    if (editAccount) return openAccountEditor(editAccount.dataset.editAccount);
     const orderOpen = event.target.closest("[data-open-order]");
     if (orderOpen) {
       setPage("orders");
@@ -441,6 +529,19 @@
     const copy = event.target.closest("[data-copy-email]");
     if (copy) { try { await navigator.clipboard.writeText(copy.dataset.copyEmail); toast("Customer email copied."); } catch { toast("Clipboard access is unavailable in this browser.", "error"); } }
   });
+  $("backPage").addEventListener("click", () => {
+    if (window.history.length > 1) window.history.back();
+    else window.location.href = "./index.html";
+  });
+  window.addEventListener("popstate", () => {
+    const page = window.location.hash.slice(1);
+    setPage(TITLES[page] ? page : "overview", { history: false });
+  });
+  $("accountEditForm").addEventListener("submit", saveAccountEditor);
+  $("closeAccountEditor").addEventListener("click", closeAccountEditor);
+  $("cancelAccountEditor").addEventListener("click", closeAccountEditor);
+  $("accountEditModal").addEventListener("click", (event) => { if (event.target === $("accountEditModal")) closeAccountEditor(); });
+  document.addEventListener("keydown", (event) => { if (event.key === "Escape" && !$("accountEditModal").classList.contains("hidden")) closeAccountEditor(); });
   $("loginForm").addEventListener("submit", async (event) => {
     event.preventDefault(); const button = $("signInButton"); button.disabled = true; button.textContent = "Signing in…";
     showMessage("Signing in…", "", "loginMessage");
