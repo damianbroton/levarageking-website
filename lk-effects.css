@@ -926,3 +926,50 @@ header.lk-site-header.is-client-authenticated nav.lk-main-nav > a.login[hidden] 
     font-size:clamp(15px,1.35vw,22px)!important;
   }
 }
+
+
+/* Approved LevarageKing signature header artwork — seamless marble fade */
+header .brand,
+header .logo,
+.card > .brand{
+  display:block!important;
+  box-sizing:border-box!important;
+  width:clamp(190px, 30vw, 290px)!important;
+  height:76px!important;
+  min-height:0!important;
+  padding:0!important;
+  margin:0 auto!important;
+  border:0!important;
+  border-radius:0!important;
+  background-color:transparent!important;
+  background-image:url("./levarageking-header.jpg")!important;
+  background-repeat:no-repeat!important;
+  background-position:center!important;
+  background-size:contain!important;
+  box-shadow:none!important;
+  text-shadow:none!important;
+  color:transparent!important;
+  font-size:0!important;
+  line-height:0!important;
+  letter-spacing:0!important;
+  animation:none!important;
+  filter:none!important;
+  transform:none!important;
+  overflow:hidden!important;
+}
+header .brand .brand-mark,
+header .logo .brand-mark,
+.card > .brand .brand-mark,
+header .brand span:not(.brand-mark),
+header .logo span:not(.brand-mark),
+.card > .brand span:not(.brand-mark){
+  display:none!important;
+}
+@media(max-width:600px){
+  header .brand,
+  header .logo,
+  .card > .brand{
+    width:min(76vw,260px)!important;
+    height:68px!important;
+  }
+}
