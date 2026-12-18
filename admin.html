@@ -1,119 +1,118 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LevarageKing Admin</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><style>
-*{box-sizing:border-box}body{margin:0;background:#090711;color:#f8f5ff;font:14px Inter,Arial,sans-serif}.wrap{max-width:1180px;margin:auto;padding:28px 20px}header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #2c243a;padding:18px 0}.brand{font-weight:900;letter-spacing:2px}.brand span{color:#ad80ff}.muted{color:#a89eb8}.card{background:#15111f;border:1px solid #332744;border-radius:16px;padding:20px;margin:18px 0}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.metric{font-size:28px;font-weight:900;margin-top:8px}button,input,select,textarea{font:inherit;border-radius:9px;padding:11px;border:1px solid #403151;background:#0d0a14;color:white}button{background:#7544c7;border:0;font-weight:800;cursor:pointer}button:disabled{opacity:.5}input{width:100%;margin:7px 0 12px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row select{min-width:160px}.order{border-top:1px solid #30253e;padding:16px 0}.order h3{margin:0 0 7px}.items{color:#c9bddb;font-size:13px;line-height:1.6}.pill{display:inline-block;padding:5px 9px;border-radius:99px;background:#30233f;color:#d9c6ff;font-size:11px}.error{color:#ff8798}.success{color:#7ee0b6}@media(max-width:700px){.grid{grid-template-columns:1fr}.wrap{padding:18px 14px}}</style><link rel="stylesheet" href="lk-effects.css?v=53">
-</head><body>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="lk-auth.js?v=1"></script>
-<script src="lk-nav-auth.js?v=3" defer></script><div class="wrap"><header class="wrap nav lk-site-header"><a class="brand" href="./index.html"><span class="brand-mark">LK</span>LEVARAGE<span>KING</span></a><nav class="navright lk-main-nav" aria-label="Main navigation"><a href="./index.html">Home</a><a href="./accounts.html">Accounts</a><a href="./index.html#about">About</a><a href="./index.html#founder">Founder</a><a class="login" href="./login.html">Log In</a><a class="back-link" href="./index.html">Back</a></nav></header>
-<div class="lk-page-tools"><span id="who" class="muted"></span><button id="logout" hidden>Sign out</button></div>
-<section class="card" id="login"><h1>Private admin access</h1><p class="muted">Sign in using the account that has been granted admin access.</p><form id="loginForm" method="post" action="./admin.html" autocomplete="on"><label for="email">Email</label><input id="email" type="email" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" inputmode="email" required><label for="password">Password</label><input id="password" type="password" name="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" required><button type="submit">Sign in</button></form><p id="loginMsg" class="muted"></p></section>
-<div id="app" hidden><div class="grid"><section class="card"><div class="muted">Total orders</div><div class="metric" id="totalOrders">—</div></section><section class="card"><div class="muted">Awaiting payment review</div><div class="metric" id="pendingOrders">—</div></section><section class="card"><div class="muted">Approved revenue</div><div class="metric" id="revenue">—</div></section></div><section class="card"><div class="row" style="justify-content:space-between"><div><h2>Verified registrations</h2><p class="muted">Only customers who have confirmed their email address appear here.</p></div><button id="refreshUsers" type="button">Refresh registrations</button></div><div class="grid" style="grid-template-columns:repeat(2,1fr)"><div><div class="muted">Verified accounts</div><div class="metric" id="verifiedUserCount">—</div></div><div><div class="muted">Latest registration</div><div id="latestVerifiedUser" style="margin-top:12px">—</div></div></div><div id="verifiedUsers" class="muted" style="margin-top:16px">Loading verified registrations…</div></section><section class="card"><div class="row" style="justify-content:space-between"><div><h2>Customer orders</h2><p class="muted">Orders are visible only to authorised administrators and their owners.</p></div><div class="row"><button id="toggleRejected" type="button">Show rejected orders</button><button id="refresh" type="button">Refresh</button></div></div><div id="orders" class="muted">Loading…</div></section></div><p id="message" class="muted"></p></div>
-<script>
-const db=window.supabase.createClient("https://nkxlinsuqypxwztsykpq.supabase.co","sb_publishable_icNM84RMFTDk-uXVi3Fh_Q_XKRDK7uG",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}});
-const $=id=>document.getElementById(id);let busy=false,showRejected=false;try{$("email").value=localStorage.getItem("lkAdminEmail")||"";}catch(e){}
-$("loginForm").addEventListener("submit",async e=>{
- e.preventDefault();
- const button=$("loginForm").querySelector('button[type="submit"],button:not([type])');
- if(button){button.disabled=true;button.textContent="Signing in…";}
- $("loginMsg").textContent="Signing in…";
- try{
-  const email=$("email").value.trim().toLowerCase();const {data,error}=await db.auth.signInWithPassword({email,password:$("password").value});
-  if(error)throw error;
-  if(!data.session)throw new Error("Sign-in completed but no session was returned. Please try again.");
-  try{localStorage.setItem("lkAdminEmail",email);}catch(e){}
-  $("password").value="";
-  await boot();
- }catch(error){
-  $("loginMsg").textContent=error.message||"Unable to sign in. Please try again.";
- }finally{
-  if(button){button.disabled=false;button.textContent="Sign in";}
- }
-});
-$("logout").onclick=async()=>{await db.auth.signOut();location.reload()};$("refresh").onclick=loadOrders;$("refreshUsers").onclick=loadVerifiedUsers;$("toggleRejected").onclick=()=>{showRejected=!showRejected;$("toggleRejected").textContent=showRejected?"Hide rejected orders":"Show rejected orders";loadOrders();};
-function money(n){return "£"+Number(n||0).toLocaleString("en-GB",{minimumFractionDigits:2,maximumFractionDigits:2})}
-function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-async function boot(){const {data:{session}}=await db.auth.getSession();if(!session){$("login").hidden=false;return}const {data:admin,error}=await db.from("lk_admins").select("user_id").eq("user_id",session.user.id).maybeSingle();if(error||!admin){$("loginMsg").textContent="This account has not been granted administrator access.";await db.auth.signOut();return}$("login").hidden=true;$("app").hidden=false;$("logout").hidden=false;$("who").textContent=session.user.email||"";await Promise.all([loadOrders(),loadVerifiedUsers()])}
-async function loadVerifiedUsers(){
- const box=$("verifiedUsers"),count=$("verifiedUserCount"),latest=$("latestVerifiedUser");
- if(!box)return;
- box.textContent="Loading verified registrations…";
- const {data,error}=await db.rpc("lk_admin_verified_users");
- if(error){box.innerHTML='<p class="error">Could not load verified registrations: '+esc(error.message)+'. Run the verified-users SQL setup from the repository in Supabase SQL Editor, then refresh.</p>';count.textContent="—";latest.textContent="—";return}
- const users=data||[];
- count.textContent=users.length.toLocaleString("en-GB");
- latest.textContent=users.length?new Date(users[0].registered_at).toLocaleString("en-GB"):"No verified registrations yet";
- box.innerHTML=users.length?'<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;text-align:left"><thead><tr style="color:#a89eb8"><th style="padding:12px 8px">Customer</th><th style="padding:12px 8px">Verified email</th><th style="padding:12px 8px">Registered</th><th style="padding:12px 8px">Email verified</th></tr></thead><tbody>'+users.map(u=>'<tr style="border-top:1px solid #30253e"><td style="padding:13px 8px">'+esc(u.full_name||"—")+'</td><td style="padding:13px 8px">'+esc(u.email||"—")+'</td><td style="padding:13px 8px">'+(u.registered_at?new Date(u.registered_at).toLocaleString("en-GB"):"—")+'</td><td style="padding:13px 8px"><span class="pill">VERIFIED</span> '+(u.email_verified_at?new Date(u.email_verified_at).toLocaleString("en-GB"):"—")+'</td></tr>').join("")+'</tbody></table></div>':'<p class="muted">No customers have verified their email addresses yet.</p>';
-}
-async function loadOrders(){
- if(busy)return;busy=true;$("message").textContent="Loading orders…";
- let query=db.from("lk_orders").select("*,lk_order_items(*)").order("created_at",{ascending:false});if(!showRejected)query=query.neq("status","rejected");const {data,error}=await query;
- if(error){$("message").textContent=error.message;busy=false;return}
- const rows=data||[];
- $("totalOrders").textContent=rows.length;
- $("pendingOrders").textContent=rows.filter(o=>["pending_payment","payment_submitted"].includes(o.status)).length;
- $("revenue").textContent=money(rows.filter(o=>["approved","fulfilled"].includes(o.status)).reduce((a,o)=>a+Number(o.total_gbp),0));
- $("orders").innerHTML=rows.length?rows.map(o=>{
-  const itemCards=(o.lk_order_items||[]).map(i=>{
-   const units=Array.from({length:Number(i.quantity||1)},(_,n)=>{
-    const key=o.id+"_"+i.id+"_"+(n+1);
-    return '<div class="assignment" style="border:1px solid #49365f;border-radius:12px;padding:14px;margin:12px 0;background:#100d18"><h4>'+esc(i.account_size)+' · Account '+(n+1)+' of '+i.quantity+'</h4><div class="row"><input id="client-'+key+'" placeholder="Client name"><select id="astatus-'+key+'"><option value="active">Active (green)</option><option value="paused">Inactive (red)</option><option value="breached">Inactive (red)</option><option value="completed">Inactive (red)</option><option value="awaiting_assignment">Awaiting assignment (red)</option></select></div><div class="row"><input id="start-'+key+'" type="number" step="0.01" placeholder="Starting balance"><input id="balance-'+key+'" type="number" step="0.01" placeholder="Current balance"><input id="daily-'+key+'" type="number" step="0.01" placeholder="Daily profit / loss"></div><div class="row"><input id="target-'+key+'" placeholder="Profit target"><input id="daily-limit-'+key+'" placeholder="Daily loss limit"><input id="maxloss-'+key+'" placeholder="Maximum loss"></div><button onclick="saveTradingAccount(&quot;'+o.id+'&quot;,&quot;'+i.id+'&quot;,'+(n+1)+',&quot;'+key+'&quot;)">Save account update</button></div>';
-   }).join("");
-   return '<div class="items"><b>'+esc(i.account_type)+' · '+esc(i.account_size)+' × '+i.quantity+'</b>'+units+'</div>';
-  }).join("");
-  return '<article class="order"><div class="row" style="justify-content:space-between"><div><h3>'+esc(o.order_number)+' · '+esc(o.customer_name)+'</h3><div class="muted">'+esc(o.customer_email)+' · '+new Date(o.created_at).toLocaleString()+'</div></div><span class="pill">'+esc(o.status.replaceAll("_"," ").toUpperCase())+'</span></div>'+itemCards+'<p><b>'+money(o.total_gbp)+'</b> · '+esc(o.payment_method||"Payment method not recorded")+(o.transfer_reference?" · Ref: "+esc(o.transfer_reference):"")+'</p><label>Admin note</label><input id="note-'+o.id+'" value="'+esc(o.admin_note||"")+'" placeholder="Internal note"><div class="row"><select id="status-'+o.id+'"><option value="" disabled>Choose action</option><option value="approved">APPROVE</option><option value="rejected">REJECT</option><option value="pending_payment">AWAITING PAYMENT</option></select><button onclick="updateOrder(\''+o.id+'\')">Save order status</button></div></article>';
- }).join(""):'<p class="muted">No orders have been submitted.</p>';
- rows.forEach(o=>{const el=$("status-"+o.id);if(el)el.value=o.status});
- for(const o of rows){
-  for(const i of (o.lk_order_items||[])){
-   const {data:assigned}=await db.from("lk_trading_accounts").select("*").eq("order_item_id",i.id).order("account_number_in_order");
-   (assigned||[]).forEach(x=>{
-    const key=o.id+"_"+i.id+"_"+x.account_number_in_order;
-    const values={client:x.client_name,target:x.profit_target_text,daily_limit:x.daily_loss_limit_text,maxloss:x.max_loss_limit_text,start:x.starting_balance,balance:x.current_balance,daily:x.daily_profit_loss};
-    Object.entries(values).forEach(([k,v])=>{const el=$(k+"-"+key);if(el&&v!=null)el.value=v});
-    const st=$("astatus-"+key);if(st)st.value=x.account_status||"awaiting_assignment";
-   });
-  }
- }
- $("message").textContent="Loaded "+rows.length+" order(s).";busy=false;
-}
-function numOrNull(id){const v=$(id).value;return v===""?null:Number(v)}
-async function saveTradingAccount(orderId,itemId,unit,key){
- const {data:order,error:oe}=await db.from("lk_orders").select("user_id,status,customer_name").eq("id",orderId).single();
- if(oe||!order){$("message").textContent="Could not load order.";return}
- if(!["approved","fulfilled"].includes(order.status)){$("message").textContent="Verify payment first.";return}
- const {data:item,error:ie}=await db.from("lk_order_items").select("account_type,account_size").eq("id",itemId).single();
- if(ie||!item){$("message").textContent="Could not load purchased account.";return}
- const val=id=>$(id+"-"+key).value;
- const num=id=>val(id)===""?null:Number(val(id));
- const row={order_id:orderId,order_item_id:itemId,user_id:order.user_id,account_number_in_order:unit,account_type:item.account_type,account_size:item.account_size,client_name:val("client").trim()||order.customer_name||"Customer",account_status:val("astatus"),starting_balance:num("start"),current_balance:num("balance"),daily_profit_loss:num("daily")??0,profit_target_text:val("target").trim()||null,daily_loss_limit_text:val("daily-limit").trim()||null,max_loss_limit_text:val("maxloss").trim()||null,daily_updated_at:new Date().toISOString(),performance_updated_at:new Date().toISOString(),assigned_at:new Date().toISOString(),updated_at:new Date().toISOString()};
- if(row.starting_balance===null||row.current_balance===null){$("message").textContent="Enter starting and current balance.";return}
- const {error}=await db.from("lk_trading_accounts").upsert(row,{onConflict:"order_item_id,account_number_in_order"});
- $("message").textContent=error?"Could not save: "+error.message:"Account update saved for the customer.";
-}
-async function updateOrder(id){
- const status=$("status-"+id).value,note=$("note-"+id).value;
- if(!["approved","rejected","pending_payment"].includes(status)){
-  $("message").textContent="Choose Approve order or Reject order.";
-  return;
- }
- const {data:before,error:readError}=await db.from("lk_orders").select("status,customer_email,customer_name,order_number,total_gbp,admin_note").eq("id",id).single();
- if(readError||!before){$("message").textContent="Could not read the current order: "+(readError?.message||"Order not found.");return;}
- if(before.status!==status){
-  const {error:updateError}=await db.from("lk_orders").update({status,admin_note:note}).eq("id",id);
-  if(updateError){$("message").textContent="Could not update order: "+updateError.message;return;}
- }
- $("message").textContent="Order status saved. Sending customer email…";
- const {data:emailData,error:emailError}=await db.functions.invoke("send-order-status-email",{body:{order_id:id,to:before.customer_email,customer_name:before.customer_name,order_number:before.order_number||id,total:before.total_gbp,admin_note:note,status}});
- let emailResult;
- if(emailError || (emailData?.ok!==true && emailData?.success!==true)){
-  emailResult="Order status saved, but the customer email failed: "+(emailError?.message||emailData?.error||"Email service did not confirm delivery")+".";
- }else if(emailData?.duplicate){
-  emailResult="Order status saved. This status email was already sent for this order.";
- }else{
-  emailResult="Order "+status+" and customer email was accepted by the email service.";
- }
- await loadOrders();
- $("message").textContent=emailResult;
-}
-boot().catch(error=>{$("loginMsg").textContent=error.message||"Could not restore your admin session. Please sign in again.";});
-</script><script src="lk-effects.js?v=4" defer></script>
-</body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090711">
+  <meta name="robots" content="noindex,nofollow">
+  <title>LevarageKing · Admin workspace</title>
+  <link rel="stylesheet" href="admin.css?v=2">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="lk-auth.js?v=1"></script>
+</head>
+<body>
+  <section id="loginShell" class="login-shell">
+    <form id="loginForm" class="login-card" autocomplete="on">
+      <div class="brand">LEVARAGE<span>KING</span></div>
+      <h1>Admin workspace</h1>
+      <p>Sign in with an account that has been granted admin access.</p>
+      <div class="field"><label for="email">EMAIL ADDRESS</label><input id="email" type="email" autocomplete="username" inputmode="email" required></div>
+      <div class="field"><label for="password">PASSWORD</label><input id="password" type="password" autocomplete="current-password" required></div>
+      <button class="primary wide" id="signInButton" type="submit">Sign in</button>
+      <div id="loginMessage" class="message" role="status" aria-live="polite"></div>
+    </form>
+  </section>
+
+  <div id="appShell" class="app-shell hidden">
+    <aside id="sidebar" class="sidebar" aria-label="Admin navigation">
+      <div class="brand-lockup"><div class="brand">LEVARAGE<span>KING</span></div><small>ADMIN WORKSPACE</small></div>
+      <div class="side-label">Workspace</div>
+      <nav class="navlist">
+        <button class="nav-button active" data-page="overview"><span class="nav-icon">◈</span>Overview</button>
+        <button class="nav-button" data-page="orders"><span class="nav-icon">▤</span>Orders <span id="navPending" class="pill amber hidden"></span></button>
+        <button class="nav-button" data-page="accounts"><span class="nav-icon">◉</span>Trading accounts</button>
+        <button class="nav-button" data-page="customers"><span class="nav-icon">♙</span>Customers</button>
+        <button class="nav-button" data-page="products"><span class="nav-icon">◇</span>Products & prices</button>
+      </nav>
+      <div class="side-label">Team</div>
+      <nav class="navlist">
+        <button id="teamNav" class="nav-button" data-page="team"><span class="nav-icon">♧</span>Team access</button>
+        <button class="nav-button" data-page="activity"><span class="nav-icon">◷</span>Activity log</button>
+      </nav>
+      <div class="side-bottom">
+        <strong id="sidebarEmail">—</strong>
+        <small><span id="roleBadge" class="pill blue">ADMIN</span></small>
+        <button id="logout" class="secondary wide" type="button">Sign out</button>
+      </div>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <div class="row" style="display:flex;align-items:center;gap:12px">
+          <button id="mobileMenu" class="secondary mobile-menu" type="button" aria-label="Open menu">☰</button>
+          <div><h1 id="pageTitle">Overview</h1><p id="pageSubtitle">Your orders, customers, and operations at a glance.</p></div>
+        </div>
+        <div class="top-actions"><span class="sync-state"><i></i><span id="syncText">Connected</span></span><span id="topEmail" class="user-label muted"></span><button id="refreshPage" class="secondary" type="button">Refresh</button></div>
+      </header>
+
+      <main class="content">
+        <div id="globalMessage" class="message" role="status" aria-live="polite"></div>
+
+        <section id="page-overview" class="page active">
+          <div class="page-head"><div><h2>Today at LevarageKing</h2><p>Fast access to the work that needs attention.</p></div><div class="toolbar"><button class="primary" data-go="orders">Review orders →</button><button class="secondary" data-go="customers">View customers</button></div></div>
+          <div class="grid metric-grid">
+            <article class="card metric"><small>Total orders</small><strong id="metricOrders">—</strong><span>All submitted customer orders</span></article>
+            <article class="card metric"><small>Needs review</small><strong id="metricReview">—</strong><span>Payment submitted or awaiting payment</span></article>
+            <article class="card metric"><small>Approved revenue</small><strong id="metricRevenue">—</strong><span>Orders approved or fulfilled</span></article>
+            <article class="card metric"><small>Active accounts</small><strong id="metricAccounts">—</strong><span>Customer accounts marked active</span></article>
+          </div>
+          <div class="grid split-grid">
+            <section class="card"><div class="card-title"><h3>Order queue</h3><button class="quiet" data-go="orders">Open all →</button></div><div id="overviewQueue" class="queue"><div class="empty">Loading the order queue…</div></div></section>
+            <section class="card"><div class="card-title"><h3>Recent team activity</h3><button class="quiet" data-go="activity">View activity →</button></div><div id="overviewActivity" class="queue"><div class="empty">Loading recent activity…</div></div></section>
+          </div>
+        </section>
+
+        <section id="page-orders" class="page">
+          <div class="page-head"><div><h2>Customer orders</h2><p>Review payment details, change order status, and assign purchased accounts.</p></div><div class="toolbar"><input id="orderSearch" class="control search" type="search" placeholder="Search order, name, or email"><select id="orderStatusFilter" class="control"><option value="all">All statuses</option><option value="payment_submitted">Payment submitted</option><option value="pending_payment">Awaiting payment</option><option value="approved">Approved</option><option value="fulfilled">Fulfilled</option><option value="rejected">Rejected</option></select><select id="orderDateFilter" class="control"><option value="all">Any date</option><option value="1">Today</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option></select><button id="exportOrders" class="secondary" type="button">Export CSV</button></div></div>
+          <div id="ordersSummary" class="muted" style="margin:0 0 10px;font-size:11px"></div>
+          <div id="ordersList" class="orders-list"><div class="empty">Loading orders…</div></div>
+          <div class="pagination"><span id="ordersPageLabel">—</span><div class="toolbar"><button id="ordersPrev" class="secondary" type="button">← Previous</button><button id="ordersNext" class="secondary" type="button">Next →</button></div></div>
+        </section>
+
+        <section id="page-accounts" class="page">
+          <div class="page-head"><div><h2>Trading accounts</h2><p>See assignments and current performance without opening every order.</p></div><div class="toolbar"><input id="accountSearch" class="control search" type="search" placeholder="Search client, order, or account"><select id="accountStatusFilter" class="control"><option value="all">All account statuses</option><option value="awaiting_assignment">Awaiting assignment</option><option value="active">Active</option><option value="paused">Paused</option><option value="breached">Breached</option><option value="completed">Completed</option></select></div></div>
+          <div id="accountsList" class="data-table-wrap"><div class="empty">Loading trading accounts…</div></div>
+        </section>
+
+        <section id="page-customers" class="page">
+          <div class="page-head"><div><h2>Verified customers</h2><p>Only confirmed accounts are listed. Search and jump straight to their orders.</p></div><div class="toolbar"><input id="customerSearch" class="control search" type="search" placeholder="Search name or email"><button id="exportCustomers" class="secondary" type="button">Export CSV</button><button id="refreshCustomers" class="secondary" type="button">Refresh customers</button></div></div>
+          <div class="grid metric-grid" style="grid-template-columns:repeat(2,minmax(0,1fr))"><article class="card metric"><small>Verified customers</small><strong id="customerCount">—</strong><span>Customers who confirmed their email</span></article><article class="card metric"><small>Newest registration</small><strong id="latestCustomer" style="font-size:16px">—</strong><span id="latestCustomerDate">—</span></article></div>
+          <div id="customersList" class="data-table-wrap"><div class="empty">Loading customers…</div></div>
+        </section>
+
+        <section id="page-products" class="page">
+          <div class="page-head"><div><h2>Products & prices</h2><p>Change prices or hide an account size from the storefront. Checkout uses the same database price.</p></div><button id="refreshProducts" class="secondary" type="button">Refresh catalogue</button></div>
+          <div class="callout" style="margin-bottom:14px">Existing challenge rules are fixed in the storefront. This page safely changes price and availability for the current account sizes; it does not add unsupported sizes.</div>
+          <div id="productsList"><div class="empty">Loading catalogue…</div></div>
+        </section>
+
+        <section id="page-team" class="page">
+          <div class="page-head"><div><h2>Team access</h2><p>Only the owner can grant or revoke admin access.</p></div><button id="refreshTeam" class="secondary" type="button">Refresh team</button></div>
+          <div class="callout" style="margin-bottom:14px">Team members must first register on the website and confirm their email. Then add their exact email here. Removing them revokes admin access but keeps their customer account.</div>
+          <form id="addTeamForm" class="card" style="margin-bottom:14px"><div class="card-title"><h3>Add a team member</h3><span class="pill blue">ADMIN ROLE</span></div><div class="form-row"><div class="field"><label for="teamEmail">VERIFIED ACCOUNT EMAIL</label><input id="teamEmail" type="email" class="control" placeholder="teammate@example.com" required></div><button id="addTeamButton" class="primary" type="submit">Grant admin access</button></div><div id="teamMessage" class="message" role="status"></div></form>
+          <div id="teamList" class="grid"><div class="empty">Loading team access…</div></div>
+        </section>
+
+        <section id="page-activity" class="page">
+          <div class="page-head"><div><h2>Activity log</h2><p>Review recent order, account, and team access changes.</p></div><button id="refreshActivity" class="secondary" type="button">Refresh activity</button></div>
+          <div id="activityList" class="data-table-wrap"><div class="empty">Loading activity…</div></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  <script src="admin.js?v=2" defer></script>
+</body>
+</html>
+
