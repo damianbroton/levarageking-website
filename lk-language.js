@@ -38,7 +38,7 @@
   .lk-main-nav.lk-has-language{order:2;width:100%;justify-content:center;gap:10px;row-gap:8px;padding-bottom:8px}
   header.lk-site-header.is-client-authenticated>.lk-client-identity{order:-2!important;display:inline-flex!important;align-self:center!important;margin:0 auto 8px!important}
   header.lk-site-header.is-client-authenticated>.lk-language{order:-1!important;display:inline-flex!important;align-self:center!important;margin:0 auto 8px!important}
-  header.lk-site-header.is-client-authenticated>nav.lk-main-nav{order:0!important;margin:0!important;width:100%!important}
+  header.lk-site-header.is-client-authenticated>.lk-currency{order:0!important;display:inline-flex!important;margin:0 auto 8px!important}header.lk-site-header.is-client-authenticated>nav.lk-main-nav{order:1!important;margin:0!important;width:100%!important}
  }
  `;
  document.head.appendChild(style);
@@ -101,6 +101,20 @@
   document.addEventListener("click",e=>{if(!currencyWrap.contains(e.target))closeCurrency()});
   document.addEventListener("keydown",e=>{if(e.key==="Escape")closeCurrency()});
   nav.parentElement.insertBefore(currencyWrap,nav);
+  const currencySymbols={GBP:"£",EUR:"€",SAR:"﷼",ILS:"₪",RUB:"₽",SEK:"kr",CNY:"¥",JPY:"¥",THB:"฿",IRR:"﷼",IDR:"Rp"};
+  let lkRates={GBP:1};
+  window.lkFormatPrice=(gbp)=>{
+   const code=getCurrency();
+   if(code==="GBP")return "£"+Number(gbp).toLocaleString("en-GB",{minimumFractionDigits:2,maximumFractionDigits:2});
+   const rate=lkRates[code];
+   if(!rate)return "£"+Number(gbp).toLocaleString("en-GB")+" (GBP)";
+   const converted=(Number(gbp)+5)*rate;
+   return currencySymbols[code]+" "+converted.toLocaleString(undefined,{maximumFractionDigits:2});
+  };
+  fetch("https://open.er-api.com/v6/latest/GBP").then(r=>r.json()).then(data=>{
+   if(data&&data.result==="success"&&data.rates){lkRates={...lkRates,...data.rates};window.dispatchEvent(new Event("lk-currency-rates-ready"));}
+  }).catch(()=>{});
+
 
  }
  const lang=get();
