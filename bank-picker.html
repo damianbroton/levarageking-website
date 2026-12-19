@@ -263,18 +263,27 @@ main.picker .back,main.picker .option{touch-action:manipulation!important;pointe
    shipVx=dx*.018;shipVy=dy*.018;shipX+=dx*step;shipY+=dy*step;
    if(distance<5||step>=1){shipX=flight.x;shipY=flight.y;shipVx=0;shipVy=0;showStreak(flight.multiplier,flight);impactFlight=null;holdAtImpact=true;holdX=flight.x;holdY=flight.y;holdUntil=now;}
   }else if(holdAtImpact){
+   const minX=Math.min(47,Math.max(20,w*.12)),maxX=Math.max(minX,w-Math.min(47,Math.max(20,w*.12)));
+   const minY=Math.min(33,Math.max(20,h*.10)),maxY=Math.max(minY,h-Math.min(33,Math.max(20,h*.10)));
+   holdX=Math.max(minX,Math.min(maxX,holdX));holdY=Math.max(minY,Math.min(maxY,holdY));
    const hoverTime=(now-holdUntil)*.001;
-   const hoverX=holdX+Math.sin(hoverTime*2.4)*9+Math.sin(hoverTime*.85)*3;
-   const hoverY=holdY+Math.cos(hoverTime*1.9)*7+Math.sin(hoverTime*2.7)*3;
-   shipX=Math.max(47,Math.min(w-47,hoverX));shipY=Math.max(33,Math.min(h-33,hoverY));
+   const rangeX=Math.min(10,Math.max(2,Math.min(holdX-minX,maxX-holdX)));
+   const rangeY=Math.min(8,Math.max(2,Math.min(holdY-minY,maxY-holdY)));
+   shipX=holdX+Math.sin(hoverTime*2.4)*rangeX+Math.sin(hoverTime*.85)*rangeX*.28;
+   shipY=holdY+Math.cos(hoverTime*1.9)*rangeY+Math.sin(hoverTime*2.7)*rangeY*.28;
    shipVx=0;shipVy=0;
   }else if(!aiming){
    const ax=(targetX-shipX)*.0000042,ay=(targetY-shipY)*.0000042;
    shipVx=(shipVx+ax*dt)*.989;shipVy=(shipVy+ay*dt)*.989;
    const maxSpeed=1.7,velocity=Math.hypot(shipVx,shipVy);if(velocity>maxSpeed){shipVx=shipVx/velocity*maxSpeed;shipVy=shipVy/velocity*maxSpeed;}
    shipX+=shipVx*dt;shipY+=shipVy*dt;
+   const minX=47,maxX=Math.max(minX,w-47),minY=33,maxY=Math.max(minY,h-33);
+   if(shipX<minX){shipX=minX;shipVx=Math.abs(shipVx)*.65;}
+   if(shipX>maxX){shipX=maxX;shipVx=-Math.abs(shipVx)*.65;}
+   if(shipY<minY){shipY=minY;shipVy=Math.abs(shipVy)*.65;}
+   if(shipY>maxY){shipY=maxY;shipVy=-Math.abs(shipVy)*.65;}
   }
-  shipX=Math.max(47,Math.min(w-47,shipX));shipY=Math.max(33,Math.min(h-33,shipY));
+  shipX=Math.max(20,Math.min(w-20,shipX));shipY=Math.max(20,Math.min(h-20,shipY));
   ship.style.left=(shipX-44)+'px';ship.style.top=(shipY-29)+'px';const heading=aiming?Math.atan2(aimY-shipY,aimX-shipX):Math.atan2(shipVy,shipVx);const desiredTilt=Math.max(-24,Math.min(24,heading*180/Math.PI));const tilt=Number.isFinite(desiredTilt)?desiredTilt:0;ship.style.rotate=tilt+'deg';
   if(streakMarker&&streakMarker.isConnected){
    const shipRect=ship.getBoundingClientRect(),mw=streakMarker.offsetWidth||42,mh=streakMarker.offsetHeight||30,gap=12;
