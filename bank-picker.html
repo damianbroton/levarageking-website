@@ -8,17 +8,15 @@
 <style>
 #realMarketChart{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:1;pointer-events:none;opacity:.76;filter:saturate(1.12)}
 @media(max-width:600px){#realMarketChart{opacity:.62}}
-.ticker-ribbon{position:fixed;left:0;right:0;z-index:2;height:clamp(35px,5vw,54px);z-index:1;overflow:hidden;pointer-events:none;mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
+.ticker-ribbon{position:fixed;left:0;right:0;height:clamp(35px,5vw,54px);z-index:3;overflow:hidden;pointer-events:none;mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
 .ticker-ribbon.top{top:8%}.ticker-ribbon.bottom{bottom:8%}
 .ticker-track{display:flex;align-items:center;gap:10px;width:max-content;height:100%;animation:tickerTravel 48s linear infinite}
 .ticker-ribbon.bottom .ticker-track{animation-duration:58s;animation-direction:reverse}
 .ticker-chip{display:flex;align-items:center;gap:9px;padding:7px 12px;border:1px solid #65d8ff55;border-radius:9px;background:linear-gradient(110deg,#071d2de8,#101326e8);box-shadow:0 0 16px #00aaff20;color:#d9f6ff;font:700 11px/1 ui-monospace,monospace;white-space:nowrap}
 .ticker-chip b{font-size:12px}.ticker-chip .positive{color:#5dffc0}.ticker-chip .negative{color:#ff789f}
 @keyframes tickerTravel{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-.ticker-ribbon.top{top:10%}.ticker-ribbon.bottom{bottom:10%}.ticker-chip{padding:6px 9px;font-size:9px;gap:6px}.ticker-chip b{font-size:10px}}
-.ticker-track{animation:none}}
-
-
+@media(max-width:600px){#realMarketChart{opacity:.62}.ticker-ribbon.top{top:10%}.ticker-ribbon.bottom{bottom:10%}.ticker-chip{padding:6px 9px;font-size:9px;gap:6px}.ticker-chip b{font-size:10px}}
+@media(prefers-reduced-motion:reduce){.ticker-track{animation:none!important}}
 
 :root{color-scheme:dark;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 *{box-sizing:border-box}
@@ -43,11 +41,12 @@ body{position:fixed;inset:0;display:grid;place-items:center;overscroll-behavior:
 @keyframes lineDash{to{stroke-dashoffset:-420}}
 @keyframes pulse{from{opacity:.68}to{opacity:1}}
 @media(hover:hover){.option:hover{transform:translateY(-3px) scale(1.015)}}
-.picker{position:relative;z-index:5;justify-self:center;align-self:center;margin:auto;width:min(100%,520px);padding:clamp(18px,3vw,26px);border:1px solid rgba(190,151,255,.7);border-radius:24px;background:radial-gradient(ellipse at 50% 0%,rgba(133,76,255,.2),transparent 55%),linear-gradient(150deg,rgba(27,22,40,.97),rgba(12,10,18,.97));box-shadow:0 24px 80px #000b,0 0 38px #8d55ff35}
+.picker{position:relative;isolation:isolate;z-index:5;justify-self:center;align-self:center;margin:auto;width:min(100%,520px);padding:clamp(18px,3vw,26px);border:1px solid rgba(190,151,255,.7);border-radius:24px;background:radial-gradient(ellipse at 50% 0%,rgba(133,76,255,.2),transparent 55%),linear-gradient(150deg,rgba(27,22,40,.97),rgba(12,10,18,.97));box-shadow:0 24px 80px #000b,0 0 38px #8d55ff35}
 @property --picker-angle{syntax:"<angle>";inherits:false;initial-value:0deg}
-.picker:before{content:"";position:absolute;inset:-2px;padding:2px;border-radius:26px;background:conic-gradient(from var(--picker-angle),transparent 0deg,#8d5cff 48deg,#28c7ff 105deg,#e64cff 175deg,#9bffca 245deg,transparent 315deg);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;pointer-events:none;z-index:-1;animation:pickerBorderTravel 7s linear infinite;filter:drop-shadow(0 0 8px #8d5cff88)}
+.picker:before{content:"";position:absolute;inset:-2px;padding:2px;border-radius:26px;background:conic-gradient(from var(--picker-angle),transparent 0deg,#8d5cff 48deg,#28c7ff 105deg,#e64cff 175deg,#9bffca 245deg,transparent 315deg);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;pointer-events:none;z-index:0;animation:pickerBorderTravel 7s linear infinite;filter:drop-shadow(0 0 8px #8d5cff88)}
 @keyframes pickerBorderTravel{to{--picker-angle:360deg}}
 .picker{border-color:transparent;box-shadow:0 24px 80px #000b,0 0 32px #8d55ff45,0 0 16px #28c7ff20}
+.picker>*{position:relative;z-index:1}
 .head{display:flex;align-items:center;gap:14px;margin-bottom:12px}
 .back{flex:0 0 auto;min-height:38px;padding:0 13px;border:1px solid #72569a;border-radius:999px;background:#241b32;color:#f1e8ff;font-size:13px;font-weight:800;cursor:pointer}
 h1{font-size:clamp(20px,3vw,25px);line-height:1.16;letter-spacing:-.035em;margin:0}
