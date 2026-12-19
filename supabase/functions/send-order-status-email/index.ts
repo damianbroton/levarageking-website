@@ -152,17 +152,17 @@ Deno.serve(async (req) => {
     const subjectByStatus: Record<string, string> = {
       approved: `Your LevarageKing order ${order.order_number} is approved`,
       rejected: `Update regarding your LevarageKing order ${order.order_number}`,
-      pending_payment: `Payment needed for your LevarageKing order ${order.order_number}`,
+      pending_payment: `Payment received? We are checking your LevarageKing order ${order.order_number}`,
     };
     const headingByStatus: Record<string, string> = {
       approved: "Your order has been approved",
       rejected: "Your order has been rejected",
-      pending_payment: "Payment is still required",
+      pending_payment: "Your payment is awaiting bank confirmation",
     };
     const messageByStatus: Record<string, string> = {
       approved: "Your payment has been verified and your order has been approved. Sign in to your LevarageKing account to view your order.",
       rejected: "Your order has been rejected. Please sign in to your LevarageKing account to review the order details or contact support if you believe this is incorrect.",
-      pending_payment: "Your order is currently awaiting payment. Please sign in to your LevarageKing account and follow the payment instructions to complete your order.",
+      pending_payment: "Thank you for placing your order with LevarageKing. Your order has been received and is currently awaiting payment confirmation. We will verify the payment once it arrives in our bank account. Once confirmed, your order will be processed and you will receive another email. Please note that your account will not be activated until payment has been received and verified.",
     };
 
     const { error: logError } = await adminClient.from("lk_email_notifications")
