@@ -49,10 +49,31 @@ h1{font-size:clamp(20px,3vw,25px);line-height:1.16;letter-spacing:-.035em;margin
 @media(max-width:440px){.picker{padding:17px;border-radius:21px}.head{gap:10px}.back{min-height:36px;padding:0 11px}.intro{font-size:12px;margin-bottom:12px}.grid{gap:9px}.option{min-height:78px;padding:9px;gap:8px}.logo{width:39px;height:39px;flex-basis:39px;border-radius:10px}.name{font-size:11px}.action{font-size:9px}}
 @media(max-width:340px){.option{flex-direction:column;align-items:flex-start;min-height:90px}}
 @media(prefers-reduced-motion:reduce){.chart-bg,.chart-vignette,.option{animation:none!important}}
+
+/* Animated market-data tunnel inspired by live trading heatmaps */
+.market-tunnel{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;perspective:900px;mask-image:linear-gradient(90deg,#000 0%,#000 34%,transparent 49%,transparent 51%,#000 66%,#000 100%)}
+.market-tunnel:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(0,164,255,.5),rgba(0,74,164,.18) 23%,transparent 55%);animation:corePulse 4s ease-in-out infinite alternate}
+.market-data-wall{position:absolute;top:-10%;bottom:-10%;width:43%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(7,minmax(0,1fr));gap:5px;transform-style:preserve-3d;opacity:.8}
+.market-data-wall.left{left:-7%;transform:rotateY(34deg) scale(1.12);transform-origin:left center}
+.market-data-wall.right{right:-7%;transform:rotateY(-34deg) scale(1.12);transform-origin:right center}
+.market-cell{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;min-width:0;border:1px solid #ffffff20;border-radius:4px;background:linear-gradient(145deg,#063c68d9,#06152be8);box-shadow:inset 0 0 22px #00aaff20,0 0 12px #008dff12;color:#d9f6ff;font:700 clamp(9px,1.05vw,15px)/1.1 ui-monospace,monospace;text-shadow:0 0 9px currentColor;transition:background .5s,filter .5s}
+.market-cell.up{background:linear-gradient(145deg,#008f70d9,#06372fe8);color:#72ffcf;box-shadow:inset 0 0 24px #00ffae24,0 0 13px #00e9a522}
+.market-cell.down{background:linear-gradient(145deg,#b52b55d9,#42152be8);color:#ffb2ca;box-shadow:inset 0 0 24px #ff3b7724,0 0 13px #ff3b7722}
+.market-cell strong{font-size:1.15em;letter-spacing:-.04em}
+.market-cell small{font-size:.72em;opacity:.85}
+.market-cell .ticker{font-size:.7em;opacity:.68;letter-spacing:.08em}
+.market-core{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,rgba(0,125,255,.26),transparent 25%),linear-gradient(90deg,transparent 35%,rgba(0,139,255,.12) 48%,rgba(0,210,255,.12) 52%,transparent 65%);mix-blend-mode:screen;animation:corePulse 4s ease-in-out infinite alternate}
+@keyframes corePulse{from{opacity:.55;filter:hue-rotate(0deg)}to{opacity:1;filter:hue-rotate(24deg)}}
+@keyframes marketWallDrift{0%{transform:translateZ(0) scale(1.12)}50%{transform:translateZ(30px) scale(1.18)}100%{transform:translateZ(0) scale(1.12)}}
+@media(max-width:600px){.market-tunnel{mask-image:linear-gradient(90deg,#000 0%,#000 24%,transparent 48%,transparent 52%,#000 76%,#000 100%)}.market-data-wall{width:53%;gap:3px;opacity:.64}.market-data-wall.left{left:-20%;transform:rotateY(38deg) scale(1.18)}.market-data-wall.right{right:-20%;transform:rotateY(-38deg) scale(1.18)}.market-cell{font-size:9px;border-radius:3px}.market-cell .ticker{font-size:7px}.market-cell small{font-size:7px}}
+@media(prefers-reduced-motion:reduce){.market-tunnel:before,.market-core{animation:none!important}}
+
 </style>
 </head>
 <body>
 <div class="chart-bg" aria-hidden="true"></div>
+<div class="market-tunnel" id="marketTunnel" aria-hidden="true"></div>
+<div class="market-core" aria-hidden="true"></div>
 <svg class="market-line" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true">
  <defs><linearGradient id="marketGradient" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9b5cff"/><stop offset=".35" stop-color="#25d7ff"/><stop offset=".7" stop-color="#43f0b3"/><stop offset="1" stop-color="#ff5c9a"/></linearGradient></defs>
  <path class="line-glow" d="M-20 620 L110 590 175 615 250 520 320 545 390 430 470 468 545 385 625 410 710 290 790 335 870 255 945 290 1030 190 1110 230 1190 135 1260 180 1350 95 1470 125"/>
@@ -76,6 +97,38 @@ h1{font-size:clamp(20px,3vw,25px);line-height:1.16;letter-spacing:-.035em;margin
  let returnUrl='./payment-methods.html';
  try{const parsed=new URL(raw,location.href);if(parsed.origin===location.origin)returnUrl=parsed.href;}catch(e){}
  document.getElementById('backButton').addEventListener('click',()=>{location.href=returnUrl;});
+ const tunnel=document.getElementById('marketTunnel');
+ if(tunnel){
+  const tickers=['XAU','NAS','SPX','EUR','BTC','GBP','DXY','OIL','VIX','DJI','ETH','US10'];
+  const makeWall=(side)=>{
+   const wall=document.createElement('div');wall.className='market-data-wall '+side;
+   for(let i=0;i<21;i++){
+    const cell=document.createElement('div');cell.className='market-cell';
+    const ticker=tickers[(i+(side==='right'?5:0))%tickers.length];
+    const value=(Math.random()*480+12).toFixed(2);
+    const change=(Math.random()*4.8-2.4);
+    cell.dataset.ticker=ticker;
+    cell.innerHTML='<span class="ticker">'+ticker+'</span><strong>'+value+'</strong><small>'+(change>=0?'+':'')+change.toFixed(2)+'%</small>';
+    cell.classList.add(change>=0?'up':'down');
+    wall.appendChild(cell);
+   }
+   tunnel.appendChild(wall);
+  };
+  makeWall('left');makeWall('right');
+  if(!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)){
+   window.setInterval(()=>{
+    tunnel.querySelectorAll('.market-cell').forEach(cell=>{
+     if(Math.random()>.62)return;
+     const change=(Math.random()*5-2.5);
+     const old=Number(cell.querySelector('strong').textContent);
+     const next=Math.max(.01,old*(1+change/100));
+     cell.querySelector('strong').textContent=next.toFixed(2);
+     cell.querySelector('small').textContent=(change>=0?'+':'')+change.toFixed(2)+'%';
+     cell.classList.toggle('up',change>=0);cell.classList.toggle('down',change<0);
+    });
+   },1100);
+  }
+ }
  const ua=navigator.userAgent||'';
  const ios=/iPhone|iPad|iPod/i.test(ua),android=/Android/i.test(ua);
  document.querySelectorAll('.option').forEach(a=>{a.href=ios?a.dataset.ios:android?a.dataset.android:a.dataset.ios;});
