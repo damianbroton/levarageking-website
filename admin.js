@@ -13,7 +13,7 @@
   const TITLES = {
     overview: ["Overview", "Your orders, customers, and operations at a glance."],
     orders: ["Orders", "Review payments, update customers, and assign accounts."],
-    accounts: ["Trading accounts", "Current assignments and daily performance."],
+    accounts: ["Trading accounts", "Use Quick edit to change a client account balance, daily profit or loss, target, limits, and status."],
     customers: ["Customers", "Verified customer accounts and order history."],
     products: ["Products & prices", "Control storefront prices and availability."],
     team: ["Team access", "Manage who can work in the admin panel."],
@@ -26,6 +26,7 @@
     fulfilled: "Fulfilled",
     rejected: "Rejected"
   };
+  const ORDER_STATUS_VALUES = ["payment_submitted", "pending_payment", "approved", "fulfilled", "rejected"];
 
   function esc(value) {
     return String(value ?? "").replace(/[&<>"']/g, (char) => ({
@@ -186,10 +187,10 @@
       '<div class="queue-row"><span><strong>' + esc(a.summary) + '</strong><small>' + esc(a.actor_email || "System") + ' · ' + dateTime(a.created_at) + '</small></span>' + statusPill(a.action) + '</div>'
     ).join("") : '<div class="empty">New team and order actions will appear here.</div>';
     $("activeAccountPreview").textContent = activeRows.length ? activeRows.slice(0, 2).map((account) => (account.client_name || orderMap.get(account.order_id)?.customer_name || "Client name needed") + " · " + account.account_size).join(" · ") + (activeRows.length > 2 ? " · +" + (activeRows.length - 2) + " more" : "") : "No active client right now";
-    $("activeAccountSummary").textContent = activeAccounts + (activeAccounts === 1 ? " active account" : " active accounts") + " · click Edit to update it";
+    $("activeAccountSummary").textContent = activeAccounts + (activeAccounts === 1 ? " active account" : " active accounts") + " · use Quick edit to update it";
     $("overviewAccounts").innerHTML = activeRows.length ? activeRows.slice(0, 5).map((account) => {
       const order = orderMap.get(account.order_id);
-      return '<div class="overview-account-row"><span><strong>' + esc(account.client_name || order?.customer_name || "Client name needed") + ' · ' + esc(account.account_size) + '</strong><small>' + esc(order?.order_number || "Account") + ' · ' + esc(order?.customer_email || "") + '</small></span><span class="overview-account-meta"><span>Balance ' + money(account.current_balance) + ' · Today ' + money(account.daily_profit_loss) + '</span><button class="quiet" type="button" data-edit-account="' + esc(account.id) + '">Edit</button></span></div>';
+      return '<div class="overview-account-row"><span><strong>' + esc(account.client_name || order?.customer_name || "Client name needed") + ' · ' + esc(account.account_size) + '</strong><small>' + esc(order?.order_number || "Account") + ' · ' + esc(order?.customer_email || "") + '</small></span><span class="overview-account-meta"><span>Balance ' + money(account.current_balance) + ' · Today ' + money(account.daily_profit_loss) + '</span><button class="primary" type="button" data-edit-account="' + esc(account.id) + '">Quick edit</button></span></div>';
     }).join("") : '<div class="empty">No active trading accounts right now.</div>';
     const newest = [...state.customers].sort((a, b) => new Date(b.registered_at) - new Date(a.registered_at))[0];
     $("customerCount").textContent = state.customers.length.toLocaleString("en-GB");
@@ -203,7 +204,9 @@
     const days = $("orderDateFilter").value;
     const minDate = days === "all" ? null : Date.now() - Number(days) * 86400000;
     return state.orders.filter((order) => {
-      if (status !== "all" && order.status !== status) return false;
+      if (status === "awaiting" && !["payment_submitted", "pending_payment"].includes(order.status)) return false;
+      if (status === "approved" && !["approved", "fulfilled"].includes(order.status)) return false;
+      if (status === "rejected" && order.status !== "rejected") return false;
       if (minDate && new Date(order.created_at).getTime() < minDate) return false;
       if (!search) return true;
       const items = (order.lk_order_items || []).map((item) => item.account_type + " " + item.account_size).join(" ");
@@ -223,13 +226,19 @@
     $("ordersList").innerHTML = visible.length ? visible.map(renderOrder).join("") : '<div class="empty">No orders match those filters.</div>';
   }
   function renderOrder(order) {
-    const statusOptions = Object.entries(STATUS_LABELS).map(([value, label]) => '<option value="' + value + '" ' + (order.status === value ? "selected" : "") + ">" + esc(label) + "</option>").join("");
+    const selectedAwaiting = ["payment_submitted", "pending_payment"].includes(order.status) ? order.status : "pending_payment";
+    const selectedApproved = ["approved", "fulfilled"].includes(order.status) ? order.status : "approved";
+    const statusOptions = [
+      '<option value="' + selectedApproved + '" ' + (["approved", "fulfilled"].includes(order.status) ? "selected" : "") + '>Approved</option>',
+      '<option value="rejected" ' + (order.status === "rejected" ? "selected" : "") + '>Rejected</option>',
+      '<option value="' + selectedAwaiting + '" ' + (["payment_submitted", "pending_payment"].includes(order.status) ? "selected" : "") + '>Awaiting payment</option>'
+    ].join("");
     const items = order.lk_order_items || [];
     const details = items.map((item) =>
       '<div class="item-line"><span>' + esc(item.account_type) + ' · ' + esc(item.account_size) + ' × ' + Number(item.quantity || 1) + '</span><strong>' + money(item.line_total_gbp) + '</strong></div>' + renderAssignments(order, item)
     ).join("");
     const open = ["payment_submitted", "pending_payment"].includes(order.status) ? " open" : "";
-    return '<article class="order-card" id="order-' + esc(order.id) + '"><div class="order-top"><div class="order-title"><strong>' + esc(order.order_number) + ' · ' + esc(order.customer_name) + '</strong><small>' + esc(order.customer_email) + ' · ' + dateTime(order.created_at) + '</small></div><div class="order-meta">' + money(order.total_gbp) + '<small>' + esc(order.payment_method || "Payment method not recorded") + (order.transfer_reference ? " · Ref: " + esc(order.transfer_reference) : "") + '</small></div><div class="order-actions"><span>' + statusPill(order.status) + '</span><button class="secondary" data-toggle-details="' + esc(order.id) + '" type="button">Details</button></div></div><div class="order-details" data-details="' + esc(order.id) + '"' + (open ? "" : ' style="display:none"') + '><div class="detail-grid"><section class="detail-box"><h4>Items and assignments</h4>' + (details || '<div class="muted-text">No line items found.</div>') + '</section><section class="detail-box"><h4>Order controls</h4><div class="toolbar"><select class="control" id="status-' + esc(order.id) + '" aria-label="Order status for ' + esc(order.order_number) + '">' + statusOptions + '</select><button class="primary" type="button" data-save-order="' + esc(order.id) + '">Save status & notify</button></div><div class="field"><label for="note-' + esc(order.id) + '">CUSTOMER MESSAGE / ORDER NOTE</label><textarea class="control" id="note-' + esc(order.id) + '" rows="3" placeholder="Add a useful note for the customer">' + esc(order.admin_note || "") + '</textarea></div><p class="status-text">A customer email is sent only when the status changes. Editing the note alone will not send another status email.</p></section></div></div></article>';
+    return '<article class="order-card" id="order-' + esc(order.id) + '"><div class="order-top"><div class="order-title"><strong>' + esc(order.order_number) + ' · ' + esc(order.customer_name) + '</strong><small>' + esc(order.customer_email) + ' · ' + dateTime(order.created_at) + '</small></div><div class="order-meta">' + money(order.total_gbp) + '<small>' + esc(order.payment_method || "Payment method not recorded") + (order.transfer_reference ? " · Ref: " + esc(order.transfer_reference) : "") + '</small></div><div class="order-actions"><span>' + statusPill(order.status) + '</span><button class="secondary" data-toggle-details="' + esc(order.id) + '" type="button">Details</button></div></div><div class="order-details" data-details="' + esc(order.id) + '"' + (open ? "" : ' style="display:none"') + '><div class="detail-grid"><section class="detail-box"><h4>Items and account assignments</h4>' + (details || '<div class="muted-text">No line items found.</div>') + '</section><section class="detail-box order-control-box"><h4>Order controls</h4><div class="toolbar order-control-actions"><select class="control" id="status-' + esc(order.id) + '" aria-label="Order status for ' + esc(order.order_number) + '">' + statusOptions + '</select><button class="primary" type="button" data-save-order="' + esc(order.id) + '">Save status & notify</button></div><div class="field"><label for="note-' + esc(order.id) + '">CUSTOMER MESSAGE / ORDER NOTE</label><textarea class="control" id="note-' + esc(order.id) + '" rows="3" placeholder="Add a useful note for the customer">' + esc(order.admin_note || "") + '</textarea></div><p class="status-text">A customer email is sent only when the status changes. Editing the note alone will not send another status email.</p></section></div></div></article>';
   }
   function renderAssignments(order, item) {
     const approved = ["approved", "fulfilled"].includes(order.status);
@@ -249,12 +258,12 @@
     const order = state.orders.find((item) => item.id === id);
     const status = $("status-" + id)?.value;
     const note = $("note-" + id)?.value || "";
-    if (!order || !STATUS_LABELS[status]) return toast("Choose a valid order status.", "error");
+    if (!order || !ORDER_STATUS_VALUES.includes(status)) return toast("Choose a valid order status.", "error");
     const changed = status !== order.status;
     const button = document.querySelector('[data-save-order="' + CSS.escape(id) + '"]');
     if (button) { button.disabled = true; button.textContent = "Saving…"; }
     try {
-      const { error } = await db.from("lk_orders").update({ status, admin_note: note, updated_at: new Date().toISOString() }).eq("id", id);
+      const { error } = await db.from("lk_orders").update({ status, admin_note: note }).eq("id", id);
       if (error) throw error;
       let result = "Order saved.";
       if (changed) {
@@ -335,7 +344,7 @@
     $("accountsList").innerHTML = rows.length ? '<table class="data-table"><thead><tr><th>Client / Order</th><th>Account</th><th>Status</th><th>Starting</th><th>Current</th><th>Today P/L</th><th>Last updated</th><th></th></tr></thead><tbody>' + rows.map((a) => {
       const order = orderMap.get(a.order_id);
       const pnl = Number(a.daily_profit_loss || 0);
-      return '<tr><td><strong>' + esc(a.client_name || order?.customer_name || "Client name needed") + '</strong><small>' + esc(order?.order_number || "Order") + ' · ' + esc(order?.customer_email || "") + '</small></td><td>' + esc(a.account_size) + '<small>' + esc(a.account_type) + ' · #' + Number(a.account_number_in_order || 1) + '</small></td><td>' + statusPill(String(a.account_status || "unknown").toLowerCase()) + '</td><td>' + money(a.starting_balance) + '</td><td>' + money(a.current_balance) + '</td><td class="' + (pnl >= 0 ? "success" : "error") + '">' + (pnl > 0 ? "+" : "") + money(pnl) + '</td><td>' + dateTime(a.daily_updated_at || a.performance_updated_at || a.updated_at) + '</td><td><div class="account-table-actions"><button class="primary" type="button" data-edit-account="' + esc(a.id) + '">Edit</button><button class="quiet" type="button" data-open-order="' + esc(a.order_id) + '">Open order</button></div></td></tr>';
+      return '<tr><td><strong>' + esc(a.client_name || order?.customer_name || "Client name needed") + '</strong><small>' + esc(order?.order_number || "Order") + ' · ' + esc(order?.customer_email || "") + '</small></td><td>' + esc(a.account_size) + '<small>' + esc(a.account_type) + ' · #' + Number(a.account_number_in_order || 1) + '</small></td><td>' + statusPill(String(a.account_status || "unknown").toLowerCase()) + '</td><td>' + money(a.starting_balance) + '</td><td>' + money(a.current_balance) + '</td><td class="' + (pnl >= 0 ? "success" : "error") + '">' + (pnl > 0 ? "+" : "") + money(pnl) + '</td><td>' + dateTime(a.daily_updated_at || a.performance_updated_at || a.updated_at) + '</td><td><div class="account-table-actions"><button class="primary" type="button" data-edit-account="' + esc(a.id) + '">Quick edit</button><button class="quiet" type="button" data-open-order="' + esc(a.order_id) + '">Open order</button></div></td></tr>';
     }).join("") + '</tbody></table>' : '<div class="empty">No trading accounts match those filters.</div>';
   }
 
@@ -344,7 +353,7 @@
     if (!account) return toast("That account is no longer in the list. Refresh and try again.", "error");
     const order = state.orders.find((row) => row.id === account.order_id);
     $("accountEditId").value = account.id;
-    $("accountEditTitle").textContent = "Edit " + (account.account_size || "trading account");
+    $("accountEditTitle").textContent = "Quick edit " + (account.account_size || "trading account");
     $("accountEditSubtitle").textContent = [account.account_type, order?.order_number, order?.customer_email].filter(Boolean).join(" · ");
     $("accountEditClient").value = account.client_name || order?.customer_name || "";
     $("accountEditStatus").value = String(account.account_status || "awaiting_assignment").toLowerCase();
