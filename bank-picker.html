@@ -363,14 +363,14 @@ main.picker .back,main.picker .option{touch-action:manipulation!important;pointe
     t.vx+=(awayX/awayDist)*steer;t.vy+=(awayY/awayDist)*steer;
     const speed=Math.hypot(t.vx,t.vy),maxSpeed=.24;if(speed>maxSpeed){t.vx=t.vx/speed*maxSpeed;t.vy=t.vy/speed*maxSpeed;}
    }
-   t.x+=t.vx*dt+Math.sin(time*t.speed*1000+t.phase)*t.driftX*.035;t.y+=t.vy*dt+Math.cos(time*t.speed*850+t.phase)*t.driftY*.035;if(t.x<16||t.x>w-16){t.x=Math.max(16,Math.min(w-16,t.x));t.vx*=-1;}if(t.y<40||t.y>h-40){t.y=Math.max(40,Math.min(h-40,t.y));t.vy*=-1;}const safe=keepOutsidePanel(t.x,t.y,t.width/2,t.height/2,panel);if(safe.x!==t.x){t.x=safe.x;t.vx*=-1;}if(safe.y!==t.y){t.y=safe.y;t.vy*=-1;}const shipRect=ship.getBoundingClientRect(),left=t.x-t.width/2,right=t.x+t.width/2,top=t.y-t.height/2,bottom=t.y+t.height/2;
+   t.x+=t.vx*dt+Math.sin(time*t.speed*1000+t.phase)*t.driftX*.035;t.y+=t.vy*dt+Math.cos(time*t.speed*850+t.phase)*t.driftY*.035;if(t.x<16||t.x>w-16){t.x=Math.max(16,Math.min(w-16,t.x));t.vx*=-1;}if(t.y<40||t.y>h-40){t.y=Math.max(40,Math.min(h-40,t.y));t.vy*=-1;}const safe=keepOutsidePanel(t.x,t.y,t.width/2,t.height/2,panel);if(safe.x!==t.x){t.x=safe.x;t.vx*=-1;}if(safe.y!==t.y){t.y=safe.y;t.vy*=-1;}const collisionShipRect=ship.getBoundingClientRect(),left=t.x-t.width/2,right=t.x+t.width/2,top=t.y-t.height/2,bottom=t.y+t.height/2;
    const ellipseTouch=(cx,cy,rx,ry)=>{const nx=Math.max(left,Math.min(right,cx)),ny=Math.max(top,Math.min(bottom,cy));return ((nx-cx)*(nx-cx))/(rx*rx)+((ny-cy)*(ny-cy))/(ry*ry)<=1;};
-   const domeTouch=ellipseTouch(shipRect.left+shipRect.width*.5,shipRect.top+shipRect.height*.276,shipRect.width*.227,shipRect.height*.276);
-   const discTouch=ellipseTouch(shipRect.left+shipRect.width*.5,shipRect.top+shipRect.height*.75,shipRect.width*.443,shipRect.height*.25);
+   const domeTouch=ellipseTouch(collisionShipRect.left+collisionShipRect.width*.5,collisionShipRect.top+collisionShipRect.height*.276,collisionShipRect.width*.227,collisionShipRect.height*.276);
+   const discTouch=ellipseTouch(collisionShipRect.left+collisionShipRect.width*.5,collisionShipRect.top+collisionShipRect.height*.75,collisionShipRect.width*.443,collisionShipRect.height*.25);
    if(domeTouch||discTouch){
-    const cx=shipRect.left+shipRect.width*.5,cy=shipRect.top+shipRect.height*.5,dx=t.x-cx,dy=t.y-cy;
-    if(Math.abs(dx)/(shipRect.width*.5)>Math.abs(dy)/(shipRect.height*.5)){t.x=dx<0?shipRect.left-t.width/2-1:shipRect.right+t.width/2+1;t.vx*=-1;}
-    else{t.y=dy<0?shipRect.top-t.height/2-1:shipRect.bottom+t.height/2+1;t.vy*=-1;}
+    const cx=collisionShipRect.left+collisionShipRect.width*.5,cy=collisionShipRect.top+collisionShipRect.height*.5,dx=t.x-cx,dy=t.y-cy;
+    if(Math.abs(dx)/(collisionShipRect.width*.5)>Math.abs(dy)/(collisionShipRect.height*.5)){t.x=dx<0?collisionShipRect.left-t.width/2-1:collisionShipRect.right+t.width/2+1;t.vx*=-1;}
+    else{t.y=dy<0?collisionShipRect.top-t.height/2-1:collisionShipRect.bottom+t.height/2+1;t.vy*=-1;}
    }t.el.style.left=(t.x-t.width/2)+'px';t.el.style.top=(t.y-t.height/2)+'px';t.el.style.setProperty('--candle-width',t.width+'px');t.el.style.setProperty('--candle-height',t.height+'px');t.el.style.setProperty('--wick-height',t.wick+'px');t.el.style.setProperty('--wick-left',(t.width/2-1)+'px');t.el.style.setProperty('--body-width',t.bodyWidth+'px');t.el.style.setProperty('--body-left',((t.width-t.bodyWidth)/2)+'px');t.el.style.setProperty('--body-top',t.bodyTop+'px');t.el.style.setProperty('--body-height',t.bodyHeight+'px');});
 
   if(aiming){const t=acquire(aimX,aimY);locked=t;reticle.style.left=aimX+'px';reticle.style.top=aimY+'px';reticle.classList.toggle('locked',!!t);const sx=shipX+41,sy=shipY+27,dx=aimX-sx,dy=aimY-sy;guide.style.left=sx+'px';guide.style.top=sy+'px';guide.style.width=Math.hypot(dx,dy)+'px';guide.style.transform='rotate('+Math.atan2(dy,dx)+'rad)';guide.classList.add('active');}
