@@ -23,7 +23,7 @@ Deno.serve(async (req) => {
     const serviceKey = secretKeys.default || Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
     const gmailUser = Deno.env.get("GMAIL_USER");
     const gmailPassword = Deno.env.get("GMAIL_APP_PASSWORD");
-    const emailFrom = Deno.env.get("EMAIL_FROM") || "LevarageKing <levarageking@gmail.com>";
+    const emailFrom = Deno.env.get("EMAIL_FROM") || "LevarageKing <damianbroton386@gmail.com>";
     if (!supabaseUrl || !anonKey || !serviceKey || !gmailUser || !gmailPassword) {
       throw new Error("Email function is missing one or more required Supabase/Gmail secrets.");
     }
