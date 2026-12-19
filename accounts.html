@@ -535,7 +535,7 @@ async function continueWithSelection(){
 }
 function openModal(i){selectedProductIndex=i;const x=products[current].items[i];document.getElementById('modalTitle').textContent=x[0]+' · '+products[current].title;document.getElementById('modalPrice').textContent='£'+x[1].toLocaleString('en-GB');const labels=[['Profit target',x[2]],['Daily loss limit',x[3]],['Maximum loss',x[4]],['Best day consistency',x[5]],['Trading period','Unlimited'],['Minimum trading days','None']];document.getElementById('modalRules').innerHTML=labels.map(a=>`<div class="rule"><small>${a[0]}</small><b>${a[1]}</b></div>`).join('');document.getElementById('modalNote').textContent=current==='one'?'One evaluation phase. No separate verification phase. Reward split and all account conditions require final verification before publication.':'No evaluation phase. Immediate activation is subject to final account provider, contract and eligibility terms.';document.getElementById('toast').classList.remove('show');document.getElementById('modalBack').classList.add('show')}
 
-let pendingCart=JSON.parse(localStorage.getItem('lkPendingCart')||'[]');
+let pendingCart=[];try{const savedPendingCart=JSON.parse(localStorage.getItem('lkPendingCart')||'[]');pendingCart=Array.isArray(savedPendingCart)?savedPendingCart:[]}catch(error){pendingCart=[]}
 let selectedProductIndex=0;
 function closeModal(){document.getElementById('modalBack').classList.remove('show')}
 function addToCart(){
