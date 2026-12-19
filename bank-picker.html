@@ -233,7 +233,7 @@ main.picker .back,main.picker .option{touch-action:manipulation!important;pointe
  const reticle=document.createElement('i');reticle.className='aim-reticle';reticle.innerHTML='<i></i>';layer.appendChild(reticle);
  const guide=document.createElement('i');guide.className='ship-target-line';layer.appendChild(guide);
  const mobileArcade=window.matchMedia('(max-width: 600px)').matches;
- let shipX=innerWidth*.5,shipY=innerHeight*.28,last=performance.now(),aiming=false,pointerId=null,aimX=shipX,aimY=shipY,locked=null,shots=0,impactUntil=0,previousShipX=shipX,previousShipY=shipY,shipVx=0,shipVy=0,impactFlight=null,holdAtImpact=false,holdUntil=0,holdX=0,holdY=0;
+ let shipX=innerWidth*.5,shipY=innerHeight*.28,last=performance.now(),aiming=false,pointerId=null,inputPointerId=null,shotPending=false,aimX=shipX,aimY=shipY,locked=null,shots=0,impactUntil=0,previousShipX=shipX,previousShipY=shipY,shipVx=0,shipVy=0,impactFlight=null,holdAtImpact=false,holdUntil=0,holdX=0,holdY=0;
  function panelImpact(){const p=document.querySelector('main.picker');p.classList.add('panel-impact');clearTimeout(impactUntil);impactUntil=setTimeout(()=>p.classList.remove('panel-impact'),190);}
  function keepOutsidePanel(x,y,hw,hh,rect){const left=rect.left-hw,right=rect.right+hw,top=rect.top-hh,bottom=rect.bottom+hh;if(x>left&&x<right&&y>top&&y<bottom){const options=[{d:x-left,axis:'x',v:left},{d:right-x,axis:'x',v:right},{d:y-top,axis:'y',v:top},{d:bottom-y,axis:'y',v:bottom}].sort((a,b)=>a.d-b.d);const hit=options[0];if(hit.axis==='x')x=hit.v;else y=hit.v;panelImpact();}return{x,y};}
  function burst(x,y){const b=document.createElement('i');b.className='hit-burst';b.style.left=x+'px';b.style.top=y+'px';layer.appendChild(b);setTimeout(()=>b.remove(),700);}
@@ -280,24 +280,26 @@ main.picker .back,main.picker .option{touch-action:manipulation!important;pointe
   function hitTarget(t,show=true){if(!t||!t.el.isConnected)return null;const point={x:t.x,y:t.y,width:t.width,height:t.height};burst(t.x,t.y);const i=targets.indexOf(t);if(i>=0)targets.splice(i,1);hits++;const previousCometCount=cometCount;cometCount=Math.min(10000,cometCount+1);if(cometCount>previousCometCount&&(cometCount<=500?cometCount%10===0:(cometCount-500)%50===0))goldCometCelebration(cometCount);streak++;const multiplier=streak;points+=1;scoreValue.textContent=String(points).padStart(3,'0');if(points>personalBest){personalBest=points;bestValue.textContent=String(personalBest).padStart(3,'0');try{localStorage.setItem('candleHunterPersonalBest',String(personalBest));}catch(e){}}streakValue.textContent='STREAK '+streak;streakValue.classList.toggle('hot',streak>=3);clearTimeout(streakBannerTimer);streakBannerTimer=setTimeout(()=>{streak=0;cometCount=0;points=0;scoreValue.textContent='000';streakValue.textContent='STREAK 0';streakValue.classList.remove('hot');if(streakMarker){streakMarker.classList.add('blackhole-out');clearTimeout(streakRemoveTimer);streakRemoveTimer=setTimeout(()=>{if(streakMarker){streakMarker.remove();streakMarker=null;}},1300);}},2000);t.el.remove();if(show)showStreak(multiplier,point);setTimeout(makeTarget,850);return{point,multiplier};}
  function acquire(x,y){let best=null,dist=Infinity;targets.forEach(t=>{const d=Math.hypot(t.x-x,t.y-y);if(d<dist&&d<58){best=t;dist=d}});return best}
  function fire(){
-  if(impactFlight)return;
+  if(impactFlight||shotPending)return;
   const t=acquire(aimX,aimY);if(!t){clearTimeout(streakBannerTimer);streak=0;streakValue.textContent='STREAK 0';streakValue.classList.remove('hot');if(streakMarker){streakMarker.remove();streakMarker=null;}return;}
+  shotPending=true;
   const x=shipX,y=shipY+29,dx=t.x-x,dy=t.y-y,len=Math.hypot(dx,dy),beam=document.createElement('i');beam.className='laser-shot';beam.style.left=x+'px';beam.style.top=y+'px';beam.style.width=len+'px';beam.style.transform='rotate('+Math.atan2(dy,dx)+'rad)';layer.appendChild(beam);
   setTimeout(()=>{
    beam.remove();
-   if(!t.el.isConnected)return;
+   if(!t.el.isConnected){shotPending=false;return;}
    const result=hitTarget(t,false);
+   shotPending=false;
    if(result){
     if(mobileArcade){showStreak(result.multiplier,result.point);holdAtImpact=false;impactFlight=null;}
     else impactFlight={x:result.point.x,y:result.point.y,width:result.point.width,height:result.point.height,multiplier:result.multiplier};
    }
-  },150);
+   },150);
  }
- function pointerStart(e){if(e.button!==undefined&&e.button!==0)return;e.preventDefault();aiming=true;pointerId=e.pointerId;aimX=e.clientX;aimY=e.clientY;ship.classList.add('aiming');reticle.classList.add('active');try{ship.setPointerCapture(pointerId)}catch(_){}}
- function pointerMove(e){if(!aiming||e.pointerId!==pointerId)return;e.preventDefault();aimX=e.clientX;aimY=e.clientY;}
- function pointerEnd(e){if(!aiming||e.pointerId!==pointerId)return;e.preventDefault();fire();aiming=false;pointerId=null;ship.classList.remove('aiming');reticle.classList.remove('active','locked');guide.classList.remove('active');}
- ship.addEventListener('pointerdown',pointerStart);ship.addEventListener('pointermove',pointerMove);ship.addEventListener('pointerup',pointerEnd);ship.addEventListener('pointercancel',pointerEnd);
- layer.addEventListener('pointerdown',e=>{const el=e.target.closest('.candle-target');if(!el||impactFlight)return;const t=targets.find(item=>item.el===el);if(!t)return;e.preventDefault();aimX=t.x;aimY=t.y;fire();});
+ function pointerStart(e){if(!e.isPrimary||inputPointerId!==null||(e.button!==undefined&&e.button!==0))return;e.preventDefault();inputPointerId=e.pointerId;aiming=true;pointerId=e.pointerId;aimX=e.clientX;aimY=e.clientY;ship.classList.add('aiming');reticle.classList.add('active');try{ship.setPointerCapture(pointerId)}catch(_){}}
+ function pointerMove(e){if(!aiming||e.pointerId!==pointerId||e.isPrimary===false)return;e.preventDefault();aimX=e.clientX;aimY=e.clientY;}
+ function pointerEnd(e){if(!aiming||e.pointerId!==pointerId)return;e.preventDefault();if(e.type==='pointerup')fire();aiming=false;pointerId=null;inputPointerId=null;ship.classList.remove('aiming');reticle.classList.remove('active','locked');guide.classList.remove('active');}
+ ship.addEventListener('pointerdown',pointerStart);ship.addEventListener('pointermove',pointerMove);ship.addEventListener('pointerup',pointerEnd);ship.addEventListener('pointercancel',pointerEnd);ship.addEventListener('lostpointercapture',pointerEnd);
+ layer.addEventListener('pointerdown',e=>{if(!e.isPrimary||inputPointerId!==null||aiming||shotPending||impactFlight)return;const el=e.target.closest('.candle-target');if(!el)return;const t=targets.find(item=>item.el===el);if(!t)return;e.preventDefault();inputPointerId=e.pointerId;aimX=t.x;aimY=t.y;fire();inputPointerId=null;});
  ship.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();aiming=true;reticle.classList.add('active');aimX=shipX;aimY=shipY;}});
  ship.addEventListener('keyup',e=>{if(aiming&&(e.key===' '||e.key==='Enter')){fire();aiming=false;reticle.classList.remove('active','locked');}});
  function animate(now){
