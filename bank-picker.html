@@ -124,6 +124,26 @@ main.picker .back,main.picker .option{touch-action:manipulation!important;pointe
 @media(max-width:600px){.trade-comet{width:66px}.comet-toast{top:auto;bottom:calc(50% - 225px);font-size:10px}}
 @media(prefers-reduced-motion:reduce){.comet-layer{display:none}}
 
+
+/* Candlestick comets: a glowing candle body with wick, sparks and a long plasma tail. */
+.comet-layer{position:fixed;inset:0;z-index:7;overflow:hidden;pointer-events:none}
+.trade-comet{position:absolute;left:0;top:0;width:132px;height:44px;border:0;padding:0;background:transparent;pointer-events:auto;cursor:pointer;touch-action:manipulation;animation:cometFlight var(--duration) linear forwards;filter:drop-shadow(0 0 8px #61dfff);-webkit-tap-highlight-color:transparent}
+.comet-tail{position:absolute;left:0;top:20px;width:112px;height:5px;border-radius:100%;background:linear-gradient(90deg,transparent 0%,#8d5cff22 28%,#8d5cff88 58%,#42dfff 88%,#fff 100%);box-shadow:0 0 8px #55dfff,0 0 18px #995cff88;transform-origin:right center}
+.comet-flare{position:absolute;left:88px;top:10px;width:28px;height:28px;border-radius:50%;background:radial-gradient(circle,#fff 0 10%,#d9ffff 20%,#5deaff 43%,#8b5cff 68%,transparent 73%);box-shadow:0 0 12px 5px #5deaff99,0 0 30px 12px #925cff66}
+.comet-candle{position:absolute;left:99px;top:14px;width:8px;height:20px;border-radius:2px;background:linear-gradient(90deg,#18a77e,#75ffd0 48%,#19b887);box-shadow:0 0 8px #4dffc6,0 0 18px #3cebb588}
+.comet-candle:before{content:"";position:absolute;left:3px;top:-9px;width:2px;height:38px;background:#a5ffe3;box-shadow:0 0 5px #52ffd0}
+.comet-candle.red{background:linear-gradient(90deg,#c72b55,#ff8da8 48%,#d72c5b);box-shadow:0 0 8px #ff5e8b,0 0 18px #ff477788}
+.comet-candle.red:before{background:#ffb1c3;box-shadow:0 0 5px #ff5e8b}
+.comet-spark{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;box-shadow:0 0 7px 2px #6feaff;animation:sparkFlicker .7s ease-in-out infinite alternate}
+.comet-spark.one{left:58px;top:9px}.comet-spark.two{left:74px;top:32px;animation-delay:.3s}.comet-spark.three{left:35px;top:25px;animation-delay:.5s}
+@keyframes sparkFlicker{from{opacity:.25;transform:scale(.5)}to{opacity:1;transform:scale(1.5)}}
+@keyframes cometFlight{from{transform:translate3d(0,0,0) rotate(var(--tilt));opacity:0}9%,86%{opacity:1}to{transform:translate3d(var(--travel-x),var(--travel-y),0) rotate(var(--tilt));opacity:0}}
+.comet-burst{position:fixed;z-index:9;pointer-events:none;width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:0 0 12px 6px #72eaff,0 0 30px 12px #9a5cff;animation:cometBurst .8s ease-out forwards}
+@keyframes cometBurst{0%{transform:scale(.3);opacity:1}55%{transform:scale(5);opacity:.9}100%{transform:scale(9);opacity:0}}
+.comet-toast{position:fixed;z-index:10;left:50%;top:calc(50% + 190px);transform:translateX(-50%);max-width:calc(100vw - 32px);padding:10px 16px;border:1px solid #66dfff99;border-radius:999px;background:rgba(12,13,30,.96);color:#eafaff;font:700 11px/1.35 ui-sans-serif,system-ui;text-align:center;box-shadow:0 0 22px #8e5cff66;pointer-events:none;animation:toastPop 2.2s ease forwards;white-space:nowrap}
+@keyframes toastPop{0%{opacity:0;translate:0 8px}12%,78%{opacity:1;translate:0 0}100%{opacity:0;translate:0 -8px}}
+@media(max-width:600px){.trade-comet{width:120px;height:42px}.comet-tail{width:102px}.comet-flare{left:80px}.comet-candle{left:91px}.comet-toast{top:auto;bottom:calc(50% - 225px);font-size:10px}}
+
 </style>
 </head>
 <body>
@@ -145,20 +165,20 @@ main.picker .back,main.picker .option{touch-action:manipulation!important;pointe
  const params=new URLSearchParams(location.search),raw=params.get('return')||'./payment-methods.html';
  let returnUrl='./payment-methods.html';try{const p=new URL(raw,location.href);if(p.origin===location.origin)returnUrl=p.href;}catch(e){}
 
+
  const layer=document.createElement('div');layer.className='comet-layer';document.body.appendChild(layer);
  const messages=['MARKET SPARK • XAUUSD','MOMENTUM DETECTED • NAS100','STAY SHARP • TRADE THE PLAN','RISK FIRST • EXECUTE WITH DISCIPLINE'];
  const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
- if(!reduced){
-  function launchComet(){
-   if(document.hidden)return;
-   const comet=document.createElement('button');comet.type='button';comet.className='trade-comet';comet.setAttribute('aria-label','Catch the trading comet');
-   const start=8+Math.random()*84,travel=(Math.random()-.5)*Math.min(260,innerHeight*.32),duration=7+Math.random()*4,tilt=(-12+Math.random()*24)+'deg';
-   comet.style.setProperty('--start-y',start+'vh');comet.style.setProperty('--travel-y',travel+'px');comet.style.setProperty('--duration',duration+'s');comet.style.setProperty('--tilt',tilt);
-   comet.addEventListener('click',()=>{const rect=comet.getBoundingClientRect(),burst=document.createElement('span');burst.className='comet-burst';burst.style.left=(rect.left+rect.width/2-6)+'px';burst.style.top=(rect.top+rect.height/2-6)+'px';document.body.appendChild(burst);const toast=document.createElement('div');toast.className='comet-toast';toast.textContent=messages[Math.floor(Math.random()*messages.length)];document.body.appendChild(toast);comet.remove();setTimeout(()=>burst.remove(),850);setTimeout(()=>toast.remove(),2300);},{once:true});
-   layer.appendChild(comet);setTimeout(()=>comet.remove(),duration*1000+300);
-  }
-  setTimeout(launchComet,1200);setInterval(launchComet,4200);
+ function launchComet(){
+  if(document.hidden)return;
+  const comet=document.createElement('button');comet.type='button';comet.className='trade-comet';comet.setAttribute('aria-label','Catch the trading candlestick comet');
+  comet.innerHTML='<span class="comet-tail"></span><span class="comet-flare"></span><span class="comet-candle '+(Math.random()>.5?'red':'')+'"></span><i class="comet-spark one"></i><i class="comet-spark two"></i><i class="comet-spark three"></i>';
+  const fromLeft=Math.random()>.5,small=innerWidth<600,startX=fromLeft?-145:innerWidth+15,startY=35+Math.random()*Math.max(100,innerHeight-100),endX=fromLeft?innerWidth+180:-180,endY=startY+(Math.random()-.5)*Math.min(300,innerHeight*.38),duration=reduced?15+Math.random()*4:8+Math.random()*4,tilt=(fromLeft?1:-1)*(8+Math.random()*15)+'deg';
+  comet.style.left=startX+'px';comet.style.top=startY+'px';comet.style.setProperty('--travel-x',(endX-startX)+'px');comet.style.setProperty('--travel-y',(endY-startY)+'px');comet.style.setProperty('--duration',duration+'s');comet.style.setProperty('--tilt',tilt);
+  comet.addEventListener('click',()=>{const rect=comet.getBoundingClientRect(),burst=document.createElement('span');burst.className='comet-burst';burst.style.left=(rect.left+rect.width/2-6)+'px';burst.style.top=(rect.top+rect.height/2-6)+'px';document.body.appendChild(burst);const toast=document.createElement('div');toast.className='comet-toast';toast.textContent=messages[Math.floor(Math.random()*messages.length)];document.body.appendChild(toast);comet.remove();setTimeout(()=>burst.remove(),850);setTimeout(()=>toast.remove(),2300);},{once:true});
+  layer.appendChild(comet);setTimeout(()=>comet.remove(),duration*1000+300);
  }
+ setTimeout(launchComet,700);setInterval(launchComet,reduced?9000:3600);
 
  document.getElementById('backButton').addEventListener('click',()=>location.href=returnUrl);
  const ua=navigator.userAgent||'',ios=/iPhone|iPad|iPod/i.test(ua),android=/Android/i.test(ua);
