@@ -120,9 +120,9 @@ function closeBankPicker(){
  if(bankPickerReturnFocus&&typeof bankPickerReturnFocus.focus==='function')bankPickerReturnFocus.focus();
 }
 function openBankPicker(){
- const modal=document.getElementById('bankPickerBackdrop');
- if(!modal)return;
- if(modal.parentElement!==document.body)document.body.appendChild(modal);
+ const returnTo=window.location.href;
+ window.location.href='./bank-picker.html?return='+encodeURIComponent(returnTo);
+}
  bankPickerReturnFocus=document.querySelector('.bank-action-row button');
  const ua=navigator.userAgent||'';
  const ios=/iPhone|iPad|iPod/i.test(ua);
