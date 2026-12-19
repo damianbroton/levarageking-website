@@ -343,21 +343,13 @@ footer{padding:25px 0 35px;color:#81798e;font-size:10px;line-height:1.8;text-ali
   });
  }
  function schedule(){
-  clearInterval(timer);
-  // On phones, keep the page height stable: no timed accordion changes.
-  // Visitors can still open any step themselves by tapping it.
-  if(reduce || window.matchMedia('(max-width:760px)').matches)return;
-  timer=setInterval(()=>{if(!paused)activate(active+1)},4000);
+  // Keep the page height stable on every screen size. Steps change only when clicked.
  }
  steps.forEach((step,i)=>{
   step.addEventListener('click',()=>{activate(i);schedule()});
-  step.addEventListener('mouseenter',()=>{paused=true});
-  step.addEventListener('mouseleave',()=>{paused=false});
-  step.addEventListener('focusin',()=>{paused=true});
-  step.addEventListener('focusout',()=>{paused=false});
+
  });
- activate(0);schedule();
- document.addEventListener('visibilitychange',()=>{paused=document.hidden});
+ activate(0);
 })();
 </script>
 <script>
