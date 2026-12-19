@@ -223,7 +223,17 @@
     $("ordersPageLabel").textContent = "Page " + state.orderPage + " of " + pages;
     $("ordersPrev").disabled = state.orderPage <= 1;
     $("ordersNext").disabled = state.orderPage >= pages;
-    $("ordersList").innerHTML = visible.length ? visible.map(renderOrder).join("") : '<div class="empty">No orders match those filters.</div>';
+    if (!visible.length) {
+      $("ordersList").innerHTML = '<div class="empty">No orders match those filters.</div>';
+      return;
+    }
+    $("ordersList").innerHTML = visible.map((order) => {
+      try { return renderOrder(order); }
+      catch (error) {
+        console.error("Could not render order", order?.id, error);
+        return '<article class="order-card"><div class="order-top"><div class="order-title"><strong>' + esc(order?.order_number || "Order") + ' · ' + esc(order?.customer_name || "Customer") + '</strong><small>' + esc(order?.customer_email || "") + '</small></div><div class="order-meta">' + money(order?.total_gbp) + '<small>' + dateTime(order?.created_at) + '</small></div></div><p class="status-text">This order was loaded but could not be displayed fully. Refresh the page or contact support if this continues.</p></article>';
+      }
+    }).join("");
   }
   function renderOrder(order) {
     const selectedAwaiting = ["payment_submitted", "pending_payment"].includes(order.status) ? order.status : "pending_payment";
