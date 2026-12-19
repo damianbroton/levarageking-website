@@ -33,7 +33,7 @@ main{padding:54px 0 78px}.eyebrow{display:flex;align-items:center;gap:9px;color:
 .bank-action-row{margin:0}
 .bank-action-row .btn{width:100%;min-height:56px;font-size:13px;letter-spacing:.035em}
 .bank-action-note{font-size:11px;line-height:1.6;margin:12px 0 0;color:#a99dbb}
-.bank-picker-backdrop{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));background:#080610;backdrop-filter:none;overflow-y:auto;overscroll-behavior:contain}
+.bank-picker-backdrop{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));background:transparent;backdrop-filter:none;overflow:hidden;overscroll-behavior:none}
 .bank-picker-backdrop.is-open{display:flex}
 .bank-picker{max-height:calc(100dvh - 28px);overflow-y:auto;overscroll-behavior:contain;margin:auto}
 @supports not (height:100dvh){.bank-picker{max-height:calc(100vh - 28px)}}
@@ -58,6 +58,21 @@ main{padding:54px 0 78px}.eyebrow{display:flex;align-items:center;gap:9px;color:
 .bank-picker-foot{font-size:10px;color:#8f849f;line-height:1.55;margin:15px 0 0}
 @media(min-width:700px){.bank-picker-backdrop{align-items:center}.bank-picker{border-radius:24px}}
 @media(max-width:420px){.bank-actions{padding:18px}.bank-picker{padding:18px;width:100%;max-height:calc(100dvh - 32px)}.bank-picker h2{font-size:20px}.bank-picker-copy{margin:6px 0 12px}.bank-picker-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.bank-picker-option{min-height:86px;padding:10px;flex-direction:column;align-items:flex-start;gap:6px}.bank-picker-icon{width:38px;height:38px;flex-basis:38px}.bank-picker-icon svg,.bank-picker-icon img{width:100%;height:100%}.bank-picker-name{font-size:11px}.bank-picker-action{font-size:9px}.bank-picker-foot{margin-top:10px}}
+@media(prefers-reduced-motion:reduce){.bank-picker{animation:none}}
+
+
+/* Standalone, fixed bank picker: show only the picker while active */
+html.bank-picker-active,body.bank-picker-active{background:transparent!important;overflow:hidden!important;overscroll-behavior:none!important}
+body.bank-picker-active .ambient,
+body.bank-picker-active header,
+body.bank-picker-active footer,
+body.bank-picker-active main>.eyebrow,
+body.bank-picker-active main>.hero-title,
+body.bank-picker-active main>.lead,
+body.bank-picker-active main>.panel>*:not(#bankPickerBackdrop){visibility:hidden!important}
+.bank-picker-backdrop.is-open{display:flex;position:fixed;inset:0;min-height:100vh;min-height:100dvh}
+.bank-picker{width:min(100%,520px);max-height:calc(100dvh - 24px);overflow-y:auto;margin:0;overscroll-behavior:contain}
+@supports not (height:100dvh){.bank-picker{max-height:calc(100vh - 24px)}}
 @media(prefers-reduced-motion:reduce){.bank-picker{animation:none}}
 
 </style><link rel="stylesheet" href="lk-effects.css?v=53">
@@ -94,7 +109,7 @@ async function copyText(value,button){try{await navigator.clipboard.writeText(va
 let bankPickerReturnFocus=null;
 function closeBankPicker(){
  const modal=document.getElementById('bankPickerBackdrop');
- if(modal){modal.classList.remove('is-open');modal.setAttribute('aria-hidden','true');document.body.style.overflow='';}
+ if(modal){modal.classList.remove('is-open');modal.setAttribute('aria-hidden','true');document.body.style.overflow='';document.body.classList.remove('bank-picker-active');document.documentElement.classList.remove('bank-picker-active');}
  if(bankPickerReturnFocus&&typeof bankPickerReturnFocus.focus==='function')bankPickerReturnFocus.focus();
 }
 function openBankPicker(){
@@ -107,7 +122,7 @@ function openBankPicker(){
  modal.querySelectorAll('[data-bank-option]').forEach(link=>{
   link.href=ios?link.dataset.ios:android?link.dataset.android:link.dataset.ios;
  });
- modal.classList.add('is-open');modal.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';
+ modal.classList.add('is-open');modal.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';document.body.classList.add('bank-picker-active');document.documentElement.classList.add('bank-picker-active');
  const first=modal.querySelector('.bank-picker-close');if(first)first.focus();
 }
 document.addEventListener('keydown',event=>{if(event.key==='Escape')closeBankPicker();});
