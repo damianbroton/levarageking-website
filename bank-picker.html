@@ -255,7 +255,14 @@ main.picker .back,main.picker .option{touch-action:manipulation!important;pointe
    const flash=document.createElement('i');flash.className='gold-comet-flash';document.body.appendChild(flash);flash.addEventListener('animationend',()=>flash.remove(),{once:true});
    for(let i=0;i<10;i++){
     const pop=document.createElement('span');pop.className='gold-milestone-pop';pop.textContent='×'+count;
-    pop.style.setProperty('--pop-x',(7+Math.random()*86)+'vw');pop.style.setProperty('--pop-y',(10+Math.random()*78)+'vh');
+    const panel=document.querySelector('main.picker').getBoundingClientRect(),pad=42;
+    let px=innerWidth*.5,py=innerHeight*.12,placed=false;
+    for(let attempt=0;attempt<40;attempt++){
+     const candidateX=innerWidth*(.07+Math.random()*.86),candidateY=innerHeight*(.08+Math.random()*.84);
+     if(candidateX<panel.left-pad||candidateX>panel.right+pad||candidateY<panel.top-pad||candidateY>panel.bottom+pad){px=candidateX;py=candidateY;placed=true;break;}
+    }
+    if(!placed){px=innerWidth*.5;py=panel.top>innerHeight*.5?Math.max(28,panel.top*.5):Math.min(innerHeight-28,(panel.bottom+innerHeight)*.5);}
+    pop.style.setProperty('--pop-x',px+'px');pop.style.setProperty('--pop-y',py+'px');
     pop.style.setProperty('--pop-tilt',(Math.random()*34-17)+'deg');pop.style.setProperty('--pop-delay',(Math.random()*.16)+'s');
     document.body.appendChild(pop);pop.addEventListener('animationend',()=>pop.remove(),{once:true});
    }
