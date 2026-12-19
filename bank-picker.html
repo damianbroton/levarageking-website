@@ -130,9 +130,9 @@ main.picker .back,main.picker .option{touch-action:manipulation!important;pointe
 
 /* Playful alien trading arcade: roaming saucer, floating candle targets and laser effects. */
 .comet-layer{position:fixed;inset:0;z-index:8;overflow:hidden;pointer-events:none}
-.alien-ship{position:absolute;width:88px;height:58px;border:0;padding:0;background:transparent;pointer-events:auto;cursor:pointer;touch-action:manipulation;filter:drop-shadow(0 0 9px #56eaff);transform-origin:center;z-index:2;-webkit-tap-highlight-color:transparent}
-.ship-disc{position:absolute;left:5px;bottom:5px;width:78px;height:29px;border-radius:50%;background:linear-gradient(180deg,#c8faff,#4d7fae 38%,#25385f 70%,#11162d);border:1px solid #a7f6ff;box-shadow:inset 0 -5px 8px #080d28,0 0 12px #42dfff99}
-.ship-dome{position:absolute;left:27px;top:1px;width:36px;height:30px;border-radius:55% 55% 40% 40%;background:radial-gradient(ellipse at 50% 20%,#eaffff 0 8%,#8cecff 22%,#4c75b7 58%,#24294e 100%);border:1px solid #c5faff;box-shadow:0 0 12px #66dfff99;overflow:hidden}
+.alien-ship{position:absolute;width:88px;height:58px;border:0;padding:0;background:transparent;pointer-events:auto;cursor:pointer;touch-action:manipulation;filter:drop-shadow(0 0 8px #56eaff) drop-shadow(0 0 16px #8b5cff66);transform-origin:50% 50%;z-index:2;-webkit-tap-highlight-color:transparent;transition:filter .2s ease;}
+.ship-disc{position:absolute;left:5px;bottom:5px;width:78px;height:29px;border-radius:50%;background:linear-gradient(180deg,#e1ffff 0%,#8bdfff 13%,#4d7fae 38%,#25385f 70%,#11162d 100%);border:1px solid #a7f6ff;box-shadow:inset 0 -5px 8px #080d28,inset 0 3px 5px #fff9,0 0 12px #42dfff99,0 0 25px #8a5cff55}
+.ship-dome{position:absolute;left:25px;top:0;width:40px;height:32px;border-radius:55% 55% 40% 40%;background:radial-gradient(ellipse at 34% 18%,#fff 0 5%,#baffff 12%,#8cecff 25%,#4c75b7 60%,#24294e 100%);border:1px solid #c5faff;box-shadow:inset 0 2px 5px #fff9,0 0 12px #66dfff99;overflow:hidden}
 .alien-eyes{position:absolute;left:8px;top:12px;width:5px;height:7px;border-radius:50%;background:#10182b;box-shadow:12px 0 #10182b}
 .ship-light{position:absolute;bottom:10px;width:6px;height:6px;border-radius:50%;background:#a9fff1;box-shadow:0 0 9px 3px #4affd0;animation:shipBlink .55s ease-in-out infinite alternate}
 .ship-light.l1{left:17px}.ship-light.l2{right:17px;animation-delay:.25s}
@@ -153,11 +153,11 @@ main.picker .back,main.picker .option{touch-action:manipulation!important;pointe
 
 
 /* Richer OHLC candle bodies with distinct wick and animated buying/selling pulse. */
-.candle-target{width:var(--candle-width,24px);height:var(--candle-height,76px);animation:none!important;filter:none}
-.candle-target:before{left:var(--wick-left,11px);width:2px;height:var(--wick-height,76px);opacity:.95;box-shadow:none}
-.candle-body{left:var(--body-left,3px);top:var(--body-top,22px);width:var(--body-width,18px);height:var(--body-height,31px);border-radius:2px;background:linear-gradient(90deg,color-mix(in srgb,currentColor 58%,#07111b),currentColor 48%,color-mix(in srgb,currentColor 78%,#fff) 58%,currentColor 76%,color-mix(in srgb,currentColor 58%,#07111b));box-shadow:0 0 4px color-mix(in srgb,currentColor 55%,transparent),inset 0 0 2px #ffffff22}
-.candle-target.bull .candle-body{background:linear-gradient(90deg,#087b61,#42dca7 48%,#55eab6 58%,#29c991 76%,#087b61)}
-.candle-target.bear .candle-body{background:linear-gradient(90deg,#8e173d,#e94c76 48%,#f5688c 58%,#d83d68 76%,#8e173d)}
+.candle-target{appearance:none!important;-webkit-appearance:none!important;border:0!important;outline:0!important;padding:0!important;margin:0!important;background:transparent!important;box-shadow:none!important;width:var(--candle-width,24px);height:var(--candle-height,76px);animation:none!important;filter:none!important;}
+.candle-target:before{left:var(--wick-left,11px);width:2px;height:var(--wick-height,76px);opacity:.95;box-shadow:none!important;border:0!important;background:currentColor!important;}
+.candle-body{left:var(--body-left,3px);top:var(--body-top,22px);width:var(--body-width,18px);height:var(--body-height,31px);border:0!important;outline:0!important;border-radius:2px;background:linear-gradient(90deg,color-mix(in srgb,currentColor 68%,#07111b),currentColor 42%,currentColor 68%,color-mix(in srgb,currentColor 65%,#07111b));box-shadow:0 0 7px color-mix(in srgb,currentColor 48%,transparent)!important;}
+.candle-target.bull .candle-body{background:linear-gradient(90deg,#087b61,#42dca7 42%,#42dca7 68%,#087b61);box-shadow:0 0 7px #35e5aa66!important}
+.candle-target.bear .candle-body{background:linear-gradient(90deg,#8e173d,#e94c76 42%,#e94c76 68%,#8e173d);box-shadow:0 0 7px #ff568466!important}
 @keyframes candleBob{0%,100%{translate:0 0}}
 .aim-reticle{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border:1px solid #8ef8ff;border-radius:50%;box-shadow:0 0 10px #50dfff,inset 0 0 8px #50dfff66;pointer-events:none;z-index:5;opacity:0;transform:scale(.7);transition:opacity .12s,transform .12s}
 .aim-reticle:before,.aim-reticle:after{content:"";position:absolute;background:#bafaff;box-shadow:0 0 5px #55eaff}
@@ -165,9 +165,9 @@ main.picker .back,main.picker .option{touch-action:manipulation!important;pointe
 .aim-reticle.active{opacity:1;transform:scale(1)}
 .aim-reticle.locked{border-color:#7dffbf;box-shadow:0 0 13px #40ffb1,inset 0 0 8px #40ffb166}
 .aim-reticle.locked:before,.aim-reticle.locked:after{background:#aaffd6}
-.ship-target-line{position:absolute;height:2px;transform-origin:left center;background:linear-gradient(90deg,#a4faff,#64eaff,#aaffd6);box-shadow:0 0 7px #65eaff;pointer-events:none;z-index:4;opacity:0}
+.ship-target-line{position:absolute;height:2px;transform-origin:left center;background:repeating-linear-gradient(90deg,#c9ffff 0 8px,#65eaff 8px 13px,transparent 13px 19px);box-shadow:0 0 7px #65eaff,0 0 15px #8c5cff88;pointer-events:none;z-index:4;opacity:0}
 .ship-target-line.active{opacity:.9}
-.alien-ship.aiming .ship-dome{box-shadow:0 0 18px #7dffcb,0 0 28px #53dfff}
+.alien-ship.aiming{filter:drop-shadow(0 0 11px #7dffcb) drop-shadow(0 0 24px #53dfff)}.alien-ship.aiming .ship-dome{box-shadow:inset 0 2px 5px #fff9,0 0 18px #7dffcb,0 0 28px #53dfff}.alien-ship.aiming .ship-engine{transform:scale(1.35);filter:blur(1px) brightness(1.5)}
 .picker.panel-impact{box-shadow:0 24px 80px #000b,0 0 42px #8d55ff88,0 0 22px #55eaff88;filter:brightness(1.13)}
 .candle-target{animation:none!important;translate:none!important}
 @media(max-width:600px){.aim-reticle{width:30px;height:30px;margin:-15px 0 0 -15px}.aim-reticle:before{left:13px;height:38px}.aim-reticle:after{top:13px;width:38px}}
@@ -203,13 +203,13 @@ main.picker .back,main.picker .option{touch-action:manipulation!important;pointe
  function makeTarget(){
   const el=document.createElement('button');el.type='button';el.className='candle-target '+(Math.random()>.5?'bull':'bear');el.setAttribute('aria-label','Floating candlestick target');
   el.innerHTML='<span class="candle-body"></span>';layer.appendChild(el);
-  const width=18+Math.random()*12,height=62+Math.random()*34,bodyWidth=width*(.58+Math.random()*.12),bodyHeight=19+Math.random()*24,bodyTop=12+Math.random()*((height-bodyHeight)-18),wick=height*(.82+Math.random()*.18);const t={el,x:innerWidth*(.13+Math.random()*.74),y:innerHeight*(.12+Math.random()*.76),vx:(Math.random()-.5)*.24,vy:(Math.random()-.5)*.18,phase:Math.random()*6,width,height,bodyWidth,bodyHeight,bodyTop,wick};targets.push(t);
+  const width=18+Math.random()*12,height=62+Math.random()*34,bodyWidth=width*(.58+Math.random()*.12),bodyHeight=19+Math.random()*24,bodyTop=12+Math.random()*((height-bodyHeight)-18),wick=height*(.82+Math.random()*.18);const t={el,x:innerWidth*(.13+Math.random()*.74),y:innerHeight*(.12+Math.random()*.76),vx:(Math.random()-.5)*.34,vy:(Math.random()-.5)*.28,phase:Math.random()*6,driftX:3+Math.random()*8,driftY:3+Math.random()*7,speed:.00035+Math.random()*.00045,width,height,bodyWidth,bodyHeight,bodyTop,wick};targets.push(t);
  }
  for(let i=0;i<5;i++)makeTarget();
  const ship=document.createElement('button');ship.type='button';ship.className='alien-ship';ship.setAttribute('aria-label','Hold and drag to aim, release to fire');ship.innerHTML='<span class="ship-dome"><i class="alien-eyes"></i></span><span class="ship-disc"></span><i class="ship-light l1"></i><i class="ship-light l2"></i><i class="ship-engine"></i>';layer.appendChild(ship);
  const reticle=document.createElement('i');reticle.className='aim-reticle';layer.appendChild(reticle);
  const guide=document.createElement('i');guide.className='ship-target-line';layer.appendChild(guide);
- let shipX=innerWidth*.5,shipY=innerHeight*.28,last=performance.now(),aiming=false,pointerId=null,aimX=shipX,aimY=shipY,locked=null,shots=0,impactUntil=0;
+ let shipX=innerWidth*.5,shipY=innerHeight*.28,last=performance.now(),aiming=false,pointerId=null,aimX=shipX,aimY=shipY,locked=null,shots=0,impactUntil=0,previousShipX=shipX,previousShipY=shipY;
  function panelImpact(){const p=document.querySelector('main.picker');p.classList.add('panel-impact');clearTimeout(impactUntil);impactUntil=setTimeout(()=>p.classList.remove('panel-impact'),190);}
  function keepOutsidePanel(x,y,hw,hh,rect){const left=rect.left-hw,right=rect.right+hw,top=rect.top-hh,bottom=rect.bottom+hh;if(x>left&&x<right&&y>top&&y<bottom){const options=[{d:x-left,axis:'x',v:left},{d:right-x,axis:'x',v:right},{d:y-top,axis:'y',v:top},{d:bottom-y,axis:'y',v:bottom}].sort((a,b)=>a.d-b.d);const hit=options[0];if(hit.axis==='x')x=hit.v;else y=hit.v;panelImpact();}return{x,y};}
  function burst(x,y){const b=document.createElement('i');b.className='hit-burst';b.style.left=x+'px';b.style.top=y+'px';layer.appendChild(b);setTimeout(()=>b.remove(),700);}
@@ -232,8 +232,8 @@ main.picker .back,main.picker .option{touch-action:manipulation!important;pointe
   const targetX=w*(.5+.34*Math.sin(time*.43)+.09*Math.sin(time*1.13)),targetY=h*(.28+.22*Math.sin(time*.71)+.08*Math.cos(time*.39));
   if(!aiming){shipX+=(targetX-shipX)*Math.min(1,dt*.0022);shipY+=(targetY-shipY)*Math.min(1,dt*.0022);}
   const safeShip=keepOutsidePanel(shipX,shipY,47,33,panel);shipX=Math.max(47,Math.min(w-47,safeShip.x));shipY=Math.max(33,Math.min(h-33,safeShip.y));
-  ship.style.left=(shipX-44)+'px';ship.style.top=(shipY-29)+'px';ship.style.rotate=(Math.sin(time*.8)*13)+'deg';
-  targets.forEach(t=>{t.x+=t.vx*dt;t.y+=t.vy*dt;if(t.x<16||t.x>w-16){t.x=Math.max(16,Math.min(w-16,t.x));t.vx*=-1;}if(t.y<40||t.y>h-40){t.y=Math.max(40,Math.min(h-40,t.y));t.vy*=-1;}const safe=keepOutsidePanel(t.x,t.y,t.width/2,t.height/2,panel);if(safe.x!==t.x){t.x=safe.x;t.vx*=-1;}if(safe.y!==t.y){t.y=safe.y;t.vy*=-1;}t.el.style.left=(t.x-t.width/2)+'px';t.el.style.top=(t.y-t.height/2)+'px';t.el.style.setProperty('--candle-width',t.width+'px');t.el.style.setProperty('--candle-height',t.height+'px');t.el.style.setProperty('--wick-height',t.wick+'px');t.el.style.setProperty('--wick-left',(t.width/2-1)+'px');t.el.style.setProperty('--body-width',t.bodyWidth+'px');t.el.style.setProperty('--body-left',((t.width-t.bodyWidth)/2)+'px');t.el.style.setProperty('--body-top',t.bodyTop+'px');t.el.style.setProperty('--body-height',t.bodyHeight+'px');});
+  ship.style.left=(shipX-44)+'px';ship.style.top=(shipY-29)+'px';const heading=aiming?Math.atan2(aimY-shipY,aimX-shipX):Math.atan2(shipY-previousShipY,shipX-previousShipX);const tilt=Math.max(-32,Math.min(32,heading*180/Math.PI));ship.style.rotate=(Number.isFinite(tilt)?tilt:Math.sin(time*.8)*5)+'deg';previousShipX=shipX;previousShipY=shipY;
+  targets.forEach(t=>{t.x+=t.vx*dt+Math.sin(time*t.speed*1000+t.phase)*t.driftX*.035;t.y+=t.vy*dt+Math.cos(time*t.speed*850+t.phase)*t.driftY*.035;if(t.x<16||t.x>w-16){t.x=Math.max(16,Math.min(w-16,t.x));t.vx*=-1;}if(t.y<40||t.y>h-40){t.y=Math.max(40,Math.min(h-40,t.y));t.vy*=-1;}const safe=keepOutsidePanel(t.x,t.y,t.width/2,t.height/2,panel);if(safe.x!==t.x){t.x=safe.x;t.vx*=-1;}if(safe.y!==t.y){t.y=safe.y;t.vy*=-1;}t.el.style.left=(t.x-t.width/2)+'px';t.el.style.top=(t.y-t.height/2)+'px';t.el.style.setProperty('--candle-width',t.width+'px');t.el.style.setProperty('--candle-height',t.height+'px');t.el.style.setProperty('--wick-height',t.wick+'px');t.el.style.setProperty('--wick-left',(t.width/2-1)+'px');t.el.style.setProperty('--body-width',t.bodyWidth+'px');t.el.style.setProperty('--body-left',((t.width-t.bodyWidth)/2)+'px');t.el.style.setProperty('--body-top',t.bodyTop+'px');t.el.style.setProperty('--body-height',t.bodyHeight+'px');});
   if(aiming){const t=acquire(aimX,aimY);locked=t;reticle.style.left=aimX+'px';reticle.style.top=aimY+'px';reticle.classList.toggle('locked',!!t);const sx=shipX+41,sy=shipY+27,dx=aimX-sx,dy=aimY-sy;guide.style.left=sx+'px';guide.style.top=sy+'px';guide.style.width=Math.hypot(dx,dy)+'px';guide.style.transform='rotate('+Math.atan2(dy,dx)+'rad)';guide.classList.add('active');}
   requestAnimationFrame(animate);
  }
