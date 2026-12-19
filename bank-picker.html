@@ -130,7 +130,7 @@ main.picker .back,main.picker .option{touch-action:manipulation!important;pointe
 
 /* Playful alien trading arcade: roaming saucer, floating candle targets and laser effects. */
 .comet-layer{position:fixed;inset:0;z-index:11;overflow:hidden;pointer-events:none}
-.alien-ship{position:fixed;width:88px;height:58px;z-index:4;border:0;padding:0;background:transparent;pointer-events:auto;cursor:pointer;touch-action:manipulation;filter:drop-shadow(0 0 8px #56eaff) drop-shadow(0 0 16px #8b5cff66);transform-origin:50% 50%;z-index:2;-webkit-tap-highlight-color:transparent;transition:filter .2s ease;}
+.alien-ship{position:fixed;width:88px;height:58px;z-index:4;border:0;padding:0;background:transparent;pointer-events:auto;cursor:pointer;touch-action:none;filter:drop-shadow(0 0 8px #56eaff) drop-shadow(0 0 16px #8b5cff66);transform-origin:50% 50%;z-index:2;-webkit-tap-highlight-color:transparent;transition:filter .2s ease;}
 .ship-disc{position:absolute;left:5px;bottom:5px;width:78px;height:29px;border-radius:50%;background:linear-gradient(180deg,#e1ffff 0%,#8bdfff 13%,#4d7fae 38%,#25385f 70%,#11162d 100%);border:1px solid #a7f6ff;box-shadow:inset 0 -5px 8px #080d28,inset 0 3px 5px #fff9,0 0 12px #42dfff99,0 0 25px #8a5cff55}
 .ship-dome{position:absolute;left:25px;top:0;width:40px;height:32px;border-radius:55% 55% 40% 40%;background:radial-gradient(ellipse at 34% 18%,#fff 0 5%,#baffff 12%,#8cecff 25%,#4c75b7 60%,#24294e 100%);border:1px solid #c5faff;box-shadow:inset 0 2px 5px #fff9,0 0 12px #66dfff99;overflow:hidden}
 .alien-eyes{position:absolute;left:8px;top:12px;width:5px;height:7px;border-radius:50%;background:#10182b;box-shadow:12px 0 #10182b}
@@ -138,7 +138,7 @@ main.picker .back,main.picker .option{touch-action:manipulation!important;pointe
 .ship-light.l1{left:17px}.ship-light.l2{right:17px;animation-delay:.25s}
 .ship-engine{position:absolute;left:33px;bottom:-2px;width:16px;height:13px;border-radius:50%;background:radial-gradient(ellipse,#fff,#49dfff 30%,#925cff 70%,transparent);filter:blur(2px);animation:enginePulse .22s ease-in-out infinite alternate}
 @keyframes shipBlink{to{opacity:.25;transform:scale(.6)}}@keyframes enginePulse{to{transform:scaleY(1.7);opacity:.6}}
-.candle-target{position:absolute;width:20px;height:60px;pointer-events:none;cursor:default;touch-action:manipulation;z-index:1;filter:drop-shadow(0 0 6px currentColor);animation:targetBob 2.8s ease-in-out infinite alternate}
+.candle-target{position:absolute;width:20px;height:60px;pointer-events:auto;cursor:pointer;touch-action:none;z-index:1;filter:drop-shadow(0 0 6px currentColor);animation:targetBob 2.8s ease-in-out infinite alternate}
 .candle-target:before{content:"";position:absolute;left:9px;top:0;width:2px;height:60px;background:currentColor;box-shadow:0 0 5px currentColor}
 .candle-body{position:absolute;left:3px;top:17px;width:14px;height:27px;border-radius:2px;background:linear-gradient(90deg,currentColor,#fff9,currentColor);box-shadow:0 0 10px currentColor}
 .candle-target.bear{color:#ff5684}.candle-target.bull{color:#45f3b3}
@@ -246,9 +246,9 @@ main.picker .back,main.picker .option{touch-action:manipulation!important;pointe
    if(result)impactFlight={x:result.point.x,y:result.point.y,width:result.point.width,height:result.point.height,multiplier:result.multiplier};
   },150);
  }
- function pointerStart(e){e.preventDefault();aiming=true;pointerId=e.pointerId;aimX=e.clientX;aimY=e.clientY;ship.classList.add('aiming');reticle.classList.add('active');try{ship.setPointerCapture(pointerId)}catch(_){}}
- function pointerMove(e){if(!aiming||e.pointerId!==pointerId)return;aimX=e.clientX;aimY=e.clientY;}
- function pointerEnd(e){if(!aiming||e.pointerId!==pointerId)return;fire();aiming=false;pointerId=null;ship.classList.remove('aiming');reticle.classList.remove('active','locked');guide.classList.remove('active');}
+ function pointerStart(e){if(e.button!==undefined&&e.button!==0)return;e.preventDefault();aiming=true;pointerId=e.pointerId;aimX=e.clientX;aimY=e.clientY;ship.classList.add('aiming');reticle.classList.add('active');try{ship.setPointerCapture(pointerId)}catch(_){}}
+ function pointerMove(e){if(!aiming||e.pointerId!==pointerId)return;e.preventDefault();aimX=e.clientX;aimY=e.clientY;}
+ function pointerEnd(e){if(!aiming||e.pointerId!==pointerId)return;e.preventDefault();fire();aiming=false;pointerId=null;ship.classList.remove('aiming');reticle.classList.remove('active','locked');guide.classList.remove('active');}
  ship.addEventListener('pointerdown',pointerStart);ship.addEventListener('pointermove',pointerMove);ship.addEventListener('pointerup',pointerEnd);ship.addEventListener('pointercancel',pointerEnd);
  layer.addEventListener('pointerdown',e=>{const el=e.target.closest('.candle-target');if(!el||impactFlight)return;const t=targets.find(item=>item.el===el);if(!t)return;e.preventDefault();aimX=t.x;aimY=t.y;fire();});
  ship.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();aiming=true;reticle.classList.add('active');aimX=shipX;aimY=shipY;}});
@@ -277,9 +277,9 @@ main.picker .back,main.picker .option{touch-action:manipulation!important;pointe
   shipX=Math.max(47,Math.min(w-47,shipX));shipY=Math.max(33,Math.min(h-33,shipY));
   ship.style.left=(shipX-44)+'px';ship.style.top=(shipY-29)+'px';const heading=aiming?Math.atan2(aimY-shipY,aimX-shipX):Math.atan2(shipVy,shipVx);const desiredTilt=Math.max(-24,Math.min(24,heading*180/Math.PI));const tilt=Number.isFinite(desiredTilt)?desiredTilt:0;ship.style.rotate=tilt+'deg';
   if(streakMarker&&streakMarker.isConnected){
-   const mw=streakMarker.offsetWidth||42,mh=streakMarker.offsetHeight||30,gap=12;
-   let left=shipX+44+gap;if(left+mw>w-8)left=shipX-44-gap-mw;
-   const top=shipY-mh/2;
+   const shipRect=ship.getBoundingClientRect(),mw=streakMarker.offsetWidth||42,mh=streakMarker.offsetHeight||30,gap=12;
+   let left=shipRect.right+gap;if(left+mw>w-8)left=shipRect.left-gap-mw;
+   const top=shipRect.top+(shipRect.height-mh)/2;
    streakMarker.style.left=Math.max(8,Math.min(w-mw-8,left))+'px';
    streakMarker.style.top=Math.max(8,Math.min(h-mh-8,top))+'px';
   }
