@@ -62,33 +62,25 @@ main{padding:54px 0 78px}.eyebrow{display:flex;align-items:center;gap:9px;color:
 
 
 
-/* Dedicated animated trading-screen background while bank picker is open */
-html.bank-picker-active,body.bank-picker-active{background:#05060c!important;overflow:hidden!important;overscroll-behavior:none!important;min-height:100%!important}
-body.bank-picker-active .ambient,
-body.bank-picker-active header,
-body.bank-picker-active footer,
-body.bank-picker-active main>.eyebrow,
-body.bank-picker-active main>.hero-title,
-body.bank-picker-active main>.lead,
-body.bank-picker-active main>.panel>*:not(#bankPickerBackdrop){display:none!important;visibility:hidden!important}
-body.bank-picker-active main{position:static!important;width:0!important;height:0!important;margin:0!important;padding:0!important}
-body.bank-picker-active main>.panel{display:contents!important;background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important}
-body.bank-picker-active::before{content:"";position:fixed;inset:-15%;z-index:99990;pointer-events:none;opacity:.92;background:
- radial-gradient(ellipse at 18% 22%,rgba(87,42,180,.28),transparent 34%),
- radial-gradient(ellipse at 82% 72%,rgba(0,142,190,.18),transparent 38%),
- repeating-linear-gradient(0deg,rgba(117,137,180,.075) 0 1px,transparent 1px 54px),
- repeating-linear-gradient(90deg,rgba(117,137,180,.06) 0 1px,transparent 1px 54px),
+
+/* True standalone bank-app screen: modal is moved to body and all page UI is removed */
+html.bank-picker-active,body.bank-picker-active{background:#05060c!important;overflow:hidden!important;overscroll-behavior:none!important;position:fixed!important;inset:0!important;width:100%!important;height:100%!important;min-height:100%!important}
+body.bank-picker-active>*:not(#bankPickerBackdrop){display:none!important;visibility:hidden!important}
+body.bank-picker-active::before{content:"";position:fixed;inset:-15%;z-index:99990;pointer-events:none;opacity:.95;background:
+ radial-gradient(ellipse at 18% 22%,rgba(87,42,180,.34),transparent 34%),
+ radial-gradient(ellipse at 82% 72%,rgba(0,142,190,.23),transparent 38%),
+ repeating-linear-gradient(0deg,rgba(117,137,180,.09) 0 1px,transparent 1px 54px),
+ repeating-linear-gradient(90deg,rgba(117,137,180,.07) 0 1px,transparent 1px 54px),
  repeating-linear-gradient(90deg,transparent 0 23px,rgba(54,225,172,.72) 23px 25px,transparent 25px 31px,rgba(54,225,172,.72) 31px 33px,transparent 33px 76px,rgba(255,76,128,.72) 76px 78px,transparent 78px 84px,rgba(255,76,128,.72) 84px 86px,transparent 86px 132px);
  background-size:auto,auto,54px 54px,54px 54px,132px 100%;
- mask-image:linear-gradient(180deg,transparent 0%,#000 12%,#000 88%,transparent 100%);
  animation:bankChartDrift 24s linear infinite}
-body.bank-picker-active::after{content:"";position:fixed;inset:0;z-index:99991;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,transparent 0%,rgba(3,4,10,.26) 70%,rgba(3,4,10,.72) 100%);animation:bankChartPulse 7s ease-in-out infinite alternate}
+body.bank-picker-active::after{content:"";position:fixed;inset:0;z-index:99991;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,transparent 0%,rgba(3,4,10,.18) 70%,rgba(3,4,10,.62) 100%);animation:bankChartPulse 7s ease-in-out infinite alternate}
 @keyframes bankChartDrift{from{transform:translate3d(0,0,0)}to{transform:translate3d(-132px,0,0)}}
 @keyframes bankChartPulse{from{opacity:.55}to{opacity:1}}
-.bank-picker-backdrop.is-open{display:flex;position:fixed;inset:0;z-index:99999;min-height:100vh;min-height:100dvh;align-items:center;justify-content:center;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));background:transparent!important;backdrop-filter:none!important;overflow:hidden;overscroll-behavior:none}
-.bank-picker{position:relative;z-index:100000;width:min(100%,520px);max-height:calc(100dvh - 24px);overflow-y:auto;margin:0;overscroll-behavior:contain}
-@supports not (height:100dvh){.bank-picker{max-height:calc(100vh - 24px)}}
-@media(prefers-reduced-motion:reduce){body.bank-picker-active::before,body.bank-picker-active::after,.bank-picker{animation:none!important}}
+#bankPickerBackdrop.bank-picker-backdrop.is-open{display:flex!important;position:fixed!important;inset:0!important;z-index:99999!important;width:100vw!important;height:100vh!important;height:100dvh!important;min-height:100vh!important;min-height:100dvh!important;align-items:center!important;justify-content:center!important;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))!important;background:transparent!important;backdrop-filter:none!important;overflow:hidden!important;overscroll-behavior:none!important}
+#bankPickerBackdrop .bank-picker{position:relative;z-index:100000;width:min(100%,520px);max-height:calc(100dvh - 24px);overflow-y:auto;margin:0;overscroll-behavior:contain}
+@supports not (height:100dvh){#bankPickerBackdrop .bank-picker{max-height:calc(100vh - 24px)}}
+@media(prefers-reduced-motion:reduce){body.bank-picker-active::before,body.bank-picker-active::after,#bankPickerBackdrop .bank-picker{animation:none!important}}
 
 </style><link rel="stylesheet" href="lk-effects.css?v=53">
 </head><body>
@@ -130,6 +122,7 @@ function closeBankPicker(){
 function openBankPicker(){
  const modal=document.getElementById('bankPickerBackdrop');
  if(!modal)return;
+ if(modal.parentElement!==document.body)document.body.appendChild(modal);
  bankPickerReturnFocus=document.querySelector('.bank-action-row button');
  const ua=navigator.userAgent||'';
  const ios=/iPhone|iPad|iPod/i.test(ua);
