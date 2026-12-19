@@ -130,7 +130,7 @@ main.picker .back,main.picker .option{touch-action:manipulation!important;pointe
 
 /* Playful alien trading arcade: roaming saucer, floating candle targets and laser effects. */
 .comet-layer{position:fixed;inset:0;z-index:11;overflow:hidden;pointer-events:none}
-.lower-alien-ship{display:none}.alien-ship{position:fixed;width:88px;height:58px;z-index:4;border:0;padding:0;background:transparent;pointer-events:auto;cursor:pointer;touch-action:none;filter:drop-shadow(0 0 8px #56eaff) drop-shadow(0 0 16px #8b5cff66);transform-origin:50% 50%;z-index:2;-webkit-tap-highlight-color:transparent;transition:filter .2s ease;}
+.alien-ship{position:fixed;width:88px;height:58px;z-index:4;border:0;padding:0;background:transparent;pointer-events:auto;cursor:pointer;touch-action:none;filter:drop-shadow(0 0 8px #56eaff) drop-shadow(0 0 16px #8b5cff66);transform-origin:50% 50%;z-index:2;-webkit-tap-highlight-color:transparent;transition:filter .2s ease;}
 .ship-disc{position:absolute;left:5px;bottom:5px;width:78px;height:29px;border-radius:50%;background:linear-gradient(180deg,#e1ffff 0%,#8bdfff 13%,#4d7fae 38%,#25385f 70%,#11162d 100%);border:1px solid #a7f6ff;box-shadow:inset 0 -5px 8px #080d28,inset 0 3px 5px #fff9,0 0 12px #42dfff99,0 0 25px #8a5cff55}
 .ship-dome{position:absolute;left:25px;top:0;width:40px;height:32px;border-radius:55% 55% 40% 40%;background:radial-gradient(ellipse at 34% 18%,#fff 0 5%,#baffff 12%,#8cecff 25%,#4c75b7 60%,#24294e 100%);border:1px solid #c5faff;box-shadow:inset 0 2px 5px #fff9,0 0 12px #66dfff99;overflow:hidden}
 .alien-eyes{position:absolute;left:8px;top:12px;width:5px;height:7px;border-radius:50%;background:#10182b;box-shadow:12px 0 #10182b}
@@ -151,7 +151,7 @@ main.picker .back,main.picker .option{touch-action:manipulation!important;pointe
 @keyframes hitPop{to{transform:scale(8);opacity:0}}
 .arcade-score .streak{display:none!important}.arcade-score{position:fixed;right:16px;top:calc(env(safe-area-inset-top) + 16px);z-index:12;display:flex;align-items:center;gap:9px;padding:8px 12px;border:1px solid #5de7ff55;border-radius:12px;background:linear-gradient(145deg,#101a2deF,#090d1bdF);color:#c8f7ff;font:800 9px/1 ui-monospace,monospace;letter-spacing:.1em;box-shadow:0 7px 24px #0008,0 0 14px #48dfff20;pointer-events:none;backdrop-filter:blur(8px)}
 .arcade-score .score-caption{color:#8ba8bd;font-size:8px;letter-spacing:.12em}.arcade-score .streak{display:flex;align-items:center;gap:4px;padding:5px 7px;border:1px solid #b78cff55;border-radius:7px;color:#d9bdff;background:#6c38a522;font-size:10px;letter-spacing:.06em;white-space:nowrap}.arcade-score .streak.hot{color:#fff0a8;border-color:#ffd66b99;background:#b8781c33;text-shadow:0 0 8px #ffc85c;box-shadow:0 0 12px #ffbd4a44}.arcade-score strong{display:inline-grid;place-items:center;min-width:34px;padding:6px 7px;border-radius:7px;background:#071321;border:1px solid #4ddcff55;color:#fff;font-size:14px;letter-spacing:.08em;text-shadow:0 0 9px #55dfff; font-variant-numeric:tabular-nums}
-@media(max-width:600px){.lower-alien-ship{z-index:2;display:block}.alien-ship{transform:scale(.9);transform-origin:center}.candle-target{transform:scale(.82);transform-origin:center}.arcade-score{right:9px;top:calc(env(safe-area-inset-top) + 9px);font-size:9px;padding:6px 8px}.comet-toast{top:auto;bottom:calc(env(safe-area-inset-bottom) + 18px);font-size:12px;padding:12px 18px;z-index:14}}
+@media(max-width:600px){.alien-ship{transform:scale(.9);transform-origin:center}.candle-target{transform:scale(.82);transform-origin:center}.arcade-score{right:9px;top:calc(env(safe-area-inset-top) + 9px);font-size:9px;padding:6px 8px}.comet-toast{top:auto;bottom:calc(env(safe-area-inset-bottom) + 18px);font-size:12px;padding:12px 18px;z-index:14}}
 @media(prefers-reduced-motion:reduce){.alien-ship,.candle-target,.ship-light,.ship-engine{animation:none!important}}
 
 
@@ -215,11 +215,6 @@ main.picker .back,main.picker .option{touch-action:manipulation!important;pointe
  }
  for(let i=0;i<5;i++)makeTarget();
  const ship=document.createElement('button');ship.type='button';ship.className='alien-ship';ship.setAttribute('aria-label','Hold and drag to aim, release to fire');ship.innerHTML='<span class="ship-dome"><i class="alien-eyes"></i></span><span class="ship-disc"></span><i class="ship-light l1"></i><i class="ship-light l2"></i><i class="ship-engine"></i>';document.body.appendChild(ship);
- const lowerShip=document.createElement('button');lowerShip.type='button';lowerShip.className='alien-ship lower-alien-ship';lowerShip.setAttribute('aria-label','Hold and drag to aim with lower UFO, release to fire');lowerShip.innerHTML=ship.innerHTML;document.body.appendChild(lowerShip);
- let lowerShipX=innerWidth*.5,lowerShipY=innerHeight*.82,lowerAiming=false,lowerPointerId=null,lowerAimX=lowerShipX,lowerAimY=lowerShipY;
- const lowerReticle=document.createElement('i');lowerReticle.className='aim-reticle';lowerReticle.innerHTML='<i></i>';layer.appendChild(lowerReticle);
- const lowerGuide=document.createElement('i');lowerGuide.className='ship-target-line';layer.appendChild(lowerGuide);
-
  const reticle=document.createElement('i');reticle.className='aim-reticle';reticle.innerHTML='<i></i>';layer.appendChild(reticle);
  const guide=document.createElement('i');guide.className='ship-target-line';layer.appendChild(guide);
  const mobileArcade=window.matchMedia('(max-width: 600px)').matches;
@@ -260,14 +255,6 @@ main.picker .back,main.picker .option{touch-action:manipulation!important;pointe
  function pointerMove(e){if(!aiming||e.pointerId!==pointerId)return;e.preventDefault();aimX=e.clientX;aimY=e.clientY;}
  function pointerEnd(e){if(!aiming||e.pointerId!==pointerId)return;e.preventDefault();fire();aiming=false;pointerId=null;ship.classList.remove('aiming');reticle.classList.remove('active','locked');guide.classList.remove('active');}
  ship.addEventListener('pointerdown',pointerStart);ship.addEventListener('pointermove',pointerMove);ship.addEventListener('pointerup',pointerEnd);ship.addEventListener('pointercancel',pointerEnd);
- if(mobileArcade){
-  lowerShip.addEventListener('pointerdown',e=>{if(e.button!==undefined&&e.button!==0)return;e.preventDefault();lowerAiming=true;lowerPointerId=e.pointerId;lowerAimX=e.clientX;lowerAimY=e.clientY;lowerShip.classList.add('aiming');lowerReticle.classList.add('active');try{lowerShip.setPointerCapture(lowerPointerId)}catch(_){}});
-  lowerShip.addEventListener('pointermove',e=>{if(!lowerAiming||e.pointerId!==lowerPointerId)return;e.preventDefault();lowerAimX=e.clientX;lowerAimY=e.clientY;});
-  lowerShip.addEventListener('pointerup',e=>{if(!lowerAiming||e.pointerId!==lowerPointerId)return;e.preventDefault();const t=acquire(lowerAimX,lowerAimY);if(t){const sx=lowerShipX,sy=lowerShipY,dx=t.x-sx,dy=t.y-sy,len=Math.hypot(dx,dy),beam=document.createElement('i');beam.className='laser-shot';beam.style.left=sx+'px';beam.style.top=sy+'px';beam.style.width=len+'px';beam.style.transform='rotate('+Math.atan2(dy,dx)+'rad)';layer.appendChild(beam);setTimeout(()=>{beam.remove();if(t.el.isConnected){const result=hitTarget(t,false);if(result)showStreak(result.multiplier,result.point);}},150);}lowerAiming=false;lowerPointerId=null;lowerShip.classList.remove('aiming');lowerReticle.classList.remove('active','locked');lowerGuide.classList.remove('active');});
-  lowerShip.addEventListener('pointercancel',e=>{if(e.pointerId!==lowerPointerId)return;lowerAiming=false;lowerPointerId=null;lowerShip.classList.remove('aiming');lowerReticle.classList.remove('active','locked');lowerGuide.classList.remove('active');});
- }
-
- layer.addEventListener('pointerdown',e=>{const el=e.target.closest('.candle-target');if(!el||impactFlight)return;const t=targets.find(item=>item.el===el);if(!t)return;e.preventDefault();aimX=t.x;aimY=t.y;fire();});
  layer.addEventListener('pointerdown',e=>{const el=e.target.closest('.candle-target');if(!el||impactFlight)return;const t=targets.find(item=>item.el===el);if(!t)return;e.preventDefault();aimX=t.x;aimY=t.y;fire();});
  ship.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();aiming=true;reticle.classList.add('active');aimX=shipX;aimY=shipY;}});
  ship.addEventListener('keyup',e=>{if(aiming&&(e.key===' '||e.key==='Enter')){fire();aiming=false;reticle.classList.remove('active','locked');}});
@@ -321,17 +308,7 @@ main.picker .back,main.picker .option{touch-action:manipulation!important;pointe
   if(shipSafe.y!==shipY){shipY=shipSafe.y;shipVy=shipSafe.y<panel.top?-Math.max(1.1,Math.abs(shipVy)) : Math.max(1.1,Math.abs(shipVy));}
   if(!mobileArcade&&holdAtImpact){holdX=shipX;holdY=shipY;}
   shipX=Math.max(44,Math.min(w-44,shipX));shipY=Math.max(29,Math.min(h-29,shipY));
-  ship.style.left=(shipX-44)+'px';ship.style.top=(shipY-29)+'px';
-  if(mobileArcade){
-   const lowerMinY=Math.max(panel.bottom+105, h*.68),lowerMaxY=Math.max(lowerMinY,h-105);
-   const lowerTargetX=44+(w-88)*(.5+.43*Math.sin(time*.16+2.1));
-   const lowerTargetY=Math.min(lowerMaxY,Math.max(lowerMinY,h*.82+Math.sin(time*.31)*5));
-   if(!lowerAiming){const blend=Math.min(1,dt*.001);lowerShipX+=(lowerTargetX-lowerShipX)*blend;lowerShipY+=(lowerTargetY-lowerShipY)*blend;}
-   lowerShip.style.left=(lowerShipX-44)+'px';lowerShip.style.top=(lowerShipY-29)+'px';
-   lowerShip.style.rotate=(lowerAiming?Math.atan2(lowerAimY-lowerShipY,lowerAimX-lowerShipX)*180/Math.PI:Math.sin(time*.16+2.1)*5)+'deg';
-   if(lowerAiming){lowerReticle.style.left=lowerAimX+'px';lowerReticle.style.top=lowerAimY+'px';const target=acquire(lowerAimX,lowerAimY);lowerReticle.classList.toggle('locked',!!target);const gx=lowerShipX+41,gy=lowerShipY+27,dx=lowerAimX-gx,dy=lowerAimY-gy;lowerGuide.style.left=gx+'px';lowerGuide.style.top=gy+'px';lowerGuide.style.width=Math.hypot(dx,dy)+'px';lowerGuide.style.transform='rotate('+Math.atan2(dy,dx)+'rad)';lowerGuide.classList.add('active');}
-  }
-  const heading=aiming?Math.atan2(aimY-shipY,aimX-shipX):Math.atan2(shipVy,shipVx);const desiredTilt=Math.max(-24,Math.min(24,heading*180/Math.PI));const tilt=Number.isFinite(desiredTilt)?desiredTilt:0;ship.style.rotate=tilt+'deg';
+  ship.style.left=(shipX-44)+'px';ship.style.top=(shipY-29)+'px';const heading=aiming?Math.atan2(aimY-shipY,aimX-shipX):Math.atan2(shipVy,shipVx);const desiredTilt=Math.max(-24,Math.min(24,heading*180/Math.PI));const tilt=Number.isFinite(desiredTilt)?desiredTilt:0;ship.style.rotate=tilt+'deg';
   if(streakMarker&&streakMarker.isConnected){
    const shipRect=ship.getBoundingClientRect(),mw=streakMarker.offsetWidth||42,mh=streakMarker.offsetHeight||30,gap=12;
    let left=shipRect.right+gap;if(left+mw>w-8)left=shipRect.left-gap-mw;
