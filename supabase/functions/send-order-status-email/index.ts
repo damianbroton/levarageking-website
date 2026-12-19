@@ -39,6 +39,55 @@ Deno.serve(async (req) => {
     if (adminError || !admin) return new Response(JSON.stringify({ error: "Administrator access required." }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
     const body = await req.json();
+    if (body?.event === "instant_funding_activated") {
+      const accountId = String(body?.account_id || "");
+      if (!/^[0-9a-f-]{36}$/i.test(accountId)) {
+        return new Response(JSON.stringify({ error: "Invalid trading account." }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      }
+      const { data: account, error: accountError } = await adminClient.from("lk_trading_accounts")
+        .select("id,order_id,account_type,account_size,client_name,starting_balance,current_balance,challenge_source_account_id")
+        .eq("id", accountId).single();
+      if (accountError || !account || account.account_type !== "Instant Funding" || !account.challenge_source_account_id) {
+        throw new Error("The confirmed Instant Funding account could not be verified.");
+      }
+      const { data: source, error: sourceError } = await adminClient.from("lk_trading_accounts")
+        .select("id,challenge_pass_status,instant_funding_account_id,instant_funding_approved_at")
+        .eq("id", account.challenge_source_account_id).single();
+      if (sourceError || !source || source.challenge_pass_status !== "approved" ||
+          source.instant_funding_account_id !== account.id || !source.instant_funding_approved_at) {
+        throw new Error("The prop firm pass has not been confirmed by the admin team.");
+      }
+      const { data: order, error: orderError } = await adminClient.from("lk_orders")
+        .select("customer_name,customer_email,order_number")
+        .eq("id", account.order_id).single();
+      if (orderError || !order?.customer_email) throw new Error("The customer's email address could not be verified.");
+
+      const { error: logError } = await adminClient.from("lk_account_email_notifications")
+        .insert({ account_id: account.id, event: "instant_funding_activated" });
+      if (logError?.code === "23505") {
+        return new Response(JSON.stringify({ ok: true, duplicate: true, message: "The Instant Funding welcome email was already sent." }), { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      }
+      if (logError) throw logError;
+
+      try {
+        const transporter = nodemailer.createTransport({
+          service: "gmail",
+          auth: { user: gmailUser, pass: gmailPassword },
+        });
+        const customerName = order.customer_name || account.client_name || "Customer";
+        const name = escapeHtml(customerName);
+        const accountSize = escapeHtml(account.account_size || "Instant Funding");
+        const accountUrl = "https://damianbroton.github.io/levarageking-website/customer-dashboard.html#my-accounts";
+        const subject = "Congratulations — your LevarageKing Instant Funding account is active";
+        const text = "Hello " + customerName + ",\n\nCongratulations! The prop firm has confirmed that you met the 1-Step Challenge profit target. Your " + (account.account_size || "Instant Funding") + " Instant Funding account is now active.\n\nPayouts use a 50/50 profit split and are processed every two weeks when eligible. Sign in to your LevarageKing account to see your balance and total profit or loss.\n\nView your account: " + accountUrl + "\n\nLevarageKing. Trading involves risk.";
+        const html = '<div style="font-family:Arial,sans-serif;max-width:600px;margin:auto;background:#100d18;color:#f8f5ff;padding:30px;border-radius:16px"><div style="color:#b58aff;font-weight:800;letter-spacing:2px">LEVARAGEKING</div><div style="display:inline-block;margin-top:18px;padding:7px 11px;border:1px solid #3c795d;border-radius:30px;background:#123425;color:#94efc5;font-size:11px;font-weight:bold">INSTANT FUNDING ACTIVE</div><h1 style="margin:18px 0 8px;color:#fff">Congratulations, ' + name + '!</h1><p style="color:#ddd4e8;line-height:1.6">The prop firm has confirmed your 1-Step Challenge pass. Your ' + accountSize + ' Instant Funding account is now active.</p><div style="margin:22px 0;padding:16px;border:1px solid #4b3b64;border-radius:12px;background:#191426"><strong style="color:#caaaff">How payouts work</strong><p style="margin:8px 0 0;color:#ddd4e8;line-height:1.6">Payouts are a 50/50 profit split, processed every two weeks when you are eligible.</p></div><p style="color:#b8abc9;line-height:1.6">Your account page shows your current balance, total profit or loss, and today\'s result.</p><p style="margin:24px 0"><a href="' + accountUrl + '" style="display:inline-block;padding:13px 18px;border-radius:10px;background:#8151df;color:#fff;text-decoration:none;font-weight:bold">View my account</a></p><p style="color:#81778e;font-size:12px">Trading involves risk. LevarageKing</p></div>';
+        await transporter.sendMail({ from: emailFrom, to: order.customer_email, subject, text, html });
+      } catch (sendError) {
+        await adminClient.from("lk_account_email_notifications").delete().eq("account_id", account.id).eq("event", "instant_funding_activated");
+        throw sendError;
+      }
+      return new Response(JSON.stringify({ ok: true }), { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
     const orderId = String(body?.order_id || "");
     const status = String(body?.status || "");
     if (!/^[0-9a-f-]{36}$/i.test(orderId) || !["approved", "rejected", "pending_payment"].includes(status)) {
