@@ -24,7 +24,7 @@
  .lk-language-option:hover,.lk-language-option:focus-visible{outline:none;border-color:#b68aff;background:rgba(168,121,255,.18);box-shadow:0 0 13px rgba(168,121,255,.18)}
  .lk-language-option[aria-current="true"]{border-color:#42d99b;background:rgba(66,217,155,.10);box-shadow:inset 0 0 0 1px rgba(66,217,155,.12)}
  .lk-language-flag{display:block;width:22px;height:16px;flex:0 0 22px;object-fit:cover;border-radius:3px;box-shadow:0 0 0 1px rgba(255,255,255,.2)}
- .lk-language-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n .lk-currency-flag{width:22px;flex:0 0 22px;text-align:center;font-size:17px}\n .lk-currency{margin-top:8px}\n @media(max-width:760px){.lk-currency{margin:0 auto 8px;order:2}.lk-language{order:1}.lk-main-nav.lk-has-language{order:3}}
+ .lk-language-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n .lk-currency-flag{width:22px;height:16px;flex:0 0 22px;object-fit:cover;border-radius:3px;box-shadow:0 0 0 1px rgba(255,255,255,.2)}\n .lk-currency{margin-top:8px}\n @media(max-width:760px){.lk-currency{margin:0 auto 8px;order:2}.lk-language{order:1}.lk-main-nav.lk-has-language{order:3}}
  .goog-te-banner-frame,.goog-te-balloon-frame,#goog-gt-tt{display:none!important}
  body{top:0!important}.skiptranslate{display:none!important}
  html.lk-rtl,html.lk-rtl body{direction:rtl}
@@ -90,8 +90,11 @@
   const closeCurrency=()=>{currencyWrap.classList.remove("is-open");currencyTrigger.setAttribute("aria-expanded","false")};
   CURRENCIES.forEach(([code,name,symbol,flag])=>{
    const item=document.createElement("button");item.type="button";item.className="lk-language-option";item.setAttribute("role","menuitem");item.setAttribute("aria-current",String(code===selectedCurrency));
-   item.innerHTML='<span class="lk-currency-flag" aria-hidden="true"></span><span class="lk-language-name"></span>';
-   item.querySelector(".lk-currency-flag").textContent=flag;
+   const currencyCountry=({GBP:"gb",EUR:"eu",SAR:"sa",ILS:"il",RUB:"ru",SEK:"se",CNY:"cn",JPY:"jp",THB:"th",IRR:"ir",IDR:"id"})[code];
+   item.innerHTML='<img class="lk-language-flag lk-currency-flag" alt="" loading="lazy"><span class="lk-language-name"></span>';
+   const currencyFlag=item.querySelector(".lk-currency-flag");
+   currencyFlag.src="https://flagcdn.com/w40/"+currencyCountry+".png";
+   currencyFlag.onerror=()=>{currencyFlag.replaceWith(document.createTextNode(flag))};
    item.querySelector(".lk-language-name").textContent=name+" ("+code+")";
    item.addEventListener("click",()=>{try{localStorage.setItem(CKEY,code)}catch(e){}window.dispatchEvent(new CustomEvent("lk-currency-change",{detail:{currency:code}}));currencyCurrent.textContent=code+" ("+symbol+")";currencyMenu.querySelectorAll(".lk-language-option").forEach(x=>x.setAttribute("aria-current","false"));item.setAttribute("aria-current","true");closeCurrency()});
    currencyMenu.appendChild(item);
