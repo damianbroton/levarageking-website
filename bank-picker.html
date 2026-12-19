@@ -125,24 +125,31 @@ main.picker .back,main.picker .option{touch-action:manipulation!important;pointe
 @media(prefers-reduced-motion:reduce){.comet-layer{display:none}}
 
 
-/* Candlestick comets: a glowing candle body with wick, sparks and a long plasma tail. */
-.comet-layer{position:fixed;inset:0;z-index:7;overflow:hidden;pointer-events:none}
-.trade-comet{position:absolute;left:0;top:0;width:132px;height:44px;border:0;padding:0;background:transparent;pointer-events:auto;cursor:pointer;touch-action:manipulation;animation:cometFlight var(--duration) linear forwards;filter:drop-shadow(0 0 8px #61dfff);-webkit-tap-highlight-color:transparent}
-.comet-tail{position:absolute;left:0;top:20px;width:112px;height:5px;border-radius:100%;background:linear-gradient(90deg,transparent 0%,#8d5cff22 28%,#8d5cff88 58%,#42dfff 88%,#fff 100%);box-shadow:0 0 8px #55dfff,0 0 18px #995cff88;transform-origin:right center}
-.comet-flare{position:absolute;left:88px;top:10px;width:28px;height:28px;border-radius:50%;background:radial-gradient(circle,#fff 0 10%,#d9ffff 20%,#5deaff 43%,#8b5cff 68%,transparent 73%);box-shadow:0 0 12px 5px #5deaff99,0 0 30px 12px #925cff66}
-.comet-candle{position:absolute;left:99px;top:14px;width:8px;height:20px;border-radius:2px;background:linear-gradient(90deg,#18a77e,#75ffd0 48%,#19b887);box-shadow:0 0 8px #4dffc6,0 0 18px #3cebb588}
-.comet-candle:before{content:"";position:absolute;left:3px;top:-9px;width:2px;height:38px;background:#a5ffe3;box-shadow:0 0 5px #52ffd0}
-.comet-candle.red{background:linear-gradient(90deg,#c72b55,#ff8da8 48%,#d72c5b);box-shadow:0 0 8px #ff5e8b,0 0 18px #ff477788}
-.comet-candle.red:before{background:#ffb1c3;box-shadow:0 0 5px #ff5e8b}
-.comet-spark{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;box-shadow:0 0 7px 2px #6feaff;animation:sparkFlicker .7s ease-in-out infinite alternate}
-.comet-spark.one{left:58px;top:9px}.comet-spark.two{left:74px;top:32px;animation-delay:.3s}.comet-spark.three{left:35px;top:25px;animation-delay:.5s}
-@keyframes sparkFlicker{from{opacity:.25;transform:scale(.5)}to{opacity:1;transform:scale(1.5)}}
-@keyframes cometFlight{from{transform:translate3d(0,0,0) rotate(var(--tilt));opacity:0}9%,86%{opacity:1}to{transform:translate3d(var(--travel-x),var(--travel-y),0) rotate(var(--tilt));opacity:0}}
-.comet-burst{position:fixed;z-index:9;pointer-events:none;width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:0 0 12px 6px #72eaff,0 0 30px 12px #9a5cff;animation:cometBurst .8s ease-out forwards}
-@keyframes cometBurst{0%{transform:scale(.3);opacity:1}55%{transform:scale(5);opacity:.9}100%{transform:scale(9);opacity:0}}
-.comet-toast{position:fixed;z-index:10;left:50%;top:calc(50% + 190px);transform:translateX(-50%);max-width:calc(100vw - 32px);padding:10px 16px;border:1px solid #66dfff99;border-radius:999px;background:rgba(12,13,30,.96);color:#eafaff;font:700 11px/1.35 ui-sans-serif,system-ui;text-align:center;box-shadow:0 0 22px #8e5cff66;pointer-events:none;animation:toastPop 2.2s ease forwards;white-space:nowrap}
-@keyframes toastPop{0%{opacity:0;translate:0 8px}12%,78%{opacity:1;translate:0 0}100%{opacity:0;translate:0 -8px}}
-@media(max-width:600px){.trade-comet{width:120px;height:42px}.comet-tail{width:102px}.comet-flare{left:80px}.comet-candle{left:91px}.comet-toast{top:auto;bottom:calc(50% - 225px);font-size:10px}}
+.comet-tail{width:102px}.comet-flare{left:80px}.comet-candle{left:91px}.comet-toast{top:auto;bottom:calc(50% - 225px);font-size:10px}}
+
+
+/* Playful alien trading arcade: roaming saucer, floating candle targets and laser effects. */
+.comet-layer{position:fixed;inset:0;z-index:8;overflow:hidden;pointer-events:none}
+.alien-ship{position:absolute;width:82px;height:54px;border:0;padding:0;background:transparent;pointer-events:auto;cursor:pointer;touch-action:manipulation;filter:drop-shadow(0 0 9px #56eaff);transform-origin:center;z-index:2;-webkit-tap-highlight-color:transparent}
+.ship-disc{position:absolute;left:5px;bottom:5px;width:72px;height:27px;border-radius:50%;background:linear-gradient(180deg,#c8faff,#4d7fae 38%,#25385f 70%,#11162d);border:1px solid #a7f6ff;box-shadow:inset 0 -5px 8px #080d28,0 0 12px #42dfff99}
+.ship-dome{position:absolute;left:25px;top:1px;width:34px;height:28px;border-radius:55% 55% 40% 40%;background:radial-gradient(ellipse at 50% 20%,#eaffff 0 8%,#8cecff 22%,#4c75b7 58%,#24294e 100%);border:1px solid #c5faff;box-shadow:0 0 12px #66dfff99;overflow:hidden}
+.alien-eyes{position:absolute;left:8px;top:12px;width:5px;height:7px;border-radius:50%;background:#10182b;box-shadow:12px 0 #10182b}
+.ship-light{position:absolute;bottom:10px;width:6px;height:6px;border-radius:50%;background:#a9fff1;box-shadow:0 0 9px 3px #4affd0;animation:shipBlink .55s ease-in-out infinite alternate}
+.ship-light.l1{left:17px}.ship-light.l2{right:17px;animation-delay:.25s}
+.ship-engine{position:absolute;left:33px;bottom:-2px;width:16px;height:13px;border-radius:50%;background:radial-gradient(ellipse,#fff,#49dfff 30%,#925cff 70%,transparent);filter:blur(2px);animation:enginePulse .22s ease-in-out infinite alternate}
+@keyframes shipBlink{to{opacity:.25;transform:scale(.6)}}@keyframes enginePulse{to{transform:scaleY(1.7);opacity:.6}}
+.candle-target{position:absolute;width:20px;height:60px;pointer-events:auto;cursor:pointer;touch-action:manipulation;z-index:1;filter:drop-shadow(0 0 6px currentColor);animation:targetBob 2.8s ease-in-out infinite alternate}
+.candle-target:before{content:"";position:absolute;left:9px;top:0;width:2px;height:60px;background:currentColor;box-shadow:0 0 5px currentColor}
+.candle-body{position:absolute;left:3px;top:17px;width:14px;height:27px;border-radius:2px;background:linear-gradient(90deg,currentColor,#fff9,currentColor);box-shadow:0 0 10px currentColor}
+.candle-target.bear{color:#ff5684}.candle-target.bull{color:#45f3b3}
+@keyframes targetBob{from{margin-top:-9px}to{margin-top:9px}}
+.laser-shot{position:absolute;height:3px;border-radius:9px;background:linear-gradient(90deg,#fff,#70f5ff,#a45cff);box-shadow:0 0 8px 3px #66eaff;transform-origin:left center;pointer-events:none;z-index:3}
+.hit-burst{position:absolute;width:10px;height:10px;border-radius:50%;background:#fff;box-shadow:0 0 14px 7px #64eaff,0 0 28px 12px #a45cff;pointer-events:none;z-index:4;animation:hitPop .65s ease-out forwards}
+@keyframes hitPop{to{transform:scale(8);opacity:0}}
+.arcade-score{position:fixed;right:16px;top:calc(env(safe-area-inset-top) + 16px);z-index:8;padding:7px 11px;border:1px solid #62eaff66;border-radius:999px;background:#090e20d9;color:#bffaff;font:800 10px ui-monospace,monospace;letter-spacing:.06em;box-shadow:0 0 15px #48dfff22;pointer-events:none}
+.arcade-score strong{color:#fff;margin-left:5px}
+@media(max-width:600px){.alien-ship{transform:scale(.84);transform-origin:center}.candle-target{transform:scale(.82);transform-origin:center}.arcade-score{right:9px;top:calc(env(safe-area-inset-top) + 9px);font-size:9px;padding:6px 8px}}
+@media(prefers-reduced-motion:reduce){.alien-ship,.candle-target,.ship-light,.ship-engine{animation:none!important}}
 
 </style>
 </head>
@@ -166,19 +173,40 @@ main.picker .back,main.picker .option{touch-action:manipulation!important;pointe
  let returnUrl='./payment-methods.html';try{const p=new URL(raw,location.href);if(p.origin===location.origin)returnUrl=p.href;}catch(e){}
 
 
+
  const layer=document.createElement('div');layer.className='comet-layer';document.body.appendChild(layer);
- const messages=['MARKET SPARK • XAUUSD','MOMENTUM DETECTED • NAS100','STAY SHARP • TRADE THE PLAN','RISK FIRST • EXECUTE WITH DISCIPLINE'];
- const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
- function launchComet(){
-  if(document.hidden)return;
-  const comet=document.createElement('button');comet.type='button';comet.className='trade-comet';comet.setAttribute('aria-label','Catch the trading candlestick comet');
-  comet.innerHTML='<span class="comet-tail"></span><span class="comet-flare"></span><span class="comet-candle '+(Math.random()>.5?'red':'')+'"></span><i class="comet-spark one"></i><i class="comet-spark two"></i><i class="comet-spark three"></i>';
-  const fromLeft=Math.random()>.5,small=innerWidth<600,startX=fromLeft?-145:innerWidth+15,startY=35+Math.random()*Math.max(100,innerHeight-100),endX=fromLeft?innerWidth+180:-180,endY=startY+(Math.random()-.5)*Math.min(300,innerHeight*.38),duration=reduced?15+Math.random()*4:8+Math.random()*4,tilt=(fromLeft?1:-1)*(8+Math.random()*15)+'deg';
-  comet.style.left=startX+'px';comet.style.top=startY+'px';comet.style.setProperty('--travel-x',(endX-startX)+'px');comet.style.setProperty('--travel-y',(endY-startY)+'px');comet.style.setProperty('--duration',duration+'s');comet.style.setProperty('--tilt',tilt);
-  comet.addEventListener('click',()=>{const rect=comet.getBoundingClientRect(),burst=document.createElement('span');burst.className='comet-burst';burst.style.left=(rect.left+rect.width/2-6)+'px';burst.style.top=(rect.top+rect.height/2-6)+'px';document.body.appendChild(burst);const toast=document.createElement('div');toast.className='comet-toast';toast.textContent=messages[Math.floor(Math.random()*messages.length)];document.body.appendChild(toast);comet.remove();setTimeout(()=>burst.remove(),850);setTimeout(()=>toast.remove(),2300);},{once:true});
-  layer.appendChild(comet);setTimeout(()=>comet.remove(),duration*1000+300);
+ const score=document.createElement('div');score.className='arcade-score';score.innerHTML='CANDLE HUNTER <strong>0</strong>';document.body.appendChild(score);
+ const scoreValue=score.querySelector('strong');let hits=0;
+ const targets=[];
+ function makeTarget(i){
+  const el=document.createElement('button');el.type='button';el.className='candle-target '+(Math.random()>.5?'bull':'bear');el.setAttribute('aria-label','Floating candlestick target');
+  el.innerHTML='<span class="candle-body"></span>';layer.appendChild(el);
+  const t={el,x:innerWidth*(.13+Math.random()*.74),y:innerHeight*(.12+Math.random()*.76),vx:(Math.random()-.5)*.24,vy:(Math.random()-.5)*.18,phase:Math.random()*6};targets.push(t);
+  el.addEventListener('click',()=>hitTarget(t));
  }
- setTimeout(launchComet,700);setInterval(launchComet,reduced?9000:3600);
+ for(let i=0;i<5;i++)makeTarget(i);
+ const ship=document.createElement('button');ship.type='button';ship.className='alien-ship';ship.setAttribute('aria-label','Tap the alien ship to fire');ship.innerHTML='<span class="ship-dome"><i class="alien-eyes"></i></span><span class="ship-disc"></span><i class="ship-light l1"></i><i class="ship-light l2"></i><i class="ship-engine"></i>';layer.appendChild(ship);
+ let shipX=innerWidth*.5,shipY=innerHeight*.28,aim=0,lastShot=0,boost=0,last=performance.now();
+ function burst(x,y){const b=document.createElement('i');b.className='hit-burst';b.style.left=x+'px';b.style.top=y+'px';layer.appendChild(b);setTimeout(()=>b.remove(),700);}
+ function hitTarget(t){if(!t||!t.el.isConnected)return;const x=t.x,y=t.y;burst(x,y);t.el.remove();const idx=targets.indexOf(t);if(idx>=0)targets.splice(idx,1);hits++;scoreValue.textContent=hits;setTimeout(()=>makeTarget(),700);}
+ function shoot(t){
+  if(!t||!t.el.isConnected)return;
+  const x=shipX+41,y=shipY+27,dx=t.x-x,dy=t.y-y,len=Math.hypot(dx,dy),beam=document.createElement('i');beam.className='laser-shot';beam.style.left=x+'px';beam.style.top=y+'px';beam.style.width=len+'px';beam.style.transform='rotate('+Math.atan2(dy,dx)+'rad)';layer.appendChild(beam);
+  setTimeout(()=>{beam.remove();if(t.el.isConnected)hitTarget(t)},180);
+ }
+ ship.addEventListener('click',()=>{boost=1;const target=targets.sort((a,b)=>Math.hypot(a.x-shipX,a.y-shipY)-Math.hypot(b.x-shipX,b.y-shipY))[0];if(target)shoot(target)});
+ function animate(now){
+  const dt=Math.min(40,now-last);last=now;const time=now/1000;
+  const w=innerWidth,h=innerHeight;
+  const targetX=w*(.5+.34*Math.sin(time*.43)+.09*Math.sin(time*1.13));
+  const targetY=h*(.28+.22*Math.sin(time*.71)+.08*Math.cos(time*.39));
+  shipX+=(targetX-shipX)*Math.min(1,dt*.0022);shipY+=(targetY-shipY)*Math.min(1,dt*.0022);
+  ship.style.left=(shipX-41)+'px';ship.style.top=(shipY-27+Math.sin(time*3)*5)+'px';ship.style.rotate=(Math.sin(time*.8)*13)+'deg';
+  targets.forEach(t=>{t.x+=t.vx*dt;t.y+=t.vy*dt+Math.sin(time+t.phase)*.12;if(t.x<25||t.x>w-25)t.vx*=-1;if(t.y<70||t.y>h-65)t.vy*=-1;t.el.style.left=(t.x-10)+'px';t.el.style.top=(t.y-30)+'px';});
+  if(now-lastShot>1850&&targets.length){const target=targets.reduce((a,b)=>Math.hypot(a.x-shipX,a.y-shipY)<Math.hypot(b.x-shipX,b.y-shipY)?a:b);shoot(target);lastShot=now;}
+  requestAnimationFrame(animate);
+ }
+ requestAnimationFrame(animate);
 
  document.getElementById('backButton').addEventListener('click',()=>location.href=returnUrl);
  const ua=navigator.userAgent||'',ios=/iPhone|iPad|iPod/i.test(ua),android=/Android/i.test(ua);
