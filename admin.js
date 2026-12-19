@@ -13,7 +13,7 @@
   const TITLES = {
     overview: ["Overview", "Your orders, customers, and operations at a glance."],
     orders: ["Orders", "Review payments, update customers, and assign accounts."],
-    accounts: ["Trading accounts", "Use Quick edit to change a client account balance, daily profit or loss, target, limits, and status."],
+    accounts: ["Trading accounts", "Enter today’s net profit or loss. The current balance updates automatically."],
     customers: ["Customers", "Verified customer accounts and order history."],
     products: ["Products & prices", "Control storefront prices and availability."],
     team: ["Team access", "Manage who can work in the admin panel."],
@@ -143,7 +143,7 @@
     state.orders = data || [];
   }
   async function loadAccounts() {
-    const cols = "id,order_id,order_item_id,user_id,account_number_in_order,account_type,account_size,client_name,account_status,starting_balance,current_balance,daily_profit_loss,profit_target_text,daily_loss_limit_text,max_loss_limit_text,assigned_at,created_at,daily_updated_at,performance_updated_at,updated_at";
+    const cols = "id,order_id,order_item_id,user_id,account_number_in_order,account_type,account_size,client_name,account_status,starting_balance,current_balance,daily_profit_loss,daily_profit_date,profit_target_text,daily_loss_limit_text,max_loss_limit_text,challenge_pass_status,challenge_target_reached_at,instant_funding_account_id,instant_funding_approved_at,instant_funding_approved_by,challenge_source_account_id,assigned_at,created_at,daily_updated_at,performance_updated_at,updated_at";
     const { data, error } = await db.from("lk_trading_accounts").select(cols).order("updated_at", { ascending: false }).limit(1000);
     if (error) throw new Error("Trading accounts: " + error.message);
     state.accounts = data || [];
@@ -240,6 +240,35 @@
     const open = ["payment_submitted", "pending_payment"].includes(order.status) ? " open" : "";
     return '<article class="order-card" id="order-' + esc(order.id) + '"><div class="order-top"><div class="order-title"><strong>' + esc(order.order_number) + ' · ' + esc(order.customer_name) + '</strong><small>' + esc(order.customer_email) + ' · ' + dateTime(order.created_at) + '</small></div><div class="order-meta">' + money(order.total_gbp) + '<small>' + esc(order.payment_method || "Payment method not recorded") + (order.transfer_reference ? " · Ref: " + esc(order.transfer_reference) : "") + '</small></div><div class="order-actions"><span>' + statusPill(order.status) + '</span><button class="secondary" data-toggle-details="' + esc(order.id) + '" type="button">Details</button></div></div><div class="order-details" data-details="' + esc(order.id) + '"' + (open ? "" : ' style="display:none"') + '><div class="detail-grid"><section class="detail-box"><h4>Items and account assignments</h4>' + (details || '<div class="muted-text">No line items found.</div>') + '</section><section class="detail-box order-control-box"><h4>Order controls</h4><div class="toolbar order-control-actions"><select class="control" id="status-' + esc(order.id) + '" aria-label="Order status for ' + esc(order.order_number) + '">' + statusOptions + '</select><button class="primary" type="button" data-save-order="' + esc(order.id) + '">Save status & notify</button></div><div class="field"><label for="note-' + esc(order.id) + '">CUSTOMER MESSAGE / ORDER NOTE</label><textarea class="control" id="note-' + esc(order.id) + '" rows="3" placeholder="Add a useful note for the customer">' + esc(order.admin_note || "") + '</textarea></div><p class="status-text">A customer email is sent only when the status changes. Editing the note alone will not send another status email.</p></section></div></div></article>';
   }
+  function accountSizeAmount(value) {
+    const parsed = Number(String(value || "").replace(/[^0-9.]/g, ""));
+    return Number.isFinite(parsed) ? parsed : 0;
+  }
+  function fixedAccountRules(accountType, accountSize, account = null) {
+    const instant = String(accountType || "").toLowerCase().includes("instant");
+    return {
+      starting: account?.starting_balance ?? accountSizeAmount(accountSize),
+      target: account?.profit_target_text || (instant ? "None" : "10%"),
+      daily: account?.daily_loss_limit_text || "3%",
+      maximum: account?.max_loss_limit_text || "10%"
+    };
+  }
+  function challengeTargetAmount(account) {
+    const raw = String(account?.profit_target_text || "").replace(/[^0-9.]/g, "");
+    const value = Number(raw);
+    if (!Number.isFinite(value) || value <= 0) return 0;
+    return String(account.profit_target_text).includes("%") ? Number(account.starting_balance || 0) * value / 100 : value;
+  }
+  function challengeTargetMet(account) {
+    return Boolean(account && String(account.account_type || "").toLowerCase().includes("challenge") &&
+      account.challenge_pass_status !== "approved" && Number(account.current_balance || 0) >= Number(account.starting_balance || 0) + challengeTargetAmount(account));
+  }
+  function passAction(account) {
+    if (account.instant_funding_account_id) return '<button class="quiet" type="button" data-email-stage="' + esc(account.instant_funding_account_id) + '">Send welcome email</button>';
+    if (challengeTargetMet(account)) return '<button class="primary" type="button" data-confirm-pass="' + esc(account.id) + '">Confirm firm pass</button>';
+    if (account.challenge_pass_status === "target_reached") return '<span class="pill amber">Target reached · awaiting firm confirmation</span>';
+    return "";
+  }
   function renderAssignments(order, item) {
     const approved = ["approved", "fulfilled"].includes(order.status);
     const units = Math.max(1, Math.min(5, Number(item.quantity || 1)));
@@ -250,7 +279,9 @@
       const editable = approved || Boolean(account);
       const disabled = editable ? "" : " disabled";
       const status = account?.account_status || "awaiting_assignment";
-      return '<div class="assignment" data-assignment="' + key + '"><h4>Account ' + unit + ' of ' + units + ' · ' + esc(item.account_size) + ' ' + (account ? statusPill(status) : '<span class="pill amber">Awaiting assignment</span>') + '</h4><div class="assignment-grid"><div class="field"><label>CLIENT NAME</label><input class="control" data-field="client" value="' + esc(account?.client_name || order.customer_name || "") + '" placeholder="Customer name"' + disabled + '></div><div class="field"><label>STATUS</label><select class="control" data-field="status"' + disabled + '>' + ['awaiting_assignment','active','paused','breached','completed'].map((value) => '<option value="' + value + '" ' + (status === value ? 'selected' : '') + '>' + esc(STATUS_LABELS[value] || value.replaceAll("_", " ")) + '</option>').join("") + '</select></div><div class="field"><label>START BALANCE (£)</label><input class="control" data-field="starting" type="number" min="0" step="0.01" value="' + (account?.starting_balance ?? "") + '" placeholder="Required"' + disabled + '></div><div class="field"><label>CURRENT BALANCE (£)</label><input class="control" data-field="balance" type="number" min="0" step="0.01" value="' + (account?.current_balance ?? "") + '" placeholder="Required"' + disabled + '></div><div class="field"><label>TODAY P/L (£)</label><input class="control" data-field="daily" type="number" step="0.01" value="' + (account?.daily_profit_loss ?? 0) + '"' + disabled + '></div><div class="field"><label>PROFIT TARGET</label><input class="control" data-field="target" value="' + esc(account?.profit_target_text || "") + '" placeholder="e.g. 10%"' + disabled + '></div><div class="field"><label>DAILY LOSS LIMIT</label><input class="control" data-field="dailyLimit" value="' + esc(account?.daily_loss_limit_text || "") + '" placeholder="e.g. 3%"' + disabled + '></div><div class="field"><label>MAX LOSS LIMIT</label><input class="control" data-field="maxLoss" value="' + esc(account?.max_loss_limit_text || "") + '" placeholder="e.g. 10%"' + disabled + '></div></div><button class="primary" type="button" data-save-account="' + key + '"' + disabled + '>Save account update</button>' + (!editable ? '<p class="status-text">Approve payment before assigning this account.</p>' : '') + '</div>';
+      const rules = fixedAccountRules(item.account_type, item.account_size, account);
+      const currentBalance = account?.current_balance ?? rules.starting;
+      return '<div class="assignment" data-assignment="' + key + '"><h4>Account ' + unit + ' of ' + units + ' · ' + esc(item.account_size) + ' ' + (account ? statusPill(status) : '<span class="pill amber">Awaiting assignment</span>') + '</h4><div class="assignment-grid"><div class="field"><label>CLIENT NAME</label><input class="control" data-field="client" value="' + esc(account?.client_name || order.customer_name || "") + '" placeholder="Customer name"' + disabled + '></div><div class="field"><label>STATUS</label><select class="control" data-field="status"' + disabled + '>' + ['awaiting_assignment','active','paused','breached','completed'].map((value) => '<option value="' + value + '" ' + (status === value ? 'selected' : '') + '>' + esc(STATUS_LABELS[value] || value.replaceAll("_", " ")) + '</option>').join("") + '</select></div></div><div class="assignment-rules"><div class="assignment-rule"><small>STARTING BALANCE · LOCKED</small><strong>' + money(rules.starting) + '</strong></div><div class="assignment-rule"><small>CURRENT BALANCE</small><strong>' + money(currentBalance) + '</strong></div><div class="assignment-rule"><small>PROFIT TARGET · LOCKED</small><strong>' + esc(rules.target) + '</strong></div><div class="assignment-rule"><small>DAILY LOSS · LOCKED</small><strong>' + esc(rules.daily) + '</strong></div><div class="assignment-rule"><small>MAX LOSS · LOCKED</small><strong>' + esc(rules.maximum) + '</strong></div></div><p class="status-text">Today’s P/L: ' + (Number(account?.daily_profit_loss || 0) > 0 ? "+" : "") + money(account?.daily_profit_loss || 0) + ' · use Quick edit to update performance.</p>' + (editable ? '<button class="primary" type="button" data-save-account="' + key + '">Save client and status</button>' : '<p class="status-text">Approve payment before assigning this account.</p>') + (account ? passAction(account) : '') + '</div>';
     }).join("");
   }
 
@@ -300,34 +331,24 @@
     const holder = [...document.querySelectorAll("[data-assignment]")].find((el) => el.dataset.assignment === key);
     if (!holder) return;
     const get = (name) => holder.querySelector('[data-field="' + name + '"]')?.value ?? "";
-    const start = get("starting"); const balance = get("balance");
-    if (start === "" || balance === "" || !Number.isFinite(Number(start)) || !Number.isFinite(Number(balance))) return toast("Enter valid starting and current balances.", "error");
-    const now = new Date().toISOString();
-    const row = {
-      order_id: order.id, order_item_id: item.id, user_id: order.user_id,
-      account_number_in_order: unit, account_type: item.account_type, account_size: item.account_size,
-      client_name: get("client").trim() || order.customer_name || "Customer",
-      account_status: get("status") || "awaiting_assignment",
-      starting_balance: Number(start), current_balance: Number(balance),
-      daily_profit_loss: get("daily") === "" ? 0 : Number(get("daily")),
-      profit_target_text: get("target").trim() || null,
-      daily_loss_limit_text: get("dailyLimit").trim() || null,
-      max_loss_limit_text: get("maxLoss").trim() || null,
-      assigned_at: old?.assigned_at || now, daily_updated_at: now,
-      performance_updated_at: now, updated_at: now
-    };
     const button = document.querySelector('[data-save-account="' + CSS.escape(key) + '"]');
     if (button) { button.disabled = true; button.textContent = "Saving…"; }
     try {
-      const { error } = await db.from("lk_trading_accounts").upsert(row, { onConflict: "order_item_id,account_number_in_order" });
+      const { error } = await db.rpc("lk_admin_save_trading_account", {
+        p_order_id: order.id,
+        p_order_item_id: item.id,
+        p_account_number: unit,
+        p_client_name: get("client").trim() || order.customer_name || "Customer",
+        p_account_status: get("status") || "awaiting_assignment"
+      });
       if (error) throw error;
       await Promise.all([loadAccounts(), loadActivity()]);
       renderAccounts(); renderActivity(); renderOrders(); renderOverview();
-      toast("Trading account update saved.");
+      toast(old ? "Client and account status saved. Locked account rules were not changed." : "Trading account created with the published locked rules.");
     } catch (error) {
       toast("Could not save account: " + (error.message || "Please try again."), "error");
     } finally {
-      if (button) { button.disabled = false; button.textContent = "Save account update"; }
+      if (button) { button.disabled = false; button.textContent = "Save client and status"; }
     }
   }
 
@@ -341,10 +362,12 @@
       const haystack = [a.client_name, a.account_size, a.account_type, order?.order_number, order?.customer_email].join(" ").toLowerCase();
       return !search || haystack.includes(search);
     });
-    $("accountsList").innerHTML = rows.length ? '<table class="data-table"><thead><tr><th>Client / Order</th><th>Account</th><th>Status</th><th>Starting</th><th>Current</th><th>Today P/L</th><th>Last updated</th><th></th></tr></thead><tbody>' + rows.map((a) => {
+    $("accountsList").innerHTML = rows.length ? '<table class="data-table"><thead><tr><th>Client / Order</th><th>Account</th><th>Status</th><th>Starting · locked</th><th>Current</th><th>Total P/L</th><th>Today P/L</th><th>Last updated</th><th></th></tr></thead><tbody>' + rows.map((a) => {
       const order = orderMap.get(a.order_id);
       const pnl = Number(a.daily_profit_loss || 0);
-      return '<tr><td><strong>' + esc(a.client_name || order?.customer_name || "Client name needed") + '</strong><small>' + esc(order?.order_number || "Order") + ' · ' + esc(order?.customer_email || "") + '</small></td><td>' + esc(a.account_size) + '<small>' + esc(a.account_type) + ' · #' + Number(a.account_number_in_order || 1) + '</small></td><td>' + statusPill(String(a.account_status || "unknown").toLowerCase()) + '</td><td>' + money(a.starting_balance) + '</td><td>' + money(a.current_balance) + '</td><td class="' + (pnl >= 0 ? "success" : "error") + '">' + (pnl > 0 ? "+" : "") + money(pnl) + '</td><td>' + dateTime(a.daily_updated_at || a.performance_updated_at || a.updated_at) + '</td><td><div class="account-table-actions"><button class="primary" type="button" data-edit-account="' + esc(a.id) + '">Quick edit</button><button class="quiet" type="button" data-open-order="' + esc(a.order_id) + '">Open order</button></div></td></tr>';
+      const total = Number(a.current_balance || 0) - Number(a.starting_balance || 0);
+      const stage = a.instant_funding_account_id ? '<small>Instant Funding account created</small>' : a.challenge_pass_status === "target_reached" ? '<small>Target reached · awaiting firm confirmation</small>' : "";
+      return '<tr><td><strong>' + esc(a.client_name || order?.customer_name || "Client name needed") + '</strong><small>' + esc(order?.order_number || "Order") + ' · ' + esc(order?.customer_email || "") + '</small></td><td>' + esc(a.account_size) + '<small>' + esc(a.account_type) + ' · #' + Number(a.account_number_in_order || 1) + '</small>' + stage + '</td><td>' + statusPill(String(a.account_status || "unknown").toLowerCase()) + '</td><td>' + money(a.starting_balance) + '</td><td>' + money(a.current_balance) + '</td><td class="' + (total >= 0 ? "success" : "error") + '">' + (total > 0 ? "+" : "") + money(total) + '</td><td class="' + (pnl >= 0 ? "success" : "error") + '">' + (pnl > 0 ? "+" : "") + money(pnl) + '</td><td>' + dateTime(a.daily_updated_at || a.performance_updated_at || a.updated_at) + '</td><td><div class="account-table-actions"><button class="primary" type="button" data-edit-account="' + esc(a.id) + '">Quick edit</button>' + passAction(a) + '<button class="quiet" type="button" data-open-order="' + esc(a.order_id) + '">Open order</button></div></td></tr>';
     }).join("") + '</tbody></table>' : '<div class="empty">No trading accounts match those filters.</div>';
   }
 
@@ -360,9 +383,12 @@
     $("accountEditStarting").value = account.starting_balance ?? "";
     $("accountEditBalance").value = account.current_balance ?? "";
     $("accountEditDaily").value = account.daily_profit_loss ?? 0;
+    $("accountEditDaily").dataset.dirty = "false";
     $("accountEditTarget").value = account.profit_target_text || "";
     $("accountEditDailyLimit").value = account.daily_loss_limit_text || "";
     $("accountEditMaxLoss").value = account.max_loss_limit_text || "";
+    $("confirmAccountPass").classList.toggle("hidden", !challengeTargetMet(account));
+    updateBalancePreview(account);
     showMessage("", "", "accountEditMessage");
     $("accountEditModal").classList.remove("hidden");
     document.body.style.overflow = "hidden";
@@ -372,46 +398,78 @@
     $("accountEditModal").classList.add("hidden");
     document.body.style.overflow = "";
   }
+  function updateBalancePreview(account) {
+    if (!account) return;
+    const entered = Number($("accountEditDaily").value || 0);
+    const today = new Date().toISOString().slice(0, 10);
+    const priorToday = account.daily_profit_date === today ? Number(account.daily_profit_loss || 0) : 0;
+    const nextBalance = Number(account.current_balance ?? account.starting_balance ?? 0) + entered - priorToday;
+    $("accountEditBalance").value = nextBalance.toFixed(2);
+  }
   async function saveAccountEditor(event) {
     event.preventDefault();
     const account = state.accounts.find((row) => row.id === $("accountEditId").value);
     if (!account) return showMessage("Account not found. Refresh the workspace and try again.", "error", "accountEditMessage");
-    const starting = Number($("accountEditStarting").value);
-    const balance = Number($("accountEditBalance").value);
     const daily = $("accountEditDaily").value === "" ? 0 : Number($("accountEditDaily").value);
-    if (!Number.isFinite(starting) || starting < 0 || !Number.isFinite(balance) || balance < 0 || !Number.isFinite(daily)) {
-      return showMessage("Enter valid balances and daily profit or loss.", "error", "accountEditMessage");
+    if (!Number.isFinite(daily)) {
+      return showMessage("Enter a valid daily profit or loss. Use a negative number for a loss.", "error", "accountEditMessage");
     }
+    const applyDaily = $("accountEditDaily").dataset.dirty === "true";
     const button = $("saveAccountEditor");
     button.disabled = true;
     button.textContent = "Saving…";
     try {
-      const now = new Date().toISOString();
-      const { error } = await db.from("lk_trading_accounts").update({
-        client_name: $("accountEditClient").value.trim() || "Customer",
-        account_status: $("accountEditStatus").value,
-        starting_balance: starting,
-        current_balance: balance,
-        daily_profit_loss: daily,
-        profit_target_text: $("accountEditTarget").value.trim() || null,
-        daily_loss_limit_text: $("accountEditDailyLimit").value.trim() || null,
-        max_loss_limit_text: $("accountEditMaxLoss").value.trim() || null,
-        daily_updated_at: now,
-        performance_updated_at: now,
-        updated_at: now
-      }).eq("id", account.id);
+      const { error } = await db.rpc("lk_admin_update_account_performance", {
+        p_account_id: account.id,
+        p_client_name: $("accountEditClient").value.trim() || "Customer",
+        p_account_status: $("accountEditStatus").value,
+        p_daily_profit_loss: daily,
+        p_apply_daily_profit_loss: applyDaily
+      });
       if (error) throw error;
       await Promise.all([loadAccounts(), loadActivity()]);
       renderAccounts();
       renderOverview();
       renderActivity();
       closeAccountEditor();
-      toast("Trading account updated.");
+      const updated = state.accounts.find((row) => row.id === account.id);
+      toast(updated?.challenge_pass_status === "target_reached" ? "Account updated. The profit target is met; confirm the prop firm pass when you have their approval." : "Account updated. Fixed challenge rules stayed locked.");
     } catch (error) {
       showMessage("Could not save this account: " + (error.message || "Please try again."), "error", "accountEditMessage");
     } finally {
       button.disabled = false;
       button.textContent = "Save account";
+    }
+  }
+
+  async function sendInstantFundingEmail(accountId) {
+    const { data, error } = await db.functions.invoke("send-order-status-email", { body: { event: "instant_funding_activated", account_id: accountId } });
+    if (error || (data?.ok !== true && data?.success !== true)) {
+      toast("Instant Funding account is active, but the welcome email failed: " + (error?.message || data?.error || "Please retry the email."), "error");
+      return false;
+    }
+    toast(data?.duplicate ? "The Instant Funding welcome email was already sent." : "Instant Funding welcome email sent.");
+    return true;
+  }
+  async function confirmChallengePass(accountId, explicitButton = null) {
+    const account = state.accounts.find((row) => row.id === accountId);
+    if (!account || !challengeTargetMet(account)) return toast("The saved balance has not reached the locked profit target yet.", "error");
+    if (!window.confirm("Confirm that the prop firm has verified this challenge pass? This creates the Instant Funding account and emails the client.")) return;
+    const button = explicitButton || document.querySelector('[data-confirm-pass="' + CSS.escape(accountId) + '"]') || $("confirmAccountPass");
+    if (button) { button.disabled = true; button.textContent = "Creating Instant Funding…"; }
+    try {
+      const { data, error } = await db.rpc("lk_admin_confirm_challenge_pass", { p_account_id: accountId });
+      if (error) throw error;
+      const instantFundingId = Array.isArray(data) ? data[0] : data;
+      if (typeof instantFundingId !== "string") throw new Error("The Instant Funding account was not returned by the database.");
+      await Promise.all([loadAccounts(), loadActivity()]);
+      renderAccounts(); renderActivity(); renderOverview(); renderOrders();
+      closeAccountEditor();
+      await sendInstantFundingEmail(instantFundingId);
+    } catch (error) {
+      toast("Could not confirm the challenge pass: " + (error.message || "Please try again."), "error");
+    } finally {
+      if (button) { button.disabled = false; button.textContent = "Confirm prop firm pass & create Instant Funding account"; }
     }
   }
 
@@ -530,6 +588,10 @@
     if (saveOrderButton) return saveOrder(saveOrderButton.dataset.saveOrder);
     const saveAccountButton = event.target.closest("[data-save-account]");
     if (saveAccountButton) return saveTradingAccount(saveAccountButton.dataset.saveAccount);
+    const confirmPassButton = event.target.closest("[data-confirm-pass]");
+    if (confirmPassButton) return confirmChallengePass(confirmPassButton.dataset.confirmPass);
+    const emailStageButton = event.target.closest("[data-email-stage]");
+    if (emailStageButton) return sendInstantFundingEmail(emailStageButton.dataset.emailStage);
     const saveProductButton = event.target.closest("[data-save-product]");
     if (saveProductButton) return saveProduct(saveProductButton.dataset.saveProduct);
     const removeButton = event.target.closest("[data-remove-member]");
@@ -548,6 +610,11 @@
     setPage(TITLES[page] ? page : "overview", { history: false });
   });
   $("accountEditForm").addEventListener("submit", saveAccountEditor);
+  $("accountEditDaily").addEventListener("input", () => {
+    $("accountEditDaily").dataset.dirty = "true";
+    updateBalancePreview(state.accounts.find((row) => row.id === $("accountEditId").value));
+  });
+  $("confirmAccountPass").addEventListener("click", () => confirmChallengePass($("accountEditId").value, $("confirmAccountPass")));
   $("closeAccountEditor").addEventListener("click", closeAccountEditor);
   $("cancelAccountEditor").addEventListener("click", closeAccountEditor);
   $("accountEditModal").addEventListener("click", (event) => { if (event.target === $("accountEditModal")) closeAccountEditor(); });
