@@ -703,57 +703,6 @@ function lkGoBack(event){
 </script>
 <script src="lk-effects.js?v=4" defer></script>
 
-<script>
-(async function syncStorefrontCatalog(){
-  try{
-    const client=window.supabase.createClient("https://nkxlinsuqypxwztsykpq.supabase.co","sb_publishable_icNM84RMFTDk-uXVi3Fh_Q_XKRDK7uG",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.lkAuthStorage}});
-    const {data,error}=await client.from("lk_products").select("account_type,account_size,unit_price_gbp,active");
-    if(error)throw error;
-    const live=new Map((data||[]).filter(p=>p.active).map(p=>[p.account_type+"|"+p.account_size,Number(p.unit_price_gbp)]));
-    const groups={"1-Step Challenge":products.one,"Instant Funding":products.instant};
-    Object.entries(groups).forEach(([type,group])=>{
-      group.items=group.items.filter(item=>live.has(type+"|"+item[0])).map(item=>[item[0],live.get(type+"|"+item[0]),...item.slice(2)]);
-    });
-    const oneStepSizes=new Set(products.one.items.map(item=>item[0]));
-    challengeBasket=(Array.isArray(challengeBasket)?challengeBasket:[])
-      .filter(item=>oneStepSizes.has(item.size))
-      .map(item=>({...item,price:products.one.items.find(product=>product[0]===item.size)[1]}));
-    saveChallengeBasket();
-    renderChallengeBasket();
-    const typeForSelection=(type)=>type==="1-Step Challenge"||type==="1-Step Challenge "?"1-Step Challenge":type==="Instant Funding"?"Instant Funding":null;
-    pendingCart=(Array.isArray(pendingCart)?pendingCart:[])
-      .filter(item=>{const type=typeForSelection(item.type);return !type||live.has(type+"|"+item.size);})
-      .map(item=>{const type=typeForSelection(item.type);return type?{...item,price:live.get(type+"|"+item.size)}:item;});
-    try{localStorage.setItem("lkPendingCart",JSON.stringify(pendingCart));}catch(_){}
-    try{
-      const selected=JSON.parse(localStorage.getItem("lkSelectedAccount")||"null");
-      if(selected&&Array.isArray(selected.items)&&selected.type==="1-Step Challenge"){
-        const items=selected.items.filter(item=>oneStepSizes.has(item.size)).map(item=>({...item,price:products.one.items.find(product=>product[0]===item.size)[1]}));
-        if(items.length){
-          selected.items=items;selected.quantity=items.reduce((sum,item)=>sum+Number(item.qty||1),0);
-          selected.price=items.reduce((sum,item)=>sum+Number(item.price)*Number(item.qty||1),0);
-          selected.size=items.map(item=>item.size+" × "+item.qty).join(", ");
-          localStorage.setItem("lkSelectedAccount",JSON.stringify(selected));
-          localStorage.setItem("lkCheckoutCart",JSON.stringify(items));
-        }else localStorage.removeItem("lkSelectedAccount");
-      }else if(selected){
-        const type=typeForSelection(selected.type);
-        if(type&&!live.has(type+"|"+selected.size))localStorage.removeItem("lkSelectedAccount");
-        else if(type){selected.price=live.get(type+"|"+selected.size);localStorage.setItem("lkSelectedAccount",JSON.stringify(selected));}
-      }
-    }catch(_){}
-    const previousRender=window.render;
-    window.render=function(){
-      previousRender();
-      if(!products[current].items.length){
-        document.getElementById("cards").innerHTML='<div class="empty-state" style="grid-column:1/-1">No accounts are available in this category right now. Please check back soon.</div>';
-      }
-    };
-    window.render();
-  }catch(error){
-    console.warn("Live catalogue could not be loaded; showing the saved catalogue.",error);
-  }
-})();
-</script>
-<script src="lk-language.js?v=17" defer></script>
+
+<script src="lk-language.js?v=21" defer></script>
 </body></html>
