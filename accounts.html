@@ -205,6 +205,61 @@ html{scroll-behavior:smooth;scroll-padding-top:100px}
 .selection-change{margin-top:12px;border:0;background:none;color:#c9b0f4;font-size:11px;cursor:pointer;padding:5px 0}
 @keyframes selectionIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:520px){.selection-panel{padding:17px}.selection-bottom{align-items:flex-start;flex-direction:column}.selection-continue{width:100%}}
+
+/* Premium basket refresh */
+.challenge-basket{
+ width:min(100%,980px);margin:34px auto 48px;padding:clamp(22px,3.2vw,38px);
+ border:1px solid rgba(164,119,235,.42);border-radius:24px;
+ background:radial-gradient(ellipse at 8% 0%,rgba(128,78,207,.17),transparent 42%),
+            radial-gradient(ellipse at 100% 100%,rgba(49,93,154,.12),transparent 38%),
+            linear-gradient(145deg,rgba(23,18,38,.97),rgba(10,11,23,.98));
+ box-shadow:0 28px 80px rgba(0,0,0,.42),inset 0 1px rgba(255,255,255,.055);
+ backdrop-filter:blur(18px);scroll-margin-top:100px;position:relative;overflow:hidden
+}
+.challenge-basket:before{content:"";position:absolute;left:8%;right:8%;top:0;height:1px;background:linear-gradient(90deg,transparent,#c6a6ff,transparent);opacity:.75;pointer-events:none}
+.basket-head{align-items:center;gap:22px;margin-bottom:26px}
+.basket-head .selection-kicker{display:inline-block;color:#c5a5ff;font-size:10px;font-weight:850;letter-spacing:.2em}
+.basket-head h2{font-size:clamp(23px,2.7vw,32px);line-height:1.15;letter-spacing:-.045em;margin:10px 0 8px}
+.basket-head p{font-size:14px;line-height:1.6;color:#aaa2bd;max-width:520px;margin:0}
+.basket-count{min-width:76px;text-align:center;padding:12px 16px;border:1px solid rgba(172,126,244,.58);border-radius:15px;background:linear-gradient(145deg,#302047,#1c162b);color:#eee4ff;font-size:17px;font-weight:850;box-shadow:0 8px 26px rgba(116,65,191,.16),inset 0 1px rgba(255,255,255,.08);font-variant-numeric:tabular-nums}
+#basketItems{min-height:0}
+#basketItems .empty-state{min-height:170px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:28px 18px;border:1px dashed rgba(159,125,199,.36);border-radius:17px;background:rgba(255,255,255,.018);color:#a9a1b9;font-size:14px;line-height:1.55}
+#basketItems .empty-state:before{content:"";display:block;width:42px;height:42px;margin-bottom:5px;border:1px solid rgba(174,132,238,.36);border-radius:14px;background:radial-gradient(circle at 50% 40%,rgba(161,112,235,.22),rgba(106,68,155,.08));box-shadow:0 0 28px rgba(139,85,255,.12)}
+#basketItems .empty-state strong{color:#f2edfa;font-size:16px;font-weight:750}
+.basket-row{grid-template-columns:minmax(0,1fr) auto auto auto;gap:18px;padding:17px 16px;margin:9px 0;border:1px solid rgba(255,255,255,.075);border-radius:14px;background:linear-gradient(110deg,rgba(255,255,255,.035),rgba(255,255,255,.012));transition:border-color .2s,background .2s}
+.basket-row:hover{border-color:rgba(163,119,231,.4);background:rgba(125,82,184,.075)}
+.basket-row b{font-size:14px;letter-spacing:-.01em}.basket-row small{display:block;margin-top:4px;font-size:11px;color:#a49bb4}
+.qty-control{gap:10px;padding:4px;border:1px solid rgba(139,104,181,.25);border-radius:11px;background:rgba(7,6,13,.38)}
+.qty-control button{width:30px;height:30px;border-radius:8px;border-color:#55406f;background:#251b35;font-size:17px;transition:background .18s,border-color .18s}
+.qty-control button:not(:disabled):hover{background:#6940a0;border-color:#b18aff}
+.qty-control output{min-width:20px;font-size:13px;font-variant-numeric:tabular-nums}
+.basket-line-total{min-width:84px;font-size:14px;color:#f3edff;font-variant-numeric:tabular-nums}
+.basket-remove{border-color:rgba(181,145,219,.2);background:rgba(255,255,255,.035);color:#bcb2ca;border-radius:8px;padding:8px 11px;transition:.2s}
+.basket-remove:hover{border-color:#a66aff;color:white;background:rgba(141,85,255,.13)}
+.basket-footer{align-items:center;gap:24px;border-top:1px solid rgba(255,255,255,.09);padding-top:23px;margin-top:22px}
+.basket-footer small{font-size:10px;letter-spacing:.18em;color:#a99fba}
+.basket-footer strong{font-size:clamp(30px,4vw,39px);line-height:1.1;letter-spacing:-.055em;margin:7px 0;color:#fff;font-variant-numeric:tabular-nums}
+.basket-hint{font-size:11px;color:#aaa2b8}
+#basketCheckout{max-width:320px;min-height:54px;padding:15px 24px;border:1px solid rgba(215,190,255,.32);border-radius:13px;background:linear-gradient(110deg,#7140c7,#965ee9 58%,#7450bd);box-shadow:0 10px 28px rgba(111,63,183,.27),inset 0 1px rgba(255,255,255,.18);font-size:14px;letter-spacing:.01em;transition:transform .2s,filter .2s,box-shadow .2s}
+#basketCheckout:not(:disabled):hover{transform:translateY(-2px);filter:brightness(1.1);box-shadow:0 14px 34px rgba(137,82,220,.38),inset 0 1px rgba(255,255,255,.2)}
+#basketCheckout:disabled{opacity:.42;filter:saturate(.55);box-shadow:none}
+.basket-access-note{margin:17px 0 0;color:#91889f;font-size:11px;line-height:1.6}
+@media(max-width:650px){
+ .challenge-basket{margin:25px auto 36px;padding:20px 16px;border-radius:19px}
+ .basket-head{align-items:flex-start;gap:12px;margin-bottom:20px}
+ .basket-head h2{font-size:22px;max-width:270px}
+ .basket-head p{font-size:12px;max-width:290px}
+ .basket-count{min-width:62px;padding:10px 11px;border-radius:12px;font-size:14px}
+ .basket-row{grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:14px 11px}
+ .basket-line-total{grid-column:1;grid-row:2;text-align:left;min-width:0;font-size:13px}
+ .basket-remove{grid-column:2;grid-row:2;justify-self:end}
+ .qty-control{grid-column:2;grid-row:1;gap:6px}
+ .basket-footer{align-items:stretch;flex-direction:column;gap:17px;padding-top:19px;margin-top:18px}
+ .basket-footer #basketCheckout{width:100%;max-width:none}
+ #basketItems .empty-state{min-height:150px;padding:24px 12px;text-align:center}
+}
+@media(prefers-reduced-motion:reduce){.basket-row,#basketCheckout,.basket-remove,.qty-control button{transition:none}}
+
 </style>
 </style><link rel="stylesheet" href="lk-effects.css?v=53">
 <style id="popular-badge-anchor-fix">.card{position:relative!important}.card.featured > .tag{position:absolute!important;top:10px!important;right:10px!important;left:auto!important;bottom:auto!important;transform:none!important;margin:0!important;z-index:10!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;white-space:nowrap!important}.card.featured{padding-top:48px!important}@media(max-width:520px){.card.featured{padding-top:43px!important}.card.featured > .tag{top:8px!important;right:8px!important}}</style></head>
@@ -217,7 +272,7 @@ html{scroll-behavior:smooth;scroll-padding-top:100px}
 <section id="accounts" class="reveal"><div class="sectionhead"><h2 id="sectionTitle">1-Step Challenge</h2><small id="sectionSub">One evaluation. One target. No time limit.</small></div><div class="grid" id="cards"></div></section>
 <section id="challengeBasket" class="challenge-basket" aria-labelledby="basketTitle">
  <div class="basket-head"><div><span class="selection-kicker">YOUR SHOPPING BASKET</span><h2 id="basketTitle">Your 1-Step Challenge accounts</h2><p>Add between 1 and 5 accounts. Mix and match account sizes.</p></div><span class="basket-count" id="basketCount" aria-live="polite">0 / 5</span></div>
- <div id="basketItems"><div class="empty-state">Your basket is empty. Choose a 1-Step Challenge account above to get started.</div></div>
+ <div id="basketItems"><div class="empty-state"><strong>Your basket is empty</strong><span>Choose a 1-Step Challenge account above to get started.</span></div></div>
  <div class="basket-footer"><div><small>ORDER TOTAL</small><strong id="basketTotal">£0</strong><span id="basketRemaining" class="basket-hint">Choose at least 1 account to continue.</span></div><button id="basketCheckout" class="selection-continue" type="button" disabled onclick="checkoutChallengeBasket()">Continue to checkout <span>→</span></button></div>
  <p class="basket-access-note">You can change quantities or remove accounts before checkout. Maximum 5 accounts per order.</p>
 </section>
@@ -329,7 +384,7 @@ function renderChallengeBasket(){
  document.getElementById('basketTotal').textContent='£'+total.toLocaleString('en-GB');
  document.getElementById('basketRemaining').textContent=count===0?'Choose at least 1 account to continue.':count===5?'Maximum reached — you can remove an account to change your basket.':(5-count)+' more '+(5-count===1?'account':'accounts')+' available.';
  document.getElementById('basketCheckout').disabled=count<1||count>5;
- if(!count){holder.innerHTML='<div class="empty-state">Your basket is empty. Choose a 1-Step Challenge account above to get started.</div>';return;}
+ if(!count){holder.innerHTML='<div class="empty-state"><strong>Your basket is empty</strong><span>Choose a 1-Step Challenge account above to get started.</span></div>';return;}
  holder.innerHTML=challengeBasket.map((x,i)=>'<div class="basket-row"><div><b>'+x.size+' · 1-Step Challenge</b><small>£'+x.price.toLocaleString('en-GB')+' per account</small></div><div class="qty-control"><button type="button" aria-label="Remove one '+x.size+' account" onclick="changeBasketQty('+i+',-1)">−</button><output aria-label="Quantity">'+x.qty+'</output><button type="button" aria-label="Add one '+x.size+' account" '+(count>=5?'disabled':'')+' onclick="changeBasketQty('+i+',1)">+</button></div><div class="basket-line-total">£'+(x.price*x.qty).toLocaleString('en-GB')+'</div><button type="button" class="basket-remove" onclick="removeBasketItem('+i+')">Remove</button></div>').join('');
 }
 async function checkoutChallengeBasket(){
