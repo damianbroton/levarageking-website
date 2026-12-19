@@ -276,9 +276,9 @@
       const unit = index + 1;
       const account = state.accounts.find((a) => a.order_item_id === item.id && Number(a.account_number_in_order) === unit);
       const key = esc(order.id + "|" + item.id + "|" + unit);
+      const status = account?.account_status || "awaiting_assignment";
       const editable = (approved || Boolean(account)) && status !== "breached";
       const disabled = editable ? "" : " disabled";
-      const status = account?.account_status || "awaiting_assignment";
       const rules = fixedAccountRules(item.account_type, item.account_size, account);
       const currentBalance = account?.current_balance ?? rules.starting;
       const statusChoices = status === "breached" ? ["breached"] : ["awaiting_assignment", "active", "paused", "completed"];
