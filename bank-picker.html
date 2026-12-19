@@ -222,10 +222,10 @@ main.picker .back,main.picker .option{touch-action:manipulation!important;pointe
  function keepOutsidePanel(x,y,hw,hh,rect){const left=rect.left-hw,right=rect.right+hw,top=rect.top-hh,bottom=rect.bottom+hh;if(x>left&&x<right&&y>top&&y<bottom){const options=[{d:x-left,axis:'x',v:left},{d:right-x,axis:'x',v:right},{d:y-top,axis:'y',v:top},{d:bottom-y,axis:'y',v:bottom}].sort((a,b)=>a.d-b.d);const hit=options[0];if(hit.axis==='x')x=hit.v;else y=hit.v;panelImpact();}return{x,y};}
  function burst(x,y){const b=document.createElement('i');b.className='hit-burst';b.style.left=x+'px';b.style.top=y+'px';layer.appendChild(b);setTimeout(()=>b.remove(),700);}
  let streakMarker=null,streakMarkerTimer=0;
- function showStreak(multiplier,t){
+ function showStreak(multiplier,point){
   if(!streakMarker){streakMarker=document.createElement('div');streakMarker.className='streak-marker';document.body.appendChild(streakMarker);}
   streakMarker.innerHTML='<span class="streak-kicker">STREAK</span><strong>'+streak+' '+(streak===1?'TIME':'TIMES')+'</strong><b>×'+multiplier+'</b>';
-  const rect=t.el.getBoundingClientRect(),mw=streakMarker.offsetWidth||112,mh=streakMarker.offsetHeight||38,gap=12;
+  const rect={left:point.x-point.width/2,right:point.x+point.width/2,top:point.y-point.height/2,bottom:point.y+point.height/2,width:point.width,height:point.height},mw=streakMarker.offsetWidth||112,mh=streakMarker.offsetHeight||38,gap=12;
   let left=rect.right+gap;if(left+mw>innerWidth-8)left=rect.left-gap-mw;
   let top=rect.top+(rect.height-mh)/2;if(top<8)top=rect.bottom+gap;if(top+mh>innerHeight-8)top=Math.max(8,rect.top-mh-gap);
   streakMarker.style.left=Math.max(8,Math.min(innerWidth-mw-8,left))+'px';
@@ -233,19 +233,24 @@ main.picker .back,main.picker .option{touch-action:manipulation!important;pointe
   streakMarker.classList.remove('pop');void streakMarker.offsetWidth;streakMarker.classList.add('pop');
   clearTimeout(streakMarkerTimer);streakMarkerTimer=setTimeout(()=>{if(streakMarker)streakMarker.classList.remove('pop');},850);
  }
- function hitTarget(t){if(!t||!t.el.isConnected)return;burst(t.x,t.y);const i=targets.indexOf(t);if(i>=0)targets.splice(i,1);hits++;streak++;const multiplier=streak;points+=10*multiplier;scoreValue.textContent=String(points).padStart(3,'0');streakValue.textContent='STREAK '+streak;streakValue.classList.toggle('hot',streak>=3);showStreak(multiplier,t);t.el.remove();setTimeout(makeTarget,850);}
+ function hitTarget(t,show=true){if(!t||!t.el.isConnected)return null;const point={x:t.x,y:t.y,width:t.width,height:t.height};burst(t.x,t.y);const i=targets.indexOf(t);if(i>=0)targets.splice(i,1);hits++;streak++;const multiplier=streak;points+=10*multiplier;scoreValue.textContent=String(points).padStart(3,'0');streakValue.textContent='STREAK '+streak;streakValue.classList.toggle('hot',streak>=3);t.el.remove();if(show)showStreak(multiplier,point);setTimeout(makeTarget,850);return{point,multiplier};}
  function acquire(x,y){let best=null,dist=Infinity;targets.forEach(t=>{const d=Math.hypot(t.x-x,t.y-y);if(d<dist&&d<58){best=t;dist=d}});return best}
  function fire(){
   if(impactFlight)return;
   const t=acquire(aimX,aimY);if(!t){streak=0;streakValue.textContent='STREAK 0';streakValue.classList.remove('hot');if(streakMarker){streakMarker.remove();streakMarker=null;}return;}
   const x=shipX+44,y=shipY+29,dx=t.x-x,dy=t.y-y,len=Math.hypot(dx,dy),beam=document.createElement('i');beam.className='laser-shot';beam.style.left=x+'px';beam.style.top=y+'px';beam.style.width=len+'px';beam.style.transform='rotate('+Math.atan2(dy,dx)+'rad)';layer.appendChild(beam);
-  impactFlight={target:t};
-  setTimeout(()=>beam.remove(),150);
+  setTimeout(()=>{
+   beam.remove();
+   if(!t.el.isConnected)return;
+   const result=hitTarget(t,false);
+   if(result)impactFlight={x:result.point.x,y:result.point.y,width:result.point.width,height:result.point.height,multiplier:result.multiplier};
+  },150);
  }
  function pointerStart(e){e.preventDefault();aiming=true;pointerId=e.pointerId;aimX=e.clientX;aimY=e.clientY;ship.classList.add('aiming');reticle.classList.add('active');try{ship.setPointerCapture(pointerId)}catch(_){}}
  function pointerMove(e){if(!aiming||e.pointerId!==pointerId)return;aimX=e.clientX;aimY=e.clientY;}
  function pointerEnd(e){if(!aiming||e.pointerId!==pointerId)return;fire();aiming=false;pointerId=null;ship.classList.remove('aiming');reticle.classList.remove('active','locked');guide.classList.remove('active');}
  ship.addEventListener('pointerdown',pointerStart);ship.addEventListener('pointermove',pointerMove);ship.addEventListener('pointerup',pointerEnd);ship.addEventListener('pointercancel',pointerEnd);
+ layer.addEventListener('pointerdown',e=>{const el=e.target.closest('.candle-target');if(!el||impactFlight)return;const t=targets.find(item=>item.el===el);if(!t)return;e.preventDefault();aimX=t.x;aimY=t.y;fire();});
  ship.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();aiming=true;reticle.classList.add('active');aimX=shipX;aimY=shipY;}});
  ship.addEventListener('keyup',e=>{if(aiming&&(e.key===' '||e.key==='Enter')){fire();aiming=false;reticle.classList.remove('active','locked');}});
  function animate(now){
@@ -254,13 +259,9 @@ main.picker .back,main.picker .option{touch-action:manipulation!important;pointe
   const panel=document.querySelector('main.picker').getBoundingClientRect();
   const targetX=w*(.5+.43*Math.sin(time*.17)+.055*Math.sin(time*.29)),targetY=h*(.5+.40*Math.sin(time*.135)+.055*Math.cos(time*.21));
   if(impactFlight){
-   const t=impactFlight.target;
-   if(!t.el.isConnected){impactFlight=null;}
-   else{
-    const dx=t.x-shipX,dy=t.y-shipY,distance=Math.hypot(dx,dy),step=Math.min(1,dt/105);
-    shipVx=dx*.018;shipVy=dy*.018;shipX+=dx*step;shipY+=dy*step;
-    if(distance<5){shipX=t.x;shipY=t.y;hitTarget(t);impactFlight=null;shipVx*=.25;shipVy*=.25;}
-   }
+   const flight=impactFlight,dx=flight.x-shipX,dy=flight.y-shipY,distance=Math.hypot(dx,dy),step=Math.min(1,dt/115);
+   shipVx=dx*.018;shipVy=dy*.018;shipX+=dx*step;shipY+=dy*step;
+   if(distance<5||step>=1){shipX=flight.x;shipY=flight.y;showStreak(flight.multiplier,flight);impactFlight=null;shipVx*=.25;shipVy*=.25;}
   }else if(!aiming){
    const ax=(targetX-shipX)*.0000042,ay=(targetY-shipY)*.0000042;
    shipVx=(shipVx+ax*dt)*.989;shipVy=(shipVy+ay*dt)*.989;
