@@ -16,7 +16,7 @@
  .lk-language{position:relative;order:1;z-index:80;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;margin:0 14px 0 auto;padding:0;border:0;background:transparent;color:#fff;font:700 13px/1.2 inherit;white-space:nowrap}
  .lk-language-trigger{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:36px;padding:9px 11px;border:1px solid #49365f;border-radius:9px;background:#a879ff18;color:#fff;font:inherit;cursor:pointer;white-space:nowrap;box-shadow:none}
  .lk-language-trigger:hover,.lk-language.is-open .lk-language-trigger{border-color:#b68aff;background:#a879ff25;box-shadow:0 0 16px #a879ff35}
- .lk-language-trigger .lk-language-chevron{font-size:10px;opacity:.8;transition:transform .18s ease}
+ .lk-language-trigger .lk-language-chevron{font-size:10px;opacity:.8;transition:transform .18s ease}\n .lk-language-trigger-flag{display:block;width:22px;height:16px;flex:0 0 22px;object-fit:cover;border-radius:3px;box-shadow:0 0 0 1px rgba(255,255,255,.2)}
  .lk-language.is-open .lk-language-chevron{transform:rotate(180deg)}
  .lk-language-menu{position:absolute;top:calc(100% + 9px);left:50%;transform:translateX(-50%);display:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;width:min(310px,calc(100vw - 24px));max-height:min(58vh,480px);overflow-y:auto;padding:8px;border:1px solid #74549b;border-radius:14px;background:linear-gradient(145deg,rgba(24,18,39,.98),rgba(10,12,25,.98));box-shadow:0 18px 48px rgba(0,0,0,.48),0 0 24px rgba(141,85,255,.16);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
  .lk-language.is-open{z-index:10000}
@@ -49,10 +49,11 @@
   nav.classList.add("lk-has-language");
   const wrap=document.createElement("div");
   wrap.className="lk-language";
-  wrap.innerHTML='<button class="lk-language-trigger" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Choose website language"><span aria-hidden="true">文</span><span class="lk-language-current">English</span><span class="lk-language-chevron" aria-hidden="true">▾</span></button><div class="lk-language-menu" role="menu" aria-label="Website languages"></div>';
+  wrap.innerHTML='<button class="lk-language-trigger" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Choose website language"><img class="lk-language-trigger-flag" alt=""><span class="lk-language-current">English</span><span class="lk-language-chevron" aria-hidden="true">▾</span></button><div class="lk-language-menu" role="menu" aria-label="Website languages"></div>';
   const trigger=wrap.querySelector(".lk-language-trigger");
   const menu=wrap.querySelector(".lk-language-menu");
   const current=wrap.querySelector(".lk-language-current");
+  const triggerFlag=wrap.querySelector(".lk-language-trigger-flag");
   const selected=get();
   const close=()=>{wrap.classList.remove("is-open");trigger.setAttribute("aria-expanded","false")};
   const choose=(code)=>{try{localStorage.setItem(KEY,code)}catch(e){}setCookie(code);location.reload()};
@@ -68,7 +69,7 @@
    item.querySelector(".lk-language-name").textContent=name;
    item.addEventListener("click",()=>choose(code));
    menu.appendChild(item);
-   if(code===selected)current.textContent=name;
+   if(code===selected){current.textContent=name;triggerFlag.src="https://flagcdn.com/w40/"+country+".png";triggerFlag.onerror=()=>{triggerFlag.replaceWith(document.createTextNode(flag))};}
   });
   trigger.addEventListener("click",()=>{
    const open=!wrap.classList.contains("is-open");
@@ -84,10 +85,11 @@
   const getCurrency=()=>{try{return localStorage.getItem(CKEY)||"GBP"}catch(e){return"GBP"}};
   const currencyWrap=document.createElement("div");
   currencyWrap.className="lk-language lk-currency";
-  currencyWrap.innerHTML='<button class="lk-language-trigger" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Choose currency"><span aria-hidden="true">¤</span><span class="lk-currency-current">GBP (£)</span><span class="lk-language-chevron" aria-hidden="true">▾</span></button><div class="lk-language-menu" role="menu" aria-label="Currencies"></div>';
+  currencyWrap.innerHTML='<button class="lk-language-trigger" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Choose currency"><img class="lk-language-trigger-flag lk-currency-trigger-flag" alt=""><span class="lk-currency-current">GBP (£)</span><span class="lk-language-chevron" aria-hidden="true">▾</span></button><div class="lk-language-menu" role="menu" aria-label="Currencies"></div>';
   const currencyTrigger=currencyWrap.querySelector(".lk-language-trigger");
   const currencyMenu=currencyWrap.querySelector(".lk-language-menu");
   const currencyCurrent=currencyWrap.querySelector(".lk-currency-current");
+  const currencyTriggerFlag=currencyWrap.querySelector(".lk-currency-trigger-flag");
   const selectedCurrency=getCurrency();
   const closeCurrency=()=>{currencyWrap.classList.remove("is-open");currencyTrigger.setAttribute("aria-expanded","false")};
   CURRENCIES.forEach(([code,name,symbol,flag])=>{
@@ -98,9 +100,9 @@
    currencyFlag.src="https://flagcdn.com/w40/"+currencyCountry+".png";
    currencyFlag.onerror=()=>{currencyFlag.replaceWith(document.createTextNode(flag))};
    item.querySelector(".lk-language-name").textContent=name+" ("+code+")";
-   item.addEventListener("click",()=>{try{localStorage.setItem(CKEY,code)}catch(e){}window.dispatchEvent(new CustomEvent("lk-currency-change",{detail:{currency:code}}));currencyCurrent.textContent=code+" ("+symbol+")";currencyMenu.querySelectorAll(".lk-language-option").forEach(x=>x.setAttribute("aria-current","false"));item.setAttribute("aria-current","true");closeCurrency()});
+   item.addEventListener("click",()=>{try{localStorage.setItem(CKEY,code)}catch(e){}window.dispatchEvent(new CustomEvent("lk-currency-change",{detail:{currency:code}}));currencyCurrent.textContent=code+" ("+symbol+")";currencyTriggerFlag.src="https://flagcdn.com/w40/"+currencyCountry+".png";currencyMenu.querySelectorAll(".lk-language-option").forEach(x=>x.setAttribute("aria-current","false"));item.setAttribute("aria-current","true");closeCurrency()});
    currencyMenu.appendChild(item);
-   if(code===selectedCurrency)currencyCurrent.textContent=code+" ("+symbol+")";
+   if(code===selectedCurrency){currencyCurrent.textContent=code+" ("+symbol+")";currencyTriggerFlag.src="https://flagcdn.com/w40/"+currencyCountry+".png";currencyTriggerFlag.onerror=()=>{currencyTriggerFlag.replaceWith(document.createTextNode(flag))};}
   });
   currencyTrigger.addEventListener("click",()=>{const open=!currencyWrap.classList.contains("is-open");currencyWrap.classList.toggle("is-open",open);currencyTrigger.setAttribute("aria-expanded",String(open))});
   document.addEventListener("click",e=>{if(!currencyWrap.contains(e.target))closeCurrency()});
