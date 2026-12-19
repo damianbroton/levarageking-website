@@ -260,6 +260,40 @@ html{scroll-behavior:smooth;scroll-padding-top:100px}
 }
 @media(prefers-reduced-motion:reduce){.basket-row,#basketCheckout,.basket-remove,.qty-control button{transition:none}}
 
+
+/* Premium interactive How It Works section */
+.how-panel{padding:42px 0 64px;position:relative}
+.how-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin:0 0 25px}
+.how-eyebrow{display:inline-flex;align-items:center;gap:9px;color:#c5a7ff;font-size:10px;font-weight:850;letter-spacing:.2em}
+.how-eyebrow i{width:7px;height:7px;border-radius:50%;background:#a879ff;box-shadow:0 0 12px #a879ff,0 0 24px #a879ff;animation:howPulse 2.2s ease-in-out infinite}
+.how-heading h2{margin:11px 0 7px;font-size:clamp(34px,5vw,52px);line-height:1;letter-spacing:-.06em;color:#f8f5ff}
+.how-title-dot{color:#a879ff;text-shadow:0 0 24px #9a65ff8a}
+.how-heading p{margin:0;color:#a9a1b8;font-size:clamp(13px,1.5vw,16px);line-height:1.6}
+.how-heading-mark{flex:0 0 auto;margin-bottom:5px;color:#e5d9fa;font-size:13px;font-weight:900;letter-spacing:.13em;border:1px solid #6f4a9b;border-radius:12px;padding:10px 13px;background:linear-gradient(135deg,#251936,#11101b);box-shadow:0 0 24px #8d55ff15}
+.how-heading-mark span{color:#857b99;font-size:10px}
+.how-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;counter-reset:howstep}
+.how-step{--step-glow:#a879ff;--step-rgb:168,121,255;position:relative;isolation:isolate;overflow:hidden;min-height:220px;display:flex;flex-direction:column;align-items:flex-start;padding:23px 24px 19px;border:1px solid rgba(var(--step-rgb),.28);border-radius:19px;background:linear-gradient(145deg,rgba(23,19,34,.97),rgba(12,12,23,.98));box-shadow:0 14px 36px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.045);transition:transform .28s cubic-bezier(.2,.8,.2,1),border-color .28s,box-shadow .28s,background .28s;outline:none}
+.how-step:before{content:"";position:absolute;inset:0;z-index:-1;opacity:.62;background:radial-gradient(280px circle at var(--how-x,50%) var(--how-y,0%),rgba(var(--step-rgb),.16),transparent 65%);pointer-events:none}
+.how-step:after{content:"";position:absolute;left:18px;right:18px;top:0;height:1px;background:linear-gradient(90deg,transparent,var(--step-glow),transparent);opacity:.75;filter:drop-shadow(0 0 7px var(--step-glow));pointer-events:none}
+.how-step-top{width:100%;display:flex;justify-content:space-between;align-items:center;margin-bottom:25px}
+.how-number{font-size:11px;font-weight:900;letter-spacing:.2em;color:var(--step-glow);font-variant-numeric:tabular-nums}
+.how-icon{display:grid;place-items:center;width:42px;height:42px;border:1px solid rgba(var(--step-rgb),.38);border-radius:13px;background:rgba(var(--step-rgb),.1);color:#f4eaff;font-size:22px;box-shadow:0 0 22px rgba(var(--step-rgb),.12);transition:transform .28s,box-shadow .28s,background .28s}
+.how-step>b{font-size:clamp(18px,2vw,22px);line-height:1.2;letter-spacing:-.035em;color:#f6f1ff}
+.how-step>p{max-width:440px;margin:10px 0 20px;color:#aaa2b9;font-size:14px;line-height:1.7}
+.how-step-foot{display:flex;align-items:center;gap:9px;margin-top:auto;padding-top:13px;border-top:1px solid rgba(255,255,255,.07);width:100%;color:var(--step-glow);font-size:9px;font-weight:850;letter-spacing:.17em}
+.how-step-foot span{font-size:14px;transition:transform .25s}
+.step-violet{--step-glow:#b58aff;--step-rgb:181,138,255}
+.step-blue{--step-glow:#75aaff;--step-rgb:117,170,255}
+.step-cyan{--step-glow:#64d6ed;--step-rgb:100,214,237}
+.step-magenta{--step-glow:#e18bff;--step-rgb:225,139,255}
+.how-step:hover,.how-step:focus-visible{transform:translateY(-5px);border-color:rgba(var(--step-rgb),.72);box-shadow:0 20px 46px rgba(0,0,0,.38),0 0 28px rgba(var(--step-rgb),.12),inset 0 1px rgba(255,255,255,.08);background:linear-gradient(145deg,rgba(29,22,44,.99),rgba(13,13,25,.99))}
+.how-step:hover .how-icon,.how-step:focus-visible .how-icon{transform:translateY(-2px) rotate(-5deg);background:rgba(var(--step-rgb),.18);box-shadow:0 0 28px rgba(var(--step-rgb),.25)}
+.how-step:hover .how-step-foot span,.how-step:focus-visible .how-step-foot span{transform:translate(3px,-2px)}
+@keyframes howPulse{50%{opacity:.55;box-shadow:0 0 5px #a879ff}}
+@media(max-width:760px){.how-panel{padding:32px 0 48px}.how-grid{gap:11px}.how-step{min-height:205px;padding:18px}.how-step-top{margin-bottom:20px}.how-step>p{font-size:12px;line-height:1.6}}
+@media(max-width:520px){.how-heading{align-items:flex-start;margin-bottom:19px}.how-heading h2{font-size:35px}.how-heading p{max-width:290px;font-size:12px}.how-heading-mark{font-size:11px;padding:8px}.how-grid{grid-template-columns:1fr;gap:10px}.how-step{min-height:0;padding:17px 18px}.how-step-top{margin-bottom:14px}.how-icon{width:37px;height:37px}.how-step>b{font-size:19px}.how-step>p{margin:8px 0 15px;font-size:13px}.how-step-foot{padding-top:10px}}
+@media(prefers-reduced-motion:reduce){.how-eyebrow i{animation:none}.how-step,.how-icon,.how-step-foot span{transition:none}.how-step:hover,.how-step:focus-visible{transform:none}}
+
 </style>
 </style><link rel="stylesheet" href="lk-effects.css?v=53">
 <style id="popular-badge-anchor-fix">.card{position:relative!important}.card.featured > .tag{position:absolute!important;top:10px!important;right:10px!important;left:auto!important;bottom:auto!important;transform:none!important;margin:0!important;z-index:10!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;white-space:nowrap!important}.card.featured{padding-top:48px!important}@media(max-width:520px){.card.featured{padding-top:43px!important}.card.featured > .tag{top:8px!important;right:8px!important}}</style></head>
@@ -282,13 +316,16 @@ html{scroll-behavior:smooth;scroll-padding-top:100px}
  <div class="selection-bottom"><div><small>ONE-TIME FEE</small><strong id="selectionPrice">£0</strong></div><button class="selection-continue" type="button" onclick="continueWithSelection()">Continue securely <span>→</span></button></div>
  <button class="selection-change" type="button" onclick="document.getElementById('accounts').scrollIntoView({behavior:'smooth',block:'start'})">Choose a different account</button>
 </section>
-<section class="how-panel reveal" id="how">
-  <div class="sectionhead"><h2>How it works</h2><small>Simple from start to payout.</small></div>
+<section class="how-panel reveal" id="how" aria-labelledby="howTitle">
+  <div class="how-heading">
+    <div><span class="how-eyebrow"><i></i> THE LEVARAGEKING PROCESS</span><h2 id="howTitle">How it works<span class="how-title-dot">.</span></h2><p>Four clear steps. From choosing your account to requesting a withdrawal.</p></div>
+    <span class="how-heading-mark" aria-hidden="true">LK<span> / 04</span></span>
+  </div>
   <div class="how-grid">
-    <article><b>1. Buy an account</b><p>Choose the account that suits you.</p></article>
-    <article><b>2. I trade it for you</b><p>I manage the trading on your account.</p></article>
-    <article><b>3. Get updates</b><p>Choose app updates, WhatsApp, or both.</p></article>
-    <article><b>4. Request a withdrawal</b><p>Tell us how much you want to take out.</p></article>
+    <article class="how-step step-violet" tabindex="0"><span class="how-step-top"><span class="how-number">01</span><span class="how-icon" aria-hidden="true">↗</span></span><b>Choose your account</b><p>Select the 1-Step Challenge account and size that suits your plans.</p><span class="how-step-foot">GET STARTED <span>↗</span></span></article>
+    <article class="how-step step-blue" tabindex="0"><span class="how-step-top"><span class="how-number">02</span><span class="how-icon" aria-hidden="true">⌁</span></span><b>Trading management</b><p>Your account is managed in line with the agreed trading approach and account rules.</p><span class="how-step-foot">THE TRADING PHASE <span>↗</span></span></article>
+    <article class="how-step step-cyan" tabindex="0"><span class="how-step-top"><span class="how-number">03</span><span class="how-icon" aria-hidden="true">◉</span></span><b>Stay in the loop</b><p>Receive account progress and updates through your chosen communication channel.</p><span class="how-step-foot">ACCOUNT UPDATES <span>↗</span></span></article>
+    <article class="how-step step-magenta" tabindex="0"><span class="how-step-top"><span class="how-number">04</span><span class="how-icon" aria-hidden="true">⇧</span></span><b>Request a withdrawal</b><p>When eligible, submit a withdrawal request and review the applicable terms.</p><span class="how-step-foot">YOUR NEXT STEP <span>↗</span></span></article>
   </div>
 </section></main>
 <footer class="fine"><div class="wrap"><strong>LEVARAGEKING</strong> · Trading involves risk. Simulated account products and reward arrangements are subject to final terms and eligibility. This preview is not connected to a broker, trading platform or payment processor.</div></footer>
