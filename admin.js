@@ -143,7 +143,7 @@
     state.orders = data || [];
   }
   async function loadAccounts() {
-    const cols = "id,order_id,order_item_id,user_id,account_number_in_order,account_type,account_size,client_name,account_status,starting_balance,current_balance,daily_profit_loss,daily_profit_date,profit_target_text,daily_loss_limit_text,max_loss_limit_text,challenge_pass_status,challenge_target_reached_at,instant_funding_account_id,instant_funding_approved_at,instant_funding_approved_by,challenge_source_account_id,assigned_at,created_at,daily_updated_at,performance_updated_at,updated_at";
+    const cols = "id,order_id,order_item_id,user_id,account_number_in_order,account_type,account_size,client_name,account_status,breach_reason,breach_notice_id,starting_balance,current_balance,daily_profit_loss,daily_profit_date,profit_target_text,daily_loss_limit_text,max_loss_limit_text,challenge_pass_status,challenge_target_reached_at,instant_funding_account_id,instant_funding_approved_at,instant_funding_approved_by,challenge_source_account_id,assigned_at,created_at,daily_updated_at,performance_updated_at,updated_at";
     const { data, error } = await db.from("lk_trading_accounts").select(cols).order("updated_at", { ascending: false }).limit(1000);
     if (error) throw new Error("Trading accounts: " + error.message);
     state.accounts = data || [];
@@ -276,12 +276,14 @@
       const unit = index + 1;
       const account = state.accounts.find((a) => a.order_item_id === item.id && Number(a.account_number_in_order) === unit);
       const key = esc(order.id + "|" + item.id + "|" + unit);
-      const editable = approved || Boolean(account);
+      const editable = (approved || Boolean(account)) && status !== "breached";
       const disabled = editable ? "" : " disabled";
       const status = account?.account_status || "awaiting_assignment";
       const rules = fixedAccountRules(item.account_type, item.account_size, account);
       const currentBalance = account?.current_balance ?? rules.starting;
-      return '<div class="assignment" data-assignment="' + key + '"><h4>Account ' + unit + ' of ' + units + ' · ' + esc(item.account_size) + ' ' + (account ? statusPill(status) : '<span class="pill amber">Awaiting assignment</span>') + '</h4><div class="assignment-grid"><div class="field"><label>CLIENT NAME</label><input class="control" data-field="client" value="' + esc(account?.client_name || order.customer_name || "") + '" placeholder="Customer name"' + disabled + '></div><div class="field"><label>STATUS</label><select class="control" data-field="status"' + disabled + '>' + ['awaiting_assignment','active','paused','breached','completed'].map((value) => '<option value="' + value + '" ' + (status === value ? 'selected' : '') + '>' + esc(STATUS_LABELS[value] || value.replaceAll("_", " ")) + '</option>').join("") + '</select></div></div><div class="assignment-rules"><div class="assignment-rule"><small>STARTING BALANCE · LOCKED</small><strong>' + money(rules.starting) + '</strong></div><div class="assignment-rule"><small>CURRENT BALANCE</small><strong>' + money(currentBalance) + '</strong></div><div class="assignment-rule"><small>PROFIT TARGET · LOCKED</small><strong>' + esc(rules.target) + '</strong></div><div class="assignment-rule"><small>DAILY LOSS · LOCKED</small><strong>' + esc(rules.daily) + '</strong></div><div class="assignment-rule"><small>MAX LOSS · LOCKED</small><strong>' + esc(rules.maximum) + '</strong></div></div><p class="status-text">Today’s P/L: ' + (Number(account?.daily_profit_loss || 0) > 0 ? "+" : "") + money(account?.daily_profit_loss || 0) + ' · use Quick edit to update performance.</p>' + (editable ? '<button class="primary" type="button" data-save-account="' + key + '">Save client and status</button>' : '<p class="status-text">Approve payment before assigning this account.</p>') + (account ? passAction(account) : '') + '</div>';
+      const statusChoices = status === "breached" ? ["breached"] : ["awaiting_assignment", "active", "paused", "completed"];
+      const statusControl = '<div class="field"><label>STATUS</label><select class="control" data-field="status"' + (status === "breached" ? " disabled" : disabled) + '>' + statusChoices.map((value) => '<option value="' + value + '" ' + (status === value ? 'selected' : '') + '>' + esc(STATUS_LABELS[value] || value.replaceAll("_", " ")) + '</option>').join("") + '</select>' + (status === "breached" ? '<small class="status-text">Edit breach reason in Trading Accounts Quick edit.</small><button class="quiet" type="button" data-edit-account="' + esc(account.id) + '">Edit breach message</button>' : '') + '</div>';
+      return '<div class="assignment" data-assignment="' + key + '"><h4>Account ' + unit + ' of ' + units + ' · ' + esc(item.account_size) + ' ' + (account ? statusPill(status) : '<span class="pill amber">Awaiting assignment</span>') + '</h4><div class="assignment-grid"><div class="field"><label>CLIENT NAME</label><input class="control" data-field="client" value="' + esc(account?.client_name || order.customer_name || "") + '" placeholder="Customer name"' + disabled + '></div>' + statusControl + '</div><div class="assignment-rules"><div class="assignment-rule"><small>STARTING BALANCE · LOCKED</small><strong>' + money(rules.starting) + '</strong></div><div class="assignment-rule"><small>CURRENT BALANCE</small><strong>' + money(currentBalance) + '</strong></div><div class="assignment-rule"><small>PROFIT TARGET · LOCKED</small><strong>' + esc(rules.target) + '</strong></div><div class="assignment-rule"><small>DAILY LOSS · LOCKED</small><strong>' + esc(rules.daily) + '</strong></div><div class="assignment-rule"><small>MAX LOSS · LOCKED</small><strong>' + esc(rules.maximum) + '</strong></div></div><p class="status-text">Today’s P/L: ' + (Number(account?.daily_profit_loss || 0) > 0 ? "+" : "") + money(account?.daily_profit_loss || 0) + ' · use Quick edit to update performance.</p>' + (editable ? '<button class="primary" type="button" data-save-account="' + key + '">Save client and status</button>' : status === "breached" ? '<p class="status-text">Use Quick edit to manage this breach message.</p>' : '<p class="status-text">Approve payment before assigning this account.</p>') + (account ? passAction(account) : '') + '</div>';
     }).join("");
   }
 
@@ -387,6 +389,9 @@
     $("accountEditTarget").value = account.profit_target_text || "";
     $("accountEditDailyLimit").value = account.daily_loss_limit_text || "";
     $("accountEditMaxLoss").value = account.max_loss_limit_text || "";
+    $("accountEditBreachReason").value = account.breach_reason || "";
+    $("sendBreachNotice").classList.add("hidden");
+    updateBreachEditor();
     $("confirmAccountPass").classList.toggle("hidden", !challengeTargetMet(account));
     updateBalancePreview(account);
     showMessage("", "", "accountEditMessage");
@@ -397,6 +402,15 @@
   function closeAccountEditor() {
     $("accountEditModal").classList.add("hidden");
     document.body.style.overflow = "";
+  }
+  function updateBreachEditor() {
+    const account = state.accounts.find((row) => row.id === $("accountEditId").value);
+    const breached = $("accountEditStatus").value === "breached";
+    const hasSavedReason = Boolean(account?.breach_reason?.trim());
+    const reasonIsSaved = hasSavedReason && $("accountEditBreachReason").value.trim() === account.breach_reason.trim();
+    $("breachReasonField").classList.toggle("hidden", !breached && !hasSavedReason);
+    $("accountEditBreachReason").required = breached;
+    $("sendBreachNotice").classList.toggle("hidden", !breached || !reasonIsSaved);
   }
   function updateBalancePreview(account) {
     if (!account) return;
@@ -414,6 +428,12 @@
     if (!Number.isFinite(daily)) {
       return showMessage("Enter a valid daily profit or loss. Use a negative number for a loss.", "error", "accountEditMessage");
     }
+    const accountStatus = $("accountEditStatus").value;
+    const breachReason = $("accountEditBreachReason").value.trim();
+    if (accountStatus === "breached" && !breachReason) {
+      updateBreachEditor();
+      return showMessage("Add a clear breach reason for the customer before saving this status.", "error", "accountEditMessage");
+    }
     const applyDaily = $("accountEditDaily").dataset.dirty === "true";
     const button = $("saveAccountEditor");
     button.disabled = true;
@@ -422,18 +442,25 @@
       const { error } = await db.rpc("lk_admin_update_account_performance", {
         p_account_id: account.id,
         p_client_name: $("accountEditClient").value.trim() || "Customer",
-        p_account_status: $("accountEditStatus").value,
+        p_account_status: accountStatus,
         p_daily_profit_loss: daily,
-        p_apply_daily_profit_loss: applyDaily
+        p_apply_daily_profit_loss: applyDaily,
+        p_breach_reason: breachReason
       });
       if (error) throw error;
       await Promise.all([loadAccounts(), loadActivity()]);
       renderAccounts();
       renderOverview();
       renderActivity();
-      closeAccountEditor();
       const updated = state.accounts.find((row) => row.id === account.id);
-      toast(updated?.challenge_pass_status === "target_reached" ? "Account updated. The profit target is met; confirm the prop firm pass when you have their approval." : "Account updated. Fixed challenge rules stayed locked.");
+      if (accountStatus === "breached") {
+        $("accountEditBreachReason").value = updated?.breach_reason || breachReason;
+        updateBreachEditor();
+        const sent = await sendAccountBreachEmail(account.id);
+        if (!sent) return showMessage("The breach and customer message were saved, but the email did not send. Check the email service, then use Send breach notice to retry.", "error", "accountEditMessage");
+      }
+      closeAccountEditor();
+      toast(accountStatus === "breached" ? "Account breach saved and the customer notice was accepted by the email service." : updated?.challenge_pass_status === "target_reached" ? "Account updated. The profit target is met; confirm the prop firm pass when you have their approval." : "Account updated. Fixed challenge rules stayed locked.");
     } catch (error) {
       showMessage("Could not save this account: " + (error.message || "Please try again."), "error", "accountEditMessage");
     } finally {
@@ -449,6 +476,15 @@
       return false;
     }
     toast(data?.duplicate ? "The Instant Funding welcome email was already sent." : "Instant Funding welcome email sent.");
+    return true;
+  }
+  async function sendAccountBreachEmail(accountId) {
+    const { data, error } = await db.functions.invoke("send-order-status-email", { body: { event: "account_breached", account_id: accountId } });
+    if (error || (data?.ok !== true && data?.success !== true)) {
+      toast("Account was saved, but the breach email failed: " + (error?.message || data?.error || "Please retry the notice."), "error");
+      return false;
+    }
+    toast(data?.duplicate ? "The customer breach notice was already sent." : "Customer breach notice sent.");
     return true;
   }
   async function confirmChallengePass(accountId, explicitButton = null) {
@@ -613,6 +649,19 @@
   $("accountEditDaily").addEventListener("input", () => {
     $("accountEditDaily").dataset.dirty = "true";
     updateBalancePreview(state.accounts.find((row) => row.id === $("accountEditId").value));
+  });
+  $("accountEditStatus").addEventListener("change", updateBreachEditor);
+  $("accountEditBreachReason").addEventListener("input", updateBreachEditor);
+  $("sendBreachNotice").addEventListener("click", async () => {
+    const account = state.accounts.find((row) => row.id === $("accountEditId").value);
+    if (!account || account.account_status !== "breached" || !account.breach_reason?.trim() || $("accountEditBreachReason").value.trim() !== account.breach_reason.trim()) {
+      return showMessage("Save the breach status and customer message before sending the notice.", "error", "accountEditMessage");
+    }
+    const button = $("sendBreachNotice");
+    button.disabled = true;
+    button.textContent = "Sending notice…";
+    try { if (await sendAccountBreachEmail(account.id)) closeAccountEditor(); }
+    finally { button.disabled = false; button.textContent = "Send breach notice"; }
   });
   $("confirmAccountPass").addEventListener("click", () => confirmChallengePass($("accountEditId").value, $("confirmAccountPass")));
   $("closeAccountEditor").addEventListener("click", closeAccountEditor);
