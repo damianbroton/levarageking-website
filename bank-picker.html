@@ -257,7 +257,10 @@ main.picker .back,main.picker .option{touch-action:manipulation!important;pointe
   const dt=Math.min(40,now-last);last=now;const time=now/1000,w=innerWidth,h=innerHeight;
   
   const panel=document.querySelector('main.picker').getBoundingClientRect();
-  const targetX=w*(.5+.43*Math.sin(time*.17)+.055*Math.sin(time*.29)),targetY=h*(.5+.40*Math.sin(time*.135)+.055*Math.cos(time*.21));
+  const edgeX=Math.min(52,Math.max(20,w*.12)),edgeY=Math.min(38,Math.max(20,h*.10));
+  const minShipX=edgeX,maxShipX=Math.max(edgeX,w-edgeX),minShipY=edgeY,maxShipY=Math.max(edgeY,h-edgeY);
+  const targetX=minShipX+(maxShipX-minShipX)*(.5+.43*Math.sin(time*.17)+.055*Math.sin(time*.29));
+  const targetY=minShipY+(maxShipY-minShipY)*(.5+.40*Math.sin(time*.135)+.055*Math.cos(time*.21));
   if(impactFlight){
    const flight=impactFlight,dx=flight.x-shipX,dy=flight.y-shipY,distance=Math.hypot(dx,dy),step=Math.min(1,dt/115);
    shipVx=dx*.018;shipVy=dy*.018;shipX+=dx*step;shipY+=dy*step;
@@ -277,11 +280,11 @@ main.picker .back,main.picker .option{touch-action:manipulation!important;pointe
    shipVx=(shipVx+ax*dt)*.989;shipVy=(shipVy+ay*dt)*.989;
    const maxSpeed=1.7,velocity=Math.hypot(shipVx,shipVy);if(velocity>maxSpeed){shipVx=shipVx/velocity*maxSpeed;shipVy=shipVy/velocity*maxSpeed;}
    shipX+=shipVx*dt;shipY+=shipVy*dt;
-   const minX=47,maxX=Math.max(minX,w-47),minY=33,maxY=Math.max(minY,h-33);
-   if(shipX<minX){shipX=minX;shipVx=Math.abs(shipVx)*.65;}
-   if(shipX>maxX){shipX=maxX;shipVx=-Math.abs(shipVx)*.65;}
-   if(shipY<minY){shipY=minY;shipVy=Math.abs(shipVy)*.65;}
-   if(shipY>maxY){shipY=maxY;shipVy=-Math.abs(shipVy)*.65;}
+   const minX=minShipX,maxX=maxShipX,minY=minShipY,maxY=maxShipY;
+   if(shipX<minX){shipX=minX;shipVx=Math.abs(shipVx)*.8;}
+   if(shipX>maxX){shipX=maxX;shipVx=-Math.abs(shipVx)*.8;}
+   if(shipY<minY){shipY=minY;shipVy=Math.abs(shipVy)*.8;}
+   if(shipY>maxY){shipY=maxY;shipVy=-Math.abs(shipVy)*.8;}
   }
   shipX=Math.max(20,Math.min(w-20,shipX));shipY=Math.max(20,Math.min(h-20,shipY));
   ship.style.left=(shipX-44)+'px';ship.style.top=(shipY-29)+'px';const heading=aiming?Math.atan2(aimY-shipY,aimX-shipX):Math.atan2(shipVy,shipVx);const desiredTilt=Math.max(-24,Math.min(24,heading*180/Math.PI));const tilt=Number.isFinite(desiredTilt)?desiredTilt:0;ship.style.rotate=tilt+'deg';
