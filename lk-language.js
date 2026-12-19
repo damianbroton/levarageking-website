@@ -105,11 +105,13 @@
   let lkRates={GBP:1};
   window.lkFormatPrice=(gbp)=>{
    const code=getCurrency();
-   if(code==="GBP")return "£"+Number(gbp).toLocaleString("en-GB",{minimumFractionDigits:2,maximumFractionDigits:2});
+   const amount=Number(gbp);
+   if(!Number.isFinite(amount))return "";
+   if(code==="GBP")return "£"+Math.ceil(amount).toLocaleString("en-GB");
    const rate=lkRates[code];
-   if(!rate)return "£"+Number(gbp).toLocaleString("en-GB")+" (GBP)";
-   const converted=(Number(gbp)+5)*rate;
-   return currencySymbols[code]+" "+converted.toLocaleString(undefined,{maximumFractionDigits:2});
+   if(!rate)return "£"+Math.ceil(amount).toLocaleString("en-GB")+" (GBP)";
+   const converted=Math.ceil((amount+5)*rate);
+   return currencySymbols[code]+" "+converted.toLocaleString(undefined,{maximumFractionDigits:0});
   };
   fetch("https://open.er-api.com/v6/latest/GBP").then(r=>r.json()).then(data=>{
    if(data&&data.result==="success"&&data.rates){lkRates={...lkRates,...data.rates};window.dispatchEvent(new Event("lk-currency-rates-ready"));}
