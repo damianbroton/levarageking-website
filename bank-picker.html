@@ -5,7 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070811">
 <title>Choose your banking app | LevarageKing</title>
-<style>
+<style>\n
+/* Scrolling live-style candlestick chart */
+#liveChart{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;opacity:.72;mix-blend-mode:screen}
+@media(max-width:600px){#liveChart{opacity:.48}}
+@media(prefers-reduced-motion:reduce){#liveChart{display:none}}
+
 :root{color-scheme:dark;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 *{box-sizing:border-box}
 html,body{width:100%;height:100%;min-height:100%;margin:0;overflow:hidden;background:#05060c;color:#fff}
@@ -72,7 +77,7 @@ h1{font-size:clamp(20px,3vw,25px);line-height:1.16;letter-spacing:-.035em;margin
 </head>
 <body>
 <div class="chart-bg" aria-hidden="true"></div>
-<div class="market-tunnel" id="marketTunnel" aria-hidden="true"></div>
+<canvas id="liveChart" aria-hidden="true"></canvas>\n<div class="market-tunnel" id="marketTunnel" aria-hidden="true"></div>
 <div class="market-core" aria-hidden="true"></div>
 <svg class="market-line" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true">
  <defs><linearGradient id="marketGradient" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9b5cff"/><stop offset=".35" stop-color="#25d7ff"/><stop offset=".7" stop-color="#43f0b3"/><stop offset="1" stop-color="#ff5c9a"/></linearGradient></defs>
@@ -97,7 +102,55 @@ h1{font-size:clamp(20px,3vw,25px);line-height:1.16;letter-spacing:-.035em;margin
  let returnUrl='./payment-methods.html';
  try{const parsed=new URL(raw,location.href);if(parsed.origin===location.origin)returnUrl=parsed.href;}catch(e){}
  document.getElementById('backButton').addEventListener('click',()=>{location.href=returnUrl;});
- const tunnel=document.getElementById('marketTunnel');
+
+ // A continuously scrolling candle chart: older candles travel left while new
+ // candles form at the right edge, with a restrained pace for readability.
+ const chart=document.getElementById('liveChart');
+ if(chart && !(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)){
+  const ctx=chart.getContext('2d');
+  let w=0,h=0,dpr=1, candles=[], last=performance.now(), accumulator=0, phase=0;
+  const resize=()=>{
+   dpr=Math.min(window.devicePixelRatio||1,2);w=window.innerWidth;h=window.innerHeight;
+   chart.width=Math.round(w*dpr);chart.height=Math.round(h*dpr);
+   chart.style.width=w+'px';chart.style.height=h+'px';ctx.setTransform(dpr,0,0,dpr,0,0);
+   const count=Math.ceil(w/13)+8;
+   if(candles.length<count){let p=candles.length?candles[candles.length-1].c:100;while(candles.length<count){const o=p,c=o+(Math.random()-.48)*2.8;candles.push({o,c,hi:Math.max(o,c)+Math.random()*1.8,lo:Math.min(o,c)-Math.random()*1.8});p=c;}}
+   else candles=candles.slice(-count);
+  };
+  resize();window.addEventListener('resize',resize,{passive:true});
+  const step=()=>{const p=candles[candles.length-1].c,o=p,c=o+(Math.random()-.48)*3;candles.push({o,c,hi:Math.max(o,c)+Math.random()*1.4,lo:Math.min(o,c)-Math.random()*1.4});candles.shift();};
+  const draw=now=>{
+   const dt=Math.min(50,now-last);last=now;accumulator+=dt;phase+=dt*.035;
+   // Move the entire price history steadily from right to left.
+   while(accumulator>=1150){step();accumulator-=1150;}
+   const offset=(accumulator/1150)*13;
+   ctx.clearRect(0,0,w,h);
+   const top=h*.13,bottom=h*.88,mid=(top+bottom)/2;
+   ctx.strokeStyle='rgba(120,190,255,.11)';ctx.lineWidth=1;
+   for(let y=top;y<bottom;y+=(bottom-top)/8){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}
+   for(let x=-offset;x<w;x+=65){ctx.beginPath();ctx.moveTo(x,top);ctx.lineTo(x,bottom);ctx.stroke();}
+   const vals=candles.flatMap(v=>[v.hi,v.lo]),min=Math.min(...vals),max=Math.max(...vals),range=Math.max(1,max-min);
+   const yOf=v=>bottom-((v-min)/range)*(bottom-top);
+   const candleW=6;
+   candles.forEach((v,i)=>{
+    const x=w-(candles.length-i)*13-offset;
+    const up=v.c>=v.o;
+    const col=up?'rgba(42,245,183,.92)':'rgba(255,76,133,.92)';
+    ctx.strokeStyle=col;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(x+candleW/2,yOf(v.hi));ctx.lineTo(x+candleW/2,yOf(v.lo));ctx.stroke();
+    ctx.fillStyle=col;const y=Math.min(yOf(v.o),yOf(v.c)),bh=Math.max(2,Math.abs(yOf(v.o)-yOf(v.c)));ctx.fillRect(x,y,candleW,bh);
+   });
+   // Thin moving average / price trace.
+   ctx.beginPath();ctx.lineWidth=1.7;ctx.strokeStyle='rgba(65,205,255,.8)';
+   candles.forEach((v,i)=>{const x=w-(candles.length-i)*13-offset+candleW/2;const y=yOf(v.c);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);});ctx.stroke();
+   // Current-price marker and subtle glow.
+   const current=candles[candles.length-1],cy=yOf(current.c);
+   ctx.setLineDash([5,7]);ctx.strokeStyle='rgba(65,205,255,.52)';ctx.beginPath();ctx.moveTo(0,cy);ctx.lineTo(w,cy);ctx.stroke();ctx.setLineDash([]);
+   ctx.fillStyle='#9eeaff';ctx.shadowColor='#23cfff';ctx.shadowBlur=12;ctx.beginPath();ctx.arc(w-18,cy,3,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+   requestAnimationFrame(draw);
+  };
+  requestAnimationFrame(draw);
+ }
+\n const tunnel=document.getElementById('marketTunnel');
  if(tunnel){
   const tickers=['XAU','NAS','SPX','EUR','BTC','GBP','DXY','OIL','VIX','DJI','ETH','US10'];
   const makeWall=(side)=>{
