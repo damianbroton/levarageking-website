@@ -23,7 +23,7 @@
  .lk-language-option{display:flex;align-items:center;gap:9px;min-width:0;min-height:39px;padding:7px 8px;border:1px solid #49365f;border-radius:9px;background:rgba(168,121,255,.07);color:#f7f4ff;font:600 12px/1.2 inherit;text-align:left;cursor:pointer;transition:background .18s,border-color .18s,box-shadow .18s}
  .lk-language-option:hover,.lk-language-option:focus-visible{outline:none;border-color:#b68aff;background:rgba(168,121,255,.18);box-shadow:0 0 13px rgba(168,121,255,.18)}
  .lk-language-option[aria-current="true"]{border-color:#42d99b;background:rgba(66,217,155,.10);box-shadow:inset 0 0 0 1px rgba(66,217,155,.12)}
- .lk-language-flag{width:22px;flex:0 0 22px;font-size:17px;line-height:1;text-align:center}
+ .lk-language-flag{display:block;width:22px;height:16px;flex:0 0 22px;object-fit:cover;border-radius:3px;box-shadow:0 0 0 1px rgba(255,255,255,.2)}
  .lk-language-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
  .goog-te-banner-frame,.goog-te-balloon-frame,#goog-gt-tt{display:none!important}
  body{top:0!important}.skiptranslate{display:none!important}
@@ -58,8 +58,11 @@
    const item=document.createElement("button");
    item.type="button";item.className="lk-language-option";item.setAttribute("role","menuitem");
    item.setAttribute("aria-current",String(code===selected));
-   item.innerHTML='<span class="lk-language-flag" aria-hidden="true"></span><span class="lk-language-name"></span>';
-   item.querySelector(".lk-language-flag").textContent=flag;
+   const country=({en:"gb",es:"es",ar:"sa",pt:"pt",he:"il",ru:"ru",de:"de",sv:"se",fr:"fr",it:"it","zh-CN":"cn",ja:"jp",th:"th",fa:"ir",id:"id"})[code];
+   item.innerHTML='<img class="lk-language-flag" alt="" loading="lazy"><span class="lk-language-name"></span>';
+   const flagImage=item.querySelector(".lk-language-flag");
+   flagImage.src="https://flagcdn.com/w40/"+country+".png";
+   flagImage.onerror=()=>{flagImage.replaceWith(document.createTextNode(flag))};
    item.querySelector(".lk-language-name").textContent=name;
    item.addEventListener("click",()=>choose(code));
    menu.appendChild(item);
