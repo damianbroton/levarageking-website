@@ -117,6 +117,13 @@ main.picker .back,main.picker .option{touch-action:manipulation!important;pointe
 .trade-comet:before{content:"";position:absolute;left:8px;top:15px;width:62px;height:3px;border-radius:99px;background:linear-gradient(90deg,transparent,#a35dff66,#4eeaff,#fff);box-shadow:0 0 10px #50dfff}
 .trade-comet:after{content:"";position:absolute;right:3px;top:10px;width:13px;height:13px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff 0 13%,#a7f4ff 30%,#58aaff 65%,#a45cff);box-shadow:0 0 8px 3px #75dfff,0 0 22px 7px #985aff99}
 @keyframes cometFlight{from{transform:translate3d(0,0,0) rotate(var(--tilt));opacity:0}8%,90%{opacity:1}to{transform:translate3d(calc(100vw + 180px),var(--travel-y),0) rotate(var(--tilt));opacity:0}}
+.gold-comet{position:fixed;left:var(--gold-start-x);top:var(--gold-start-y);width:clamp(54px,8vw,104px);height:12px;border-radius:50%;pointer-events:none;z-index:7;opacity:0;transform:rotate(var(--gold-angle));transform-origin:center;animation:goldCometFlight var(--gold-duration) cubic-bezier(.16,.62,.32,1) var(--gold-delay) forwards;filter:drop-shadow(0 0 5px #ffcf58) drop-shadow(0 0 12px #ff9f25)}
+.gold-comet:before{content:"";position:absolute;inset:4px 8px 4px 0;border-radius:50%;background:linear-gradient(90deg,transparent 0%,#a65a0a55 30%,#ffb52e 68%,#fff5bf 100%);box-shadow:0 0 8px #ffc34b,0 0 18px #ff9d22}
+.gold-comet:after{content:"";position:absolute;right:2px;top:1px;width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 12%,#fff0ad 28%,#ffbf35 60%,#d66b08 100%);box-shadow:0 0 8px 3px #ffe08a,0 0 22px 8px #ff9d2b99}
+@keyframes goldCometFlight{0%{opacity:0;transform:translate3d(0,0,0) rotate(var(--gold-angle)) scale(.55)}9%{opacity:1}72%{opacity:.95}100%{opacity:0;transform:translate3d(var(--gold-dx),var(--gold-dy),0) rotate(var(--gold-angle)) scale(1.12)}}
+.gold-comet-flash{position:fixed;inset:-10%;z-index:6;pointer-events:none;background:radial-gradient(ellipse at center,rgba(255,190,65,.2),rgba(255,151,35,.07) 28%,transparent 66%);opacity:0;animation:goldCometFlash .85s ease-out forwards}
+@keyframes goldCometFlash{0%{opacity:0}22%{opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.gold-comet,.gold-comet-flash{animation-duration:.01ms!important}}
 .comet-burst{position:fixed;z-index:8;pointer-events:none;width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:0 0 12px 6px #72eaff,0 0 30px 12px #9a5cff;animation:cometBurst .8s ease-out forwards}
 @keyframes cometBurst{0%{transform:scale(.3);opacity:1}55%{transform:scale(5);opacity:.9}100%{transform:scale(9);opacity:0}}
 .comet-toast{position:fixed;z-index:14;left:50%;top:calc(50% + 190px);transform:translateX(-50%);max-width:calc(100vw - 32px);padding:10px 16px;border:1px solid #66dfff99;border-radius:999px;background:rgba(12,13,30,.94);color:#eafaff;font:700 11px/1.35 ui-sans-serif,system-ui;text-align:center;box-shadow:0 0 22px #8e5cff66;pointer-events:none;animation:toastPop 2.2s ease forwards;white-space:nowrap}
@@ -242,7 +249,20 @@ main.picker .back,main.picker .option{touch-action:manipulation!important;pointe
   streakMarker.classList.remove('pop');void streakMarker.offsetWidth;streakMarker.classList.add('pop');
   clearTimeout(streakMarkerTimer);streakMarkerTimer=setTimeout(()=>{if(streakMarker)streakMarker.classList.remove('pop');},850);
  }
- function hitTarget(t,show=true){if(!t||!t.el.isConnected)return null;const point={x:t.x,y:t.y,width:t.width,height:t.height};burst(t.x,t.y);const i=targets.indexOf(t);if(i>=0)targets.splice(i,1);hits++;streak++;const multiplier=streak;points+=10*multiplier;scoreValue.textContent=String(points).padStart(3,'0');streakValue.textContent='STREAK '+streak;streakValue.classList.toggle('hot',streak>=3);clearTimeout(streakBannerTimer);streakBannerTimer=setTimeout(()=>{streak=0;streakValue.textContent='STREAK 0';streakValue.classList.remove('hot');if(streakMarker){streakMarker.classList.add('blackhole-out');clearTimeout(streakRemoveTimer);streakRemoveTimer=setTimeout(()=>{if(streakMarker){streakMarker.remove();streakMarker=null;}},1300);}},2000);t.el.remove();if(show)showStreak(multiplier,point);setTimeout(makeTarget,850);return{point,multiplier};}
+ function goldCometCelebration(count){
+   const flash=document.createElement('i');flash.className='gold-comet-flash';document.body.appendChild(flash);flash.addEventListener('animationend',()=>flash.remove(),{once:true});
+   for(let i=0;i<count;i++){
+    const comet=document.createElement('i');comet.className='gold-comet';
+    const startX=Math.random()*innerWidth,startY=Math.random()*innerHeight;
+    const angle=(Math.random()*110-55)+(Math.random()>.5?0:180);
+    const distance=Math.hypot(innerWidth,innerHeight)*(.72+Math.random()*.42),radians=angle*Math.PI/180;
+    comet.style.setProperty('--gold-start-x',startX+'px');comet.style.setProperty('--gold-start-y',startY+'px');
+    comet.style.setProperty('--gold-angle',angle+'deg');comet.style.setProperty('--gold-dx',Math.cos(radians)*distance+'px');comet.style.setProperty('--gold-dy',Math.sin(radians)*distance+'px');
+    comet.style.setProperty('--gold-duration',(1.45+Math.random()*.9)+'s');comet.style.setProperty('--gold-delay',(Math.random()*.38)+'s');
+    layer.appendChild(comet);comet.addEventListener('animationend',()=>comet.remove(),{once:true});
+   }
+  }
+  function hitTarget(t,show=true){if(!t||!t.el.isConnected)return null;const point={x:t.x,y:t.y,width:t.width,height:t.height};burst(t.x,t.y);const i=targets.indexOf(t);if(i>=0)targets.splice(i,1);hits++;if(hits%10===0)goldCometCelebration(hits);streak++;const multiplier=streak;points+=10*multiplier;scoreValue.textContent=String(points).padStart(3,'0');streakValue.textContent='STREAK '+streak;streakValue.classList.toggle('hot',streak>=3);clearTimeout(streakBannerTimer);streakBannerTimer=setTimeout(()=>{streak=0;streakValue.textContent='STREAK 0';streakValue.classList.remove('hot');if(streakMarker){streakMarker.classList.add('blackhole-out');clearTimeout(streakRemoveTimer);streakRemoveTimer=setTimeout(()=>{if(streakMarker){streakMarker.remove();streakMarker=null;}},1300);}},2000);t.el.remove();if(show)showStreak(multiplier,point);setTimeout(makeTarget,850);return{point,multiplier};}
  function acquire(x,y){let best=null,dist=Infinity;targets.forEach(t=>{const d=Math.hypot(t.x-x,t.y-y);if(d<dist&&d<58){best=t;dist=d}});return best}
  function fire(){
   if(impactFlight)return;
