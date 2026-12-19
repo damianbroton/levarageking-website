@@ -153,12 +153,12 @@ main.picker .back,main.picker .option{touch-action:manipulation!important;pointe
 
 
 /* Richer OHLC candle bodies with distinct wick and animated buying/selling pulse. */
-.candle-target{width:24px;height:76px;animation:candleBob var(--bob-duration,2.4s) ease-in-out infinite alternate;filter:drop-shadow(0 0 7px currentColor)}
+.candle-target{width:24px;height:76px;animation:none!important;filter:drop-shadow(0 0 7px currentColor)}
 .candle-target:before{left:11px;width:2px;height:76px;opacity:.95}
 .candle-body{left:3px;top:var(--body-top,22px);width:18px;height:var(--body-height,31px);border-radius:3px;background:linear-gradient(90deg,color-mix(in srgb,currentColor 65%,#07111b),currentColor 38%,#eaffff 52%,currentColor 70%,color-mix(in srgb,currentColor 65%,#07111b));box-shadow:0 0 12px currentColor,inset 0 0 5px #fff8}
 .candle-target.bull .candle-body{background:linear-gradient(90deg,#087b61,#42f5b5 42%,#eafff8 53%,#29d99e 68%,#087b61)}
 .candle-target.bear .candle-body{background:linear-gradient(90deg,#8e173d,#ff5684 42%,#fff0f5 53%,#f23c70 68%,#8e173d)}
-@keyframes candleBob{0%{translate:0 10px;filter:drop-shadow(0 0 5px currentColor)}45%{translate:0 -8px}100%{translate:0 7px;filter:drop-shadow(0 0 12px currentColor)}}
+@keyframes candleBob{0%,100%{translate:0 0}}
 .aim-reticle{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border:1px solid #8ef8ff;border-radius:50%;box-shadow:0 0 10px #50dfff,inset 0 0 8px #50dfff66;pointer-events:none;z-index:5;opacity:0;transform:scale(.7);transition:opacity .12s,transform .12s}
 .aim-reticle:before,.aim-reticle:after{content:"";position:absolute;background:#bafaff;box-shadow:0 0 5px #55eaff}
 .aim-reticle:before{left:15px;top:-5px;width:2px;height:42px}.aim-reticle:after{top:15px;left:-5px;width:42px;height:2px}
@@ -168,6 +168,8 @@ main.picker .back,main.picker .option{touch-action:manipulation!important;pointe
 .ship-target-line{position:absolute;height:2px;transform-origin:left center;background:linear-gradient(90deg,#a4faff,#64eaff,#aaffd6);box-shadow:0 0 7px #65eaff;pointer-events:none;z-index:4;opacity:0}
 .ship-target-line.active{opacity:.9}
 .alien-ship.aiming .ship-dome{box-shadow:0 0 18px #7dffcb,0 0 28px #53dfff}
+.picker.panel-impact{box-shadow:0 24px 80px #000b,0 0 42px #8d55ff88,0 0 22px #55eaff88;filter:brightness(1.13)}
+.candle-target{animation:none!important;translate:none!important}
 @media(max-width:600px){.aim-reticle{width:30px;height:30px;margin:-15px 0 0 -15px}.aim-reticle:before{left:13px;height:38px}.aim-reticle:after{top:13px;width:38px}}
 
 </style>
@@ -207,7 +209,9 @@ main.picker .back,main.picker .option{touch-action:manipulation!important;pointe
  const ship=document.createElement('button');ship.type='button';ship.className='alien-ship';ship.setAttribute('aria-label','Hold and drag to aim, release to fire');ship.innerHTML='<span class="ship-dome"><i class="alien-eyes"></i></span><span class="ship-disc"></span><i class="ship-light l1"></i><i class="ship-light l2"></i><i class="ship-engine"></i>';layer.appendChild(ship);
  const reticle=document.createElement('i');reticle.className='aim-reticle';layer.appendChild(reticle);
  const guide=document.createElement('i');guide.className='ship-target-line';layer.appendChild(guide);
- let shipX=innerWidth*.5,shipY=innerHeight*.28,last=performance.now(),aiming=false,pointerId=null,aimX=shipX,aimY=shipY,locked=null,shots=0;
+ let shipX=innerWidth*.5,shipY=innerHeight*.28,last=performance.now(),aiming=false,pointerId=null,aimX=shipX,aimY=shipY,locked=null,shots=0,impactUntil=0;
+ function panelImpact(){const p=document.querySelector('main.picker');p.classList.add('panel-impact');clearTimeout(impactUntil);impactUntil=setTimeout(()=>p.classList.remove('panel-impact'),190);}
+ function keepOutsidePanel(x,y,hw,hh,rect){const left=rect.left-hw,right=rect.right+hw,top=rect.top-hh,bottom=rect.bottom+hh;if(x>left&&x<right&&y>top&&y<bottom){const options=[{d:x-left,axis:'x',v:left},{d:right-x,axis:'x',v:right},{d:y-top,axis:'y',v:top},{d:bottom-y,axis:'y',v:bottom}].sort((a,b)=>a.d-b.d);const hit=options[0];if(hit.axis==='x')x=hit.v;else y=hit.v;panelImpact();}return{x,y};}
  function burst(x,y){const b=document.createElement('i');b.className='hit-burst';b.style.left=x+'px';b.style.top=y+'px';layer.appendChild(b);setTimeout(()=>b.remove(),700);}
  function hitTarget(t){if(!t||!t.el.isConnected)return;burst(t.x,t.y);t.el.remove();const i=targets.indexOf(t);if(i>=0)targets.splice(i,1);hits++;scoreValue.textContent=hits;setTimeout(makeTarget,650);}
  function acquire(x,y){let best=null,dist=Infinity;targets.forEach(t=>{const d=Math.hypot(t.x-x,t.y-y);if(d<dist&&d<58){best=t;dist=d}});return best}
@@ -224,10 +228,12 @@ main.picker .back,main.picker .option{touch-action:manipulation!important;pointe
  ship.addEventListener('keyup',e=>{if(aiming&&(e.key===' '||e.key==='Enter')){fire();aiming=false;reticle.classList.remove('active','locked');}});
  function animate(now){
   const dt=Math.min(40,now-last);last=now;const time=now/1000,w=innerWidth,h=innerHeight;
+  const panel=document.querySelector('main.picker').getBoundingClientRect();
   const targetX=w*(.5+.34*Math.sin(time*.43)+.09*Math.sin(time*1.13)),targetY=h*(.28+.22*Math.sin(time*.71)+.08*Math.cos(time*.39));
   if(!aiming){shipX+=(targetX-shipX)*Math.min(1,dt*.0022);shipY+=(targetY-shipY)*Math.min(1,dt*.0022);}
-  ship.style.left=(shipX-41)+'px';ship.style.top=(shipY-27+Math.sin(time*3)*5)+'px';ship.style.rotate=(Math.sin(time*.8)*13)+'deg';
-  targets.forEach(t=>{t.x+=t.vx*dt;t.y+=t.vy*dt+Math.sin(time*1.8+t.phase)*.24;if(t.x<25||t.x>w-25)t.vx*=-1;if(t.y<75||t.y>h-65)t.vy*=-1;t.el.style.left=(t.x-12)+'px';t.el.style.top=(t.y-38)+'px';t.el.style.setProperty('--bob-duration',(1.7+Math.sin(time+t.phase)*.65)+'s');t.el.style.setProperty('--body-top',(17+Math.sin(time*2+t.phase)*4)+'px');t.el.style.setProperty('--body-height',(25+Math.cos(time*1.6+t.phase)*8)+'px');});
+  const safeShip=keepOutsidePanel(shipX,shipY,43,30,panel);shipX=Math.max(43,Math.min(w-43,safeShip.x));shipY=Math.max(30,Math.min(h-30,safeShip.y));
+  ship.style.left=(shipX-41)+'px';ship.style.top=(shipY-27)+'px';ship.style.rotate=(Math.sin(time*.8)*13)+'deg';
+  targets.forEach(t=>{t.x+=t.vx*dt;t.y+=t.vy*dt;if(t.x<16||t.x>w-16){t.x=Math.max(16,Math.min(w-16,t.x));t.vx*=-1;}if(t.y<40||t.y>h-40){t.y=Math.max(40,Math.min(h-40,t.y));t.vy*=-1;}const safe=keepOutsidePanel(t.x,t.y,14,39,panel);if(safe.x!==t.x){t.x=safe.x;t.vx*=-1;}if(safe.y!==t.y){t.y=safe.y;t.vy*=-1;}t.el.style.left=(t.x-12)+'px';t.el.style.top=(t.y-38)+'px';t.el.style.setProperty('--body-top',(17+Math.sin(time*1.15+t.phase)*2)+'px');t.el.style.setProperty('--body-height',(27+Math.cos(time*1.05+t.phase)*4)+'px');});
   if(aiming){const t=acquire(aimX,aimY);locked=t;reticle.style.left=aimX+'px';reticle.style.top=aimY+'px';reticle.classList.toggle('locked',!!t);const sx=shipX+41,sy=shipY+27,dx=aimX-sx,dy=aimY-sy;guide.style.left=sx+'px';guide.style.top=sy+'px';guide.style.width=Math.hypot(dx,dy)+'px';guide.style.transform='rotate('+Math.atan2(dy,dx)+'rad)';guide.classList.add('active');}
   requestAnimationFrame(animate);
  }
