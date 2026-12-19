@@ -10,10 +10,28 @@
 *{box-sizing:border-box}
 html,body{width:100%;height:100%;min-height:100%;margin:0;overflow:hidden;background:#05060c;color:#fff}
 body{position:fixed;inset:0;display:grid;place-items:center;overscroll-behavior:none;padding:max(14px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom))}
-.chart-bg{position:fixed;inset:-15%;pointer-events:none;opacity:.92;background:radial-gradient(ellipse at 18% 22%,rgba(87,42,180,.34),transparent 34%),radial-gradient(ellipse at 82% 72%,rgba(0,142,190,.23),transparent 38%),repeating-linear-gradient(0deg,rgba(117,137,180,.09) 0 1px,transparent 1px 54px),repeating-linear-gradient(90deg,rgba(117,137,180,.07) 0 1px,transparent 1px 54px),repeating-linear-gradient(90deg,transparent 0 23px,rgba(54,225,172,.72) 23px 25px,transparent 25px 31px,rgba(54,225,172,.72) 31px 33px,transparent 33px 76px,rgba(255,76,128,.72) 76px 78px,transparent 78px 84px,rgba(255,76,128,.72) 84px 86px,transparent 86px 132px);background-size:auto,auto,54px 54px,54px 54px,132px 100%;animation:drift 24s linear infinite}
-.chart-vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,transparent 0%,rgba(3,4,10,.18) 70%,rgba(3,4,10,.62) 100%);animation:pulse 7s ease-in-out infinite alternate}
-@keyframes drift{to{transform:translate3d(-132px,0,0)}}
-@keyframes pulse{from{opacity:.55}to{opacity:1}}
+.chart-bg{position:fixed;inset:-18%;pointer-events:none;opacity:1;transform:translate3d(calc(var(--mx,0)*-10px),calc(var(--my,0)*-8px),0);background:
+ radial-gradient(ellipse at 15% 18%,rgba(130,53,255,.32),transparent 30%),
+ radial-gradient(ellipse at 84% 22%,rgba(0,198,255,.22),transparent 28%),
+ radial-gradient(ellipse at 65% 88%,rgba(0,255,177,.13),transparent 30%),
+ radial-gradient(ellipse at 30% 76%,rgba(255,55,132,.17),transparent 32%),
+ repeating-linear-gradient(0deg,rgba(141,167,210,.085) 0 1px,transparent 1px 58px),
+ repeating-linear-gradient(90deg,rgba(141,167,210,.07) 0 1px,transparent 1px 58px);
+ background-size:auto,auto,auto,auto,58px 58px,58px 58px;animation:gridDrift 32s linear infinite}
+.chart-bg:before{content:"";position:absolute;inset:0;background:
+ repeating-linear-gradient(90deg,transparent 0 30px,rgba(50,238,185,.9) 30px 32px,transparent 32px 38px,rgba(50,238,185,.9) 38px 40px,transparent 40px 90px,rgba(255,75,139,.9) 90px 92px,transparent 92px 98px,rgba(255,75,139,.9) 98px 100px,transparent 100px 150px);
+ background-size:150px 100%;opacity:.34;mask-image:linear-gradient(180deg,transparent,#000 15%,#000 85%,transparent);animation:candleFlow 22s linear infinite}
+.chart-bg:after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 15%,rgba(105,65,255,.13) 35%,transparent 52%,rgba(0,215,255,.1) 70%,transparent 86%);background-size:220% 100%;animation:lightSweep 11s ease-in-out infinite}
+.market-line{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;opacity:.5;filter:drop-shadow(0 0 8px rgba(48,220,255,.5));transform:translate3d(calc(var(--mx,0)*8px),calc(var(--my,0)*5px),0)}
+.market-line path{fill:none;stroke:url(#marketGradient);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:12 9;animation:lineDash 18s linear infinite}
+.market-line .line-glow{stroke-width:9;opacity:.14;filter:blur(5px)}
+.chart-vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 48%,rgba(4,8,18,.05) 0%,rgba(3,4,10,.28) 72%,rgba(3,4,10,.7) 100%);animation:pulse 8s ease-in-out infinite alternate}
+@keyframes gridDrift{to{background-position:0 58px,0 58px,0 0,0 0,0 58px,0 58px}}
+@keyframes candleFlow{to{background-position:150px 0}}
+@keyframes lightSweep{0%,100%{background-position:100% 0}50%{background-position:0 0}}
+@keyframes lineDash{to{stroke-dashoffset:-420}}
+@keyframes pulse{from{opacity:.68}to{opacity:1}}
+@media(hover:hover){.option:hover{transform:translateY(-3px) scale(1.015)}}
 .picker{position:relative;z-index:2;width:min(100%,520px);padding:clamp(18px,3vw,26px);border:1px solid rgba(190,151,255,.7);border-radius:24px;background:radial-gradient(ellipse at 50% 0%,rgba(133,76,255,.2),transparent 55%),linear-gradient(150deg,rgba(27,22,40,.97),rgba(12,10,18,.97));box-shadow:0 24px 80px #000b,0 0 38px #8d55ff35}
 .head{display:flex;align-items:center;gap:14px;margin-bottom:12px}
 .back{flex:0 0 auto;min-height:38px;padding:0 13px;border:1px solid #72569a;border-radius:999px;background:#241b32;color:#f1e8ff;font-size:13px;font-weight:800;cursor:pointer}
@@ -34,7 +52,12 @@ h1{font-size:clamp(20px,3vw,25px);line-height:1.16;letter-spacing:-.035em;margin
 </style>
 </head>
 <body>
-<div class="chart-bg" aria-hidden="true"></div><div class="chart-vignette" aria-hidden="true"></div>
+<div class="chart-bg" aria-hidden="true"></div>
+<svg class="market-line" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true">
+ <defs><linearGradient id="marketGradient" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9b5cff"/><stop offset=".35" stop-color="#25d7ff"/><stop offset=".7" stop-color="#43f0b3"/><stop offset="1" stop-color="#ff5c9a"/></linearGradient></defs>
+ <path class="line-glow" d="M-20 620 L110 590 175 615 250 520 320 545 390 430 470 468 545 385 625 410 710 290 790 335 870 255 945 290 1030 190 1110 230 1190 135 1260 180 1350 95 1470 125"/>
+ <path d="M-20 620 L110 590 175 615 250 520 320 545 390 430 470 468 545 385 625 410 710 290 790 335 870 255 945 290 1030 190 1110 230 1190 135 1260 180 1350 95 1470 125"/>
+</svg><div class="chart-vignette" aria-hidden="true"></div>
 <main class="picker" role="main" aria-labelledby="title">
  <div class="head"><button class="back" type="button" id="backButton">← Back</button><h1 id="title">Choose your banking app</h1></div>
  <p class="intro">Select your bank below. If its app is already installed, use <b>Open</b> on the app listing; otherwise you can install it.</p>
@@ -56,6 +79,20 @@ h1{font-size:clamp(20px,3vw,25px);line-height:1.16;letter-spacing:-.035em;margin
  const ua=navigator.userAgent||'';
  const ios=/iPhone|iPad|iPod/i.test(ua),android=/Android/i.test(ua);
  document.querySelectorAll('.option').forEach(a=>{a.href=ios?a.dataset.ios:android?a.dataset.android:a.dataset.ios;});
+ const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ if(!reduced&&window.matchMedia('(hover: hover) and (pointer: fine)').matches){
+  window.addEventListener('pointermove',event=>{
+   const x=(event.clientX/window.innerWidth-.5)*2;
+   const y=(event.clientY/window.innerHeight-.5)*2;
+   document.documentElement.style.setProperty('--mx',x.toFixed(3));
+   document.documentElement.style.setProperty('--my',y.toFixed(3));
+  },{passive:true});
+ }
+ document.querySelectorAll('.option').forEach((a,index)=>{
+  a.addEventListener('pointerdown',()=>{a.style.filter='brightness(1.18)';});
+  a.addEventListener('pointerup',()=>{a.style.filter='';});
+  a.addEventListener('pointercancel',()=>{a.style.filter='';});
+ });
 })();
 </script>
 </body>
