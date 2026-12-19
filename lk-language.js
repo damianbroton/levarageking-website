@@ -25,7 +25,7 @@
  .lk-language-option:hover,.lk-language-option:focus-visible{outline:none;border-color:#b68aff;background:rgba(168,121,255,.18);box-shadow:0 0 13px rgba(168,121,255,.18)}
  .lk-language-option[aria-current="true"]{border-color:#42d99b;background:rgba(66,217,155,.10);box-shadow:inset 0 0 0 1px rgba(66,217,155,.12)}
  .lk-language-flag{display:block;width:22px;height:16px;flex:0 0 22px;object-fit:cover;border-radius:3px;box-shadow:0 0 0 1px rgba(255,255,255,.2)}
- .lk-language-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n .lk-currency-flag{width:22px;height:16px;flex:0 0 22px;object-fit:cover;border-radius:3px;box-shadow:0 0 0 1px rgba(255,255,255,.2)}\n .lk-currency{margin-top:8px}\n @media(max-width:760px){.lk-currency{margin:0 auto 8px;order:2}.lk-language{order:1}.lk-main-nav.lk-has-language{order:3}}
+ .lk-language-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n .lk-currency-flag{width:22px;height:16px;flex:0 0 22px;object-fit:cover;border-radius:3px;box-shadow:0 0 0 1px rgba(255,255,255,.2)}\n .lk-currency{margin-top:0;align-self:center}\n @media(max-width:760px){.lk-currency{margin:0 auto 8px;order:2}.lk-language{order:1}.lk-main-nav.lk-has-language{order:3}}
  .goog-te-banner-frame,.goog-te-balloon-frame,#goog-gt-tt{display:none!important}
  body{top:0!important}.skiptranslate{display:none!important}
  html.lk-rtl,html.lk-rtl body{direction:rtl}
