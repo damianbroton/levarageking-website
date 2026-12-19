@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#090711">
   <meta name="robots" content="noindex,nofollow">
   <title>LevarageKing · Admin workspace</title>
-  <link rel="stylesheet" href="admin.css?v=5">
+  <link rel="stylesheet" href="admin.css?v=6">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="lk-auth.js?v=1"></script>
 </head>
@@ -82,7 +82,8 @@
         </section>
 
         <section id="page-accounts" class="page">
-          <div class="page-head"><div><h2>Trading accounts</h2><p>See assignments and performance. Choose Quick edit on an account to change its balance, daily profit or loss, target, limits, and status.</p></div><div class="toolbar"><input id="accountSearch" class="control search" type="search" placeholder="Search client, order, or account"><select id="accountStatusFilter" class="control"><option value="all">All account statuses</option><option value="awaiting_assignment">Awaiting assignment</option><option value="active">Active</option><option value="paused">Paused</option><option value="breached">Breached</option><option value="completed">Completed</option></select></div></div>
+          <div class="page-head"><div><h2>Trading accounts</h2><p>Use Quick edit to enter today’s net profit or loss. The current balance updates automatically.</p></div><div class="toolbar"><input id="accountSearch" class="control search" type="search" placeholder="Search client, order, or account"><select id="accountStatusFilter" class="control"><option value="all">All account statuses</option><option value="awaiting_assignment">Awaiting assignment</option><option value="active">Active</option><option value="paused">Paused</option><option value="breached">Breached</option><option value="completed">Completed</option></select></div></div>
+          <div class="callout" style="margin-bottom:14px">Starting balance, profit target, daily loss limit, and maximum loss are locked. Enter today’s total profit with + or loss with −. When a challenge target is reached, wait for prop-firm confirmation, then use <strong>Confirm firm pass</strong> to create the Instant Funding account and email the client.</div>
           <div id="accountsList" class="data-table-wrap"><div class="empty">Loading trading accounts…</div></div>
         </section>
 
@@ -116,23 +117,23 @@
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
   <div id="accountEditModal" class="account-edit-backdrop hidden" role="presentation">
     <form id="accountEditForm" class="account-edit-card" role="dialog" aria-modal="true" aria-labelledby="accountEditTitle">
-      <div class="card-title"><div><h2 id="accountEditTitle">Edit trading account</h2><small id="accountEditSubtitle">Update the client and account performance.</small></div><button id="closeAccountEditor" class="secondary" type="button" aria-label="Close account editor">✕</button></div>
+      <div class="card-title"><div><h2 id="accountEditTitle">Quick edit trading account</h2><small id="accountEditSubtitle">Only today’s signed profit or loss changes the balance. Challenge rules stay locked.</small></div><button id="closeAccountEditor" class="secondary" type="button" aria-label="Close account editor">✕</button></div>
       <input id="accountEditId" type="hidden">
       <div class="account-edit-grid">
         <div class="field"><label for="accountEditClient">CLIENT NAME</label><input id="accountEditClient" class="control" required></div>
         <div class="field"><label for="accountEditStatus">ACCOUNT STATUS</label><select id="accountEditStatus" class="control"><option value="awaiting_assignment">Awaiting assignment</option><option value="active">Active</option><option value="paused">Paused</option><option value="breached">Breached</option><option value="completed">Completed</option></select></div>
-        <div class="field"><label for="accountEditStarting">STARTING BALANCE (£)</label><input id="accountEditStarting" class="control" type="number" min="0" step="0.01" required></div>
-        <div class="field"><label for="accountEditBalance">CURRENT BALANCE (£)</label><input id="accountEditBalance" class="control" type="number" min="0" step="0.01" required></div>
-        <div class="field"><label for="accountEditDaily">TODAY PROFIT / LOSS (£)</label><input id="accountEditDaily" class="control" type="number" step="0.01"></div>
-        <div class="field"><label for="accountEditTarget">PROFIT TARGET</label><input id="accountEditTarget" class="control" placeholder="e.g. £1,000 or 10%"></div>
-        <div class="field"><label for="accountEditDailyLimit">DAILY LOSS LIMIT</label><input id="accountEditDailyLimit" class="control" placeholder="e.g. 3% or £300"></div>
-        <div class="field"><label for="accountEditMaxLoss">MAXIMUM LOSS</label><input id="accountEditMaxLoss" class="control" placeholder="e.g. 10% or £1,000"></div>
+        <div class="field locked-field"><label for="accountEditStarting">STARTING BALANCE · LOCKED</label><input id="accountEditStarting" class="control" type="number" readonly aria-readonly="true"></div>
+        <div class="field locked-field"><label for="accountEditBalance">CURRENT BALANCE · AUTO-UPDATED</label><input id="accountEditBalance" class="control" type="number" readonly aria-readonly="true"><small>Saved balance changes by today’s net profit or loss.</small></div>
+        <div class="field"><label for="accountEditDaily">TODAY’S NET PROFIT / LOSS (£)</label><input id="accountEditDaily" class="control" type="number" step="0.01" placeholder="+100 or -100" aria-describedby="dailyProfitHelp"><small id="dailyProfitHelp">Enter a positive number for profit or a negative number for loss. Enter today’s total; correcting it later adjusts the balance by the difference.</small></div>
+        <div class="field locked-field"><label for="accountEditTarget">PROFIT TARGET · LOCKED</label><input id="accountEditTarget" class="control" readonly aria-readonly="true"></div>
+        <div class="field locked-field"><label for="accountEditDailyLimit">DAILY LOSS LIMIT · LOCKED</label><input id="accountEditDailyLimit" class="control" readonly aria-readonly="true"></div>
+        <div class="field locked-field"><label for="accountEditMaxLoss">MAXIMUM LOSS · LOCKED</label><input id="accountEditMaxLoss" class="control" readonly aria-readonly="true"></div>
       </div>
       <div id="accountEditMessage" class="message" role="status" aria-live="polite"></div>
-      <div class="account-edit-actions"><button id="cancelAccountEditor" class="secondary" type="button">Cancel</button><button id="saveAccountEditor" class="primary" type="submit">Save account</button></div>
+      <div class="account-edit-actions"><button id="confirmAccountPass" class="secondary hidden" type="button">Confirm prop firm pass & create Instant Funding account</button><button id="cancelAccountEditor" class="secondary" type="button">Cancel</button><button id="saveAccountEditor" class="primary" type="submit">Save account</button></div>
     </form>
   </div>
-  <script src="admin.js?v=5" defer></script>
+  <script src="admin.js?v=6" defer></script>
 </body>
 </html>
 
