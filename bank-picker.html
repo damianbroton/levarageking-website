@@ -219,8 +219,8 @@ main.picker .back,main.picker .option{touch-action:manipulation!important;pointe
 
 
 
- const layer=document.createElement('div');layer.className='comet-layer';document.body.appendChild(layer);
- const score=document.createElement('div');score.className='arcade-score';score.innerHTML='<span>CANDLE HUNTER</span><span class="score-caption">SCORE</span><strong>000</strong><span class="personal-best">PERSONAL BEST <b>000</b></span><span class="streak">STREAK ×1</span>';document.body.appendChild(score);
+ const layer=document.createElement('div');layer.className='comet-layer';layer.style.cssText='position:fixed;inset:0;z-index:30;overflow:hidden;pointer-events:none;display:block!important;';document.body.appendChild(layer);
+ const score=document.createElement('div');score.className='arcade-score';score.style.cssText='position:fixed!important;right:12px!important;top:calc(env(safe-area-inset-top) + 12px)!important;z-index:40!important;display:flex!important;visibility:visible!important;opacity:1!important;';score.innerHTML='<span>CANDLE HUNTER</span><span class="score-caption">SCORE</span><strong>000</strong><span class="personal-best">PERSONAL BEST <b>000</b></span><span class="streak">STREAK ×1</span>';document.body.appendChild(score);
  const scoreValue=score.querySelector('strong'),bestValue=score.querySelector('.personal-best b'),streakValue=score.querySelector('.streak');let hits=0,streak=0,points=0,cometCount=0,streakBannerTimer=0;let personalBest=0;try{personalBest=Number(localStorage.getItem('candleHunterPersonalBest'))||0;}catch(e){}bestValue.textContent=String(personalBest).padStart(3,'0');
  const targets=[];
  function makeTarget(){
