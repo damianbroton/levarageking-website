@@ -111,6 +111,19 @@ main.picker .back,main.picker .option{touch-action:manipulation!important;pointe
 }
 @media(prefers-reduced-motion:reduce){body:before,body:after{animation:none!important}}
 
+
+.comet-layer{position:fixed;inset:0;z-index:6;overflow:hidden;pointer-events:none}
+.trade-comet{position:absolute;left:-90px;top:var(--start-y);width:74px;height:34px;border:0;padding:0;background:transparent;pointer-events:auto;cursor:pointer;touch-action:manipulation;transform:rotate(var(--tilt));animation:cometFlight var(--duration) linear forwards;filter:drop-shadow(0 0 7px #8eeaff)}
+.trade-comet:before{content:"";position:absolute;left:8px;top:15px;width:62px;height:3px;border-radius:99px;background:linear-gradient(90deg,transparent,#a35dff66,#4eeaff,#fff);box-shadow:0 0 10px #50dfff}
+.trade-comet:after{content:"";position:absolute;right:3px;top:10px;width:13px;height:13px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff 0 13%,#a7f4ff 30%,#58aaff 65%,#a45cff);box-shadow:0 0 8px 3px #75dfff,0 0 22px 7px #985aff99}
+@keyframes cometFlight{from{transform:translate3d(0,0,0) rotate(var(--tilt));opacity:0}8%,90%{opacity:1}to{transform:translate3d(calc(100vw + 180px),var(--travel-y),0) rotate(var(--tilt));opacity:0}}
+.comet-burst{position:fixed;z-index:8;pointer-events:none;width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:0 0 12px 6px #72eaff,0 0 30px 12px #9a5cff;animation:cometBurst .8s ease-out forwards}
+@keyframes cometBurst{0%{transform:scale(.3);opacity:1}55%{transform:scale(5);opacity:.9}100%{transform:scale(9);opacity:0}}
+.comet-toast{position:fixed;z-index:9;left:50%;top:calc(50% + 190px);transform:translateX(-50%);max-width:calc(100vw - 32px);padding:10px 16px;border:1px solid #66dfff99;border-radius:999px;background:rgba(12,13,30,.94);color:#eafaff;font:700 11px/1.35 ui-sans-serif,system-ui;text-align:center;box-shadow:0 0 22px #8e5cff66;pointer-events:none;animation:toastPop 2.2s ease forwards;white-space:nowrap}
+@keyframes toastPop{0%{opacity:0;translate:0 8px}12%,78%{opacity:1;translate:0 0}100%{opacity:0;translate:0 -8px}}
+@media(max-width:600px){.trade-comet{width:66px}.comet-toast{top:auto;bottom:calc(50% - 225px);font-size:10px}}
+@media(prefers-reduced-motion:reduce){.comet-layer{display:none}}
+
 </style>
 </head>
 <body>
@@ -131,6 +144,22 @@ main.picker .back,main.picker .option{touch-action:manipulation!important;pointe
 (function(){
  const params=new URLSearchParams(location.search),raw=params.get('return')||'./payment-methods.html';
  let returnUrl='./payment-methods.html';try{const p=new URL(raw,location.href);if(p.origin===location.origin)returnUrl=p.href;}catch(e){}
+
+ const layer=document.createElement('div');layer.className='comet-layer';document.body.appendChild(layer);
+ const messages=['MARKET SPARK • XAUUSD','MOMENTUM DETECTED • NAS100','STAY SHARP • TRADE THE PLAN','RISK FIRST • EXECUTE WITH DISCIPLINE'];
+ const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ if(!reduced){
+  function launchComet(){
+   if(document.hidden)return;
+   const comet=document.createElement('button');comet.type='button';comet.className='trade-comet';comet.setAttribute('aria-label','Catch the trading comet');
+   const start=8+Math.random()*84,travel=(Math.random()-.5)*Math.min(260,innerHeight*.32),duration=7+Math.random()*4,tilt=(-12+Math.random()*24)+'deg';
+   comet.style.setProperty('--start-y',start+'vh');comet.style.setProperty('--travel-y',travel+'px');comet.style.setProperty('--duration',duration+'s');comet.style.setProperty('--tilt',tilt);
+   comet.addEventListener('click',()=>{const rect=comet.getBoundingClientRect(),burst=document.createElement('span');burst.className='comet-burst';burst.style.left=(rect.left+rect.width/2-6)+'px';burst.style.top=(rect.top+rect.height/2-6)+'px';document.body.appendChild(burst);const toast=document.createElement('div');toast.className='comet-toast';toast.textContent=messages[Math.floor(Math.random()*messages.length)];document.body.appendChild(toast);comet.remove();setTimeout(()=>burst.remove(),850);setTimeout(()=>toast.remove(),2300);},{once:true});
+   layer.appendChild(comet);setTimeout(()=>comet.remove(),duration*1000+300);
+  }
+  setTimeout(launchComet,1200);setInterval(launchComet,4200);
+ }
+
  document.getElementById('backButton').addEventListener('click',()=>location.href=returnUrl);
  const ua=navigator.userAgent||'',ios=/iPhone|iPad|iPod/i.test(ua),android=/Android/i.test(ua);
  document.querySelectorAll('.option').forEach(a=>a.href=ios?a.dataset.ios:android?a.dataset.android:a.dataset.ios);
