@@ -73,6 +73,25 @@ h1{font-size:clamp(20px,3vw,25px);line-height:1.16;letter-spacing:-.035em;margin
 .market-core{opacity:.55}
 @media(prefers-reduced-motion:reduce){.market-core{animation:none!important}}
 
+
+/* Hard-anchor the complete bank panel to the actual viewport centre on mobile and desktop. */
+main.picker{
+ position:fixed!important;
+ left:50%!important;
+ top:50%!important;
+ right:auto!important;
+ bottom:auto!important;
+ margin:0!important;
+ transform:translate3d(-50%,-50%,0)!important;
+ width:min(520px,calc(100vw - 28px))!important;
+ max-height:calc(100dvh - 32px)!important;
+ overflow-y:auto!important;
+ overscroll-behavior:contain;
+}
+@media(max-width:600px){
+ main.picker{width:calc(100vw - 28px)!important;max-height:calc(100dvh - 32px)!important}
+}
+
 </style>
 </head>
 <body>
