@@ -117,6 +117,8 @@ main.picker .back,main.picker .option{touch-action:manipulation!important;pointe
 .trade-comet:before{content:"";position:absolute;left:8px;top:15px;width:62px;height:3px;border-radius:99px;background:linear-gradient(90deg,transparent,#a35dff66,#4eeaff,#fff);box-shadow:0 0 10px #50dfff}
 .trade-comet:after{content:"";position:absolute;right:3px;top:10px;width:13px;height:13px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff 0 13%,#a7f4ff 30%,#58aaff 65%,#a45cff);box-shadow:0 0 8px 3px #75dfff,0 0 22px 7px #985aff99}
 @keyframes cometFlight{from{transform:translate3d(0,0,0) rotate(var(--tilt));opacity:0}8%,90%{opacity:1}to{transform:translate3d(calc(100vw + 180px),var(--travel-y),0) rotate(var(--tilt));opacity:0}}
+.gold-milestone-pop{position:fixed;z-index:13;left:var(--pop-x);top:var(--pop-y);pointer-events:none;white-space:nowrap;color:#fff0a8;font:950 clamp(22px,4vw,42px)/1 ui-sans-serif,system-ui;text-shadow:0 0 5px #fff,0 0 13px #ffc13d,0 0 27px #ff8a16;opacity:0;transform:translate(-50%,-50%) scale(.25) rotate(var(--pop-tilt));animation:goldMilestonePop 1s cubic-bezier(.16,.85,.25,1) var(--pop-delay) forwards}
+@keyframes goldMilestonePop{0%{opacity:0;transform:translate(-50%,-50%) scale(.25) rotate(var(--pop-tilt))}18%{opacity:1;transform:translate(-50%,-50%) scale(1.22) rotate(var(--pop-tilt))}38%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(var(--pop-tilt))}78%{opacity:.95;transform:translate(-50%,-58%) scale(1.04) rotate(var(--pop-tilt))}100%{opacity:0;transform:translate(-50%,-78%) scale(.72) rotate(var(--pop-tilt))}}
 .gold-comet{position:fixed;left:var(--gold-start-x);top:var(--gold-start-y);width:clamp(54px,8vw,104px);height:12px;border-radius:50%;pointer-events:none;z-index:7;opacity:0;transform:rotate(var(--gold-angle));transform-origin:center;animation:goldCometFlight var(--gold-duration) cubic-bezier(.16,.62,.32,1) var(--gold-delay) forwards;filter:drop-shadow(0 0 5px #ffcf58) drop-shadow(0 0 12px #ff9f25)}
 .gold-comet:before{content:"";position:absolute;inset:4px 8px 4px 0;border-radius:50%;background:linear-gradient(90deg,transparent 0%,#a65a0a55 30%,#ffb52e 68%,#fff5bf 100%);box-shadow:0 0 8px #ffc34b,0 0 18px #ff9d22}
 .gold-comet:after{content:"";position:absolute;right:2px;top:1px;width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 12%,#fff0ad 28%,#ffbf35 60%,#d66b08 100%);box-shadow:0 0 8px 3px #ffe08a,0 0 22px 8px #ff9d2b99}
@@ -251,6 +253,12 @@ main.picker .back,main.picker .option{touch-action:manipulation!important;pointe
  }
  function goldCometCelebration(count){
    const flash=document.createElement('i');flash.className='gold-comet-flash';document.body.appendChild(flash);flash.addEventListener('animationend',()=>flash.remove(),{once:true});
+   for(let i=0;i<10;i++){
+    const pop=document.createElement('span');pop.className='gold-milestone-pop';pop.textContent='×'+count;
+    pop.style.setProperty('--pop-x',(7+Math.random()*86)+'vw');pop.style.setProperty('--pop-y',(10+Math.random()*78)+'vh');
+    pop.style.setProperty('--pop-tilt',(Math.random()*34-17)+'deg');pop.style.setProperty('--pop-delay',(Math.random()*.16)+'s');
+    document.body.appendChild(pop);pop.addEventListener('animationend',()=>pop.remove(),{once:true});
+   }
    for(let i=0;i<count;i++){
     const comet=document.createElement('i');comet.className='gold-comet';
     const startX=Math.random()*innerWidth,startY=Math.random()*innerHeight;
