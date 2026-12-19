@@ -37,7 +37,7 @@ async function copyAllPaymentDetails(button){
  const rows=[...document.querySelectorAll('.details .detail')].map(row=>{const label=row.querySelector('label')?.textContent?.trim()||'';const value=row.querySelector('strong')?.textContent?.trim()||'';return label&&value?label+': '+value:''}).filter(Boolean);
  const order=params();
  const lines=[...rows,'Payment reference: '+(order.order||'')].filter(Boolean);
- if(!rows.length){alert('There are no bank account details on this payment route. Please use the QR code and open your banking app below.');return;}
+ if(!rows.length){const summary=['LevarageKing Revolut QR payment','Amount due: '+(Number(order.price).toLocaleString('en-GB',{style:'currency',currency:'GBP'})),'Order reference: '+(order.order||''),'Scan the Revolut QR code on the payment page and confirm the recipient before sending.'];try{await navigator.clipboard.writeText(summary.join('\\n'));button.textContent='Payment info copied ✓';setTimeout(()=>button.textContent='Copy payment details',1800);}catch(e){alert('Copy was blocked by your browser. Please use the QR code and your banking app.');}return;}
  try{await navigator.clipboard.writeText(lines.join('\\n'));button.textContent='All details copied ✓';setTimeout(()=>button.textContent='Copy all payment details',1800);}
  catch(e){const t=document.createElement('textarea');t.value=lines.join('\\n');document.body.appendChild(t);t.select();try{document.execCommand('copy');button.textContent='All details copied ✓';}catch(_){alert('Copy was blocked by your browser. Please use the individual Copy buttons.');}t.remove();setTimeout(()=>button.textContent='Copy all payment details',1800);}
 }
