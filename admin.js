@@ -245,7 +245,7 @@
     }).join("");
   }
   function renderOrder(order) {
-    const selectedAwaiting = ["payment_submitted", "pending_payment"].includes(order.status) ? order.status : "pending_payment";
+    const selectedAwaiting = "pending_payment";
     const selectedApproved = ["approved", "fulfilled"].includes(order.status) ? order.status : "approved";
     const statusOptions = [
       '<option value="' + selectedApproved + '" ' + (["approved", "fulfilled"].includes(order.status) ? "selected" : "") + '>Approved</option>',
