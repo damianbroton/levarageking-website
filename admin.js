@@ -321,7 +321,7 @@
       if (changed) {
         const { data, error: emailError } = await db.functions.invoke("send-order-status-email", { body: { order_id: id, to: order.customer_email, customer_name: order.customer_name, order_number: order.order_number || id, total: order.total_gbp, admin_note: note, status } });
         if (emailError || (data?.ok !== true && data?.success !== true)) {
-          result = "Order saved, but the customer email failed: " + (emailError?.message || data?.error || "Email service did not confirm delivery");
+          result = "Order saved, but the customer email failed: " + await emailFailureMessage(emailError, data);
           toast(result, "error");
         } else if (data?.duplicate) {
           result = "Order saved. This status email was already sent for this order.";
@@ -488,10 +488,23 @@
     }
   }
 
+  async function emailFailureMessage(error, data) {
+    if (data?.error) return String(data.error);
+    const response = error?.context;
+    if (response && typeof response.clone === "function") {
+      try {
+        const payload = await response.clone().json();
+        if (payload?.error) return String(payload.error);
+        if (payload?.message) return String(payload.message);
+      } catch {}
+    }
+    return error?.message || "The email service did not return a reason. Check Supabase Edge Function logs.";
+  }
+
   async function sendInstantFundingEmail(accountId) {
     const { data, error } = await db.functions.invoke("send-order-status-email", { body: { event: "instant_funding_activated", account_id: accountId } });
     if (error || (data?.ok !== true && data?.success !== true)) {
-      toast("Instant Funding account is active, but the welcome email failed: " + (error?.message || data?.error || "Please retry the email."), "error");
+      toast("Instant Funding account is active, but the welcome email failed: " + await emailFailureMessage(error, data), "error");
       return false;
     }
     toast(data?.duplicate ? "The Instant Funding welcome email was already sent." : "Instant Funding welcome email sent.");
@@ -500,7 +513,7 @@
   async function sendAccountBreachEmail(accountId) {
     const { data, error } = await db.functions.invoke("send-order-status-email", { body: { event: "account_breached", account_id: accountId } });
     if (error || (data?.ok !== true && data?.success !== true)) {
-      toast("Account was saved, but the breach email failed: " + (error?.message || data?.error || "Please retry the notice."), "error");
+      toast("Account was saved, but the breach email failed: " + await emailFailureMessage(error, data), "error");
       return false;
     }
     toast(data?.duplicate ? "The customer breach notice was already sent." : "Customer breach notice sent.");
