@@ -290,7 +290,10 @@ main.picker .back,main.picker .option{touch-action:manipulation!important;pointe
    if(shipY<minY){shipY=minY;shipVy=Math.abs(shipVy)*.8;}
    if(shipY>maxY){shipY=maxY;shipVy=-Math.abs(shipVy)*.8;}
   }
-  shipX=Math.max(20,Math.min(w-20,shipX));shipY=Math.max(20,Math.min(h-20,shipY));
+  const shipSafe=keepOutsidePanel(shipX,shipY,44,29,panel);
+  if(shipSafe.x!==shipX){shipX=shipSafe.x;shipVx*=-.65;}
+  if(shipSafe.y!==shipY){shipY=shipSafe.y;shipVy*=-.65;}
+  shipX=Math.max(44,Math.min(w-44,shipX));shipY=Math.max(29,Math.min(h-29,shipY));
   ship.style.left=(shipX-44)+'px';ship.style.top=(shipY-29)+'px';const heading=aiming?Math.atan2(aimY-shipY,aimX-shipX):Math.atan2(shipVy,shipVx);const desiredTilt=Math.max(-24,Math.min(24,heading*180/Math.PI));const tilt=Number.isFinite(desiredTilt)?desiredTilt:0;ship.style.rotate=tilt+'deg';
   if(streakMarker&&streakMarker.isConnected){
    const shipRect=ship.getBoundingClientRect(),mw=streakMarker.offsetWidth||42,mh=streakMarker.offsetHeight||30,gap=12;
