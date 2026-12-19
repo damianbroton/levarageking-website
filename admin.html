@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#090711">
   <meta name="robots" content="noindex,nofollow">
   <title>LevarageKing · Admin workspace</title>
-  <link rel="stylesheet" href="admin.css?v=6">
+  <link rel="stylesheet" href="admin.css?v=7">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="lk-auth.js?v=1"></script>
 </head>
@@ -122,6 +122,7 @@
       <div class="account-edit-grid">
         <div class="field"><label for="accountEditClient">CLIENT NAME</label><input id="accountEditClient" class="control" required></div>
         <div class="field"><label for="accountEditStatus">ACCOUNT STATUS</label><select id="accountEditStatus" class="control"><option value="awaiting_assignment">Awaiting assignment</option><option value="active">Active</option><option value="paused">Paused</option><option value="breached">Breached</option><option value="completed">Completed</option></select></div>
+        <div class="field breach-message-field hidden" id="breachReasonField"><label for="accountEditBreachReason">BREACH REASON / MESSAGE FOR CUSTOMER</label><textarea id="accountEditBreachReason" class="control" rows="4" maxlength="1200" placeholder="Explain clearly why the account was breached and what the client should know."></textarea><small>This message is saved to the client’s account and included in the breach email.</small></div>
         <div class="field locked-field"><label for="accountEditStarting">STARTING BALANCE · LOCKED</label><input id="accountEditStarting" class="control" type="number" readonly aria-readonly="true"></div>
         <div class="field locked-field"><label for="accountEditBalance">CURRENT BALANCE · AUTO-UPDATED</label><input id="accountEditBalance" class="control" type="number" readonly aria-readonly="true"><small>Saved balance changes by today’s net profit or loss.</small></div>
         <div class="field"><label for="accountEditDaily">TODAY’S NET PROFIT / LOSS (£)</label><input id="accountEditDaily" class="control" type="number" step="0.01" placeholder="+100 or -100" aria-describedby="dailyProfitHelp"><small id="dailyProfitHelp">Enter a positive number for profit or a negative number for loss. Enter today’s total; correcting it later adjusts the balance by the difference.</small></div>
@@ -130,10 +131,10 @@
         <div class="field locked-field"><label for="accountEditMaxLoss">MAXIMUM LOSS · LOCKED</label><input id="accountEditMaxLoss" class="control" readonly aria-readonly="true"></div>
       </div>
       <div id="accountEditMessage" class="message" role="status" aria-live="polite"></div>
-      <div class="account-edit-actions"><button id="confirmAccountPass" class="secondary hidden" type="button">Confirm prop firm pass & create Instant Funding account</button><button id="cancelAccountEditor" class="secondary" type="button">Cancel</button><button id="saveAccountEditor" class="primary" type="submit">Save account</button></div>
+      <div class="account-edit-actions"><button id="confirmAccountPass" class="secondary hidden" type="button">Confirm prop firm pass & create Instant Funding account</button><button id="sendBreachNotice" class="secondary hidden" type="button">Send breach notice</button><button id="cancelAccountEditor" class="secondary" type="button">Cancel</button><button id="saveAccountEditor" class="primary" type="submit">Save account</button></div>
     </form>
   </div>
-  <script src="admin.js?v=6" defer></script>
+  <script src="admin.js?v=7" defer></script>
 </body>
 </html>
 
