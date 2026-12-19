@@ -263,31 +263,6 @@ footer{padding:25px 0 35px;color:#81798e;font-size:10px;line-height:1.8;text-ali
 }
 
 
-/* About section: use the same four-step layout and glowing card style on desktop and mobile. */
-#about .about-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:30px}
-#about .about-step{position:relative;min-height:190px;padding:22px 19px 20px;border:1px solid #352b45;border-radius:16px;background:linear-gradient(155deg,#1b1727f5,#11101a 76%);box-shadow:0 15px 40px #0005;overflow:hidden;transition:transform .3s ease,border-color .25s,box-shadow .25s}
-#about .about-step:before{content:"";position:absolute;inset:0 18% auto;height:2px;background:linear-gradient(90deg,transparent,#a879ff,#f1ddff,#a879ff,transparent);box-shadow:0 0 14px #a879ff}
-#about .about-step:after{content:"";position:absolute;width:135px;height:135px;right:-90px;bottom:-90px;border-radius:50%;background:#8d55ff30;filter:blur(20px);transition:transform .35s}
-#about .about-step:hover{transform:translateY(-7px);border-color:#9c76ce;box-shadow:0 18px 48px #0008,0 0 25px #8d55ff26}
-#about .about-step:hover:after{transform:scale(1.7)}
-#about .about-step-top{display:flex;align-items:center;justify-content:space-between;gap:8px;position:relative;z-index:1}
-#about .about-step-no{font-size:11px;font-weight:900;letter-spacing:.14em;color:#d4bdff}
-#about .about-step-icon{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:#ddcaff;background:#a879ff16;border:1px solid #a879ff50;font-size:16px;box-shadow:0 0 17px #8d55ff18}
-#about .about-step h3{font-size:18px;margin:18px 0 7px;letter-spacing:-.025em;position:relative;z-index:1}
-#about .about-step p{font-size:12px;line-height:1.75;color:var(--muted);margin:0;position:relative;z-index:1}
-#about .about-process-panel{position:relative;display:grid;grid-template-columns:1.15fr .85fr;gap:26px;align-items:center;margin-top:28px;padding:28px 30px;border:1px solid #4b3b62;border-radius:18px;background:linear-gradient(110deg,#21172f,#171321 55%,#21172f);overflow:hidden;box-shadow:0 18px 50px #0005,0 0 35px #8d55ff16}
-#about .about-process-panel:before{content:"";position:absolute;top:0;bottom:0;left:-42%;width:30%;background:linear-gradient(90deg,transparent,#ffffff13,transparent);transform:skewX(-22deg);animation:lightSweep 6s ease-in-out infinite}
-#about .about-panel-copy,#about .about-panel-points{position:relative;z-index:1}
-#about .about-panel-label{color:#c8aaff;font-size:10px;font-weight:850;letter-spacing:.16em;text-transform:uppercase}
-#about .about-panel-copy h3{font-size:clamp(22px,3vw,30px);letter-spacing:-.04em;line-height:1.15;margin:10px 0}
-#about .about-panel-copy p{color:#b4adbf;font-size:12px;line-height:1.8;max-width:470px;margin:0}
-#about .about-panel-points{display:grid;gap:10px}
-#about .about-point{display:flex;align-items:center;gap:11px;padding:11px 13px;border:1px solid #ffffff12;border-radius:11px;background:#ffffff08;color:#ded7e9;font-size:11px}
-#about .about-point i{font-style:normal;width:22px;height:22px;flex:0 0 22px;display:grid;place-items:center;border-radius:50%;background:#73e0b018;color:#73e0b0;border:1px solid #73e0b044}
-@media(max-width:1050px){#about .about-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:850px){#about .about-process-panel{grid-template-columns:1fr;gap:20px}}
-@media(max-width:600px){#about .about-steps{grid-template-columns:1fr;gap:12px}#about .about-step{min-height:0;padding:19px}#about .about-step h3{margin-top:12px}#about .about-process-panel{padding:23px 20px;border-radius:14px}}
-@media(prefers-reduced-motion:reduce){#about .about-process-panel:before{animation:none!important}#about .about-step{transition:none!important}}
 </style>
 <link rel="stylesheet" href="lk-effects.css?v=54">
 </head>
@@ -336,29 +311,18 @@ footer{padding:25px 0 35px;color:#81798e;font-size:10px;line-height:1.8;text-ali
   <article class="image-tile"><img src="https://images.unsplash.com/photo-1559526324-4b87b5e36e44?auto=format&fit=crop&w=1000&q=85" alt="Financial results and business growth"><span>Everyone gets paid</span></article>
  </div>
 </section>
-<section class="section" id="about">
- <div class="wrap reveal">
-  <div class="section-label">HOW IT WORKS</div>
-  <h2>4 Super Simple <span class="gradient">Steps!</span></h2>
-  <div class="about-steps">
-   <article class="about-step"><div class="about-step-top"><span class="about-step-no">STEP 01</span><span class="about-step-icon" aria-hidden="true">◈</span></div><h3>Choose your account</h3><p>Choose between 1 and 5 of our 1-Step Challenge accounts, or pick one Instant Live account to get started straight away.</p></article>
-   <article class="about-step"><div class="about-step-top"><span class="about-step-no">STEP 02</span><span class="about-step-icon" aria-hidden="true">✓</span></div><h3>Make your payment</h3><p>Once we've received your payment, we'll email you to say whether your account is approved, rejected or awaiting payment confirmation.</p></article>
-   <article class="about-step"><div class="about-step-top"><span class="about-step-no">STEP 03</span><span class="about-step-icon" aria-hidden="true">✦</span></div><h3>Sit back &amp; relax</h3><p>Our trading team takes care of the trading for you!</p></article>
-   <article class="about-step"><div class="about-step-top"><span class="about-step-no">STEP 04</span><span class="about-step-icon" aria-hidden="true">↗</span></div><h3>Keep up to date</h3><p>We'll send you a daily update so you can see how your accounts are doing.</p></article>
-  </div>
-  <div class="about-process-panel">
-   <div class="about-panel-copy">
-    <div class="about-panel-label">1-Step Challenge accounts</div>
-    <h3>Pass the challenge.<br>Move to Instant Live.</h3>
-    <p>Once you pass the 1-Step Challenge, you'll move to an Instant Live account. Our team will continue trading that account for you.</p>
-   </div>
-   <div class="about-panel-points">
-    <div class="about-point"><i>✓</i><span>Instant Live accounts: request profits every 2 weeks</span></div>
-    <div class="about-point"><i>✓</i><span>Eligible profits are split 50/50 between you and us</span></div>
-   </div>
+<section class="section" id="about"><div class="wrap reveal">
+ <div class="section-label">The family behind the name</div><h2>More than trading.<br><span class="gradient">Escape the matrix.</span></h2>
+ <p class="section-intro">Imagine having more time for life, while experienced traders handle the markets. That’s the idea behind LevarageKing.</p>
+ <div class="mission-grid">
+  <article class="mission-main"><h3>Our purpose</h3><p>We make the trading journey simple. You choose your account, our expert traders manage the trading activity, and you stay informed every step of the way.</p><p>No chart-watching. No doing it alone. Just a clear partnership built on experience, transparency and ambition. Trading involves risk, and profits are never guaranteed.</p></article>
+  <div class="values">
+   <article class="value-card"><b>01 · Your time matters</b><p>Make more room for the moments that matter.</p></article>
+   <article class="value-card"><b>02 · Live the life you always wished for</b><p>Make time for your ambitions, your family and your dreams.</p></article>
+   <article class="value-card"><b>03 · Money is time, and time is money</b><p>Put your time and opportunities into perspective.</p></article>
   </div>
  </div>
-</section>
+</div></section>
 <section class="section" id="founder"><div class="wrap reveal">
  <div class="section-label">Meet the founder</div><h2>The person behind<br><span class="gradient">the vision.</span></h2>
  <div class="founder">
