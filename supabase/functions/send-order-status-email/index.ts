@@ -39,6 +39,51 @@ Deno.serve(async (req) => {
     if (adminError || !admin) return new Response(JSON.stringify({ error: "Administrator access required." }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
     const body = await req.json();
+    if (body?.event === "account_breached") {
+      const accountId = String(body?.account_id || "");
+      if (!/^[0-9a-f-]{36}$/i.test(accountId)) {
+        return new Response(JSON.stringify({ error: "Invalid trading account." }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      }
+      const { data: account, error: accountError } = await adminClient.from("lk_trading_accounts")
+        .select("id,order_id,account_size,client_name,account_status,breach_reason,breach_notice_id")
+        .eq("id", accountId).single();
+      if (accountError || !account || account.account_status !== "breached" ||
+          !account.breach_reason?.trim() || !/^[0-9a-f-]{36}$/i.test(String(account.breach_notice_id || ""))) {
+        throw new Error("The account breach and customer explanation could not be verified.");
+      }
+      const { data: order, error: orderError } = await adminClient.from("lk_orders")
+        .select("customer_name,customer_email")
+        .eq("id", account.order_id).single();
+      if (orderError || !order?.customer_email) throw new Error("The customer's email address could not be verified.");
+
+      const eventKey = "account_breached:" + account.breach_notice_id;
+      const { error: logError } = await adminClient.from("lk_account_email_notifications")
+        .insert({ account_id: account.id, event: eventKey });
+      if (logError?.code === "23505") {
+        return new Response(JSON.stringify({ ok: true, duplicate: true, message: "The customer breach notice was already sent." }), { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      }
+      if (logError) throw logError;
+
+      try {
+        const transporter = nodemailer.createTransport({
+          service: "gmail",
+          auth: { user: gmailUser, pass: gmailPassword },
+        });
+        const customerName = order.customer_name || account.client_name || "Customer";
+        const name = escapeHtml(customerName);
+        const accountSize = escapeHtml(account.account_size || "trading");
+        const reason = escapeHtml(account.breach_reason.trim()).replace(/\r?\n/g, "<br>");
+        const accountUrl = "https://damianbroton.github.io/levarageking-website/customer-dashboard.html#my-accounts";
+        const subject = "Update about your LevarageKing trading account";
+        const text = "Hello " + customerName + ",\n\nYour " + (account.account_size || "trading") + " account has been marked breached. Trading access to this account is now disabled.\n\nReason from our team:\n" + account.breach_reason.trim() + "\n\nView your account: " + accountUrl + "\n\nLevarageKing. Trading involves risk.";
+        const html = '<div style="font-family:Arial,sans-serif;max-width:600px;margin:auto;background:#100d18;color:#f8f5ff;padding:30px;border-radius:16px"><div style="color:#b58aff;font-weight:800;letter-spacing:2px">LEVARAGEKING</div><div style="display:inline-block;margin-top:18px;padding:7px 11px;border:1px solid #8a4052;border-radius:30px;background:#351722;color:#ffb4c0;font-size:11px;font-weight:bold">ACCOUNT BREACHED</div><h1 style="margin:18px 0 8px;color:#fff">Your trading account is closed</h1><p style="color:#ddd4e8;line-height:1.6">Hello ' + name + ', your ' + accountSize + ' account has been marked breached. Trading access to this account is now disabled.</p><div style="margin:22px 0;padding:16px;border:1px solid #69404d;border-radius:12px;background:#21131a"><strong style="color:#ffb4c0">Reason from our team</strong><p style="margin:8px 0 0;color:#eadde1;line-height:1.6">' + reason + '</p></div><p style="color:#b8abc9;line-height:1.6">You can see this explanation in your LevarageKing account.</p><p style="margin:24px 0"><a href="' + accountUrl + '" style="display:inline-block;padding:13px 18px;border-radius:10px;background:#8151df;color:#fff;text-decoration:none;font-weight:bold">View my account</a></p><p style="color:#81778e;font-size:12px">Trading involves risk. LevarageKing</p></div>';
+        await transporter.sendMail({ from: emailFrom, to: order.customer_email, subject, text, html });
+      } catch (sendError) {
+        await adminClient.from("lk_account_email_notifications").delete().eq("account_id", account.id).eq("event", eventKey);
+        throw sendError;
+      }
+      return new Response(JSON.stringify({ ok: true }), { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
     if (body?.event === "instant_funding_activated") {
       const accountId = String(body?.account_id || "");
       if (!/^[0-9a-f-]{36}$/i.test(accountId)) {
