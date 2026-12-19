@@ -323,6 +323,12 @@ html{scroll-behavior:smooth;scroll-padding-top:100px}
 @media(max-width:650px){.basket-capacity{gap:8px;padding:11px 10px;flex-wrap:wrap}.basket-capacity-label{font-size:8px}.basket-slots{min-width:100px}.basket-capacity-copy{font-size:9px}.basket-feedback{font-size:11px}.challenge-basket{margin-top:22px}}
 @media(prefers-reduced-motion:reduce){.challenge-basket,.challenge-basket.basket-added,.basket-row.is-new{animation:none}.basket-count,.basket-slots i,.basket-feedback{transition:none}}
 
+
+.selection-actions{display:flex;align-items:center;gap:10px}
+.selection-remove{border:1px solid rgba(198,151,255,.42);border-radius:10px;padding:12px 16px;background:rgba(255,255,255,.045);color:#d9c8f2;font-weight:750;cursor:pointer;transition:background .2s,border-color .2s,box-shadow .2s}
+.selection-remove:hover{background:rgba(141,85,255,.16);border-color:#b68aff;box-shadow:0 0 18px rgba(141,85,255,.2)}
+@media(max-width:520px){.selection-actions{width:100%;flex-direction:column-reverse;align-items:stretch}.selection-remove{width:100%;min-height:44px}}
+
 </style>
 </style><link rel="stylesheet" href="lk-effects.css?v=53">
 <style id="popular-badge-anchor-fix">.card{position:relative!important}.card.featured > .tag{position:absolute!important;top:10px!important;right:10px!important;left:auto!important;bottom:auto!important;transform:none!important;margin:0!important;z-index:10!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;white-space:nowrap!important}.card.featured{padding-top:48px!important}@media(max-width:520px){.card.featured{padding-top:43px!important}.card.featured > .tag{top:8px!important;right:8px!important}}</style></head>
@@ -345,7 +351,7 @@ html{scroll-behavior:smooth;scroll-padding-top:100px}
 <section id="selectionPanel" class="selection-panel" hidden aria-live="polite">
  <div class="selection-top"><span class="selection-kicker">YOUR SELECTION</span><span class="selection-check">✓ Selected</span></div>
  <div><h2 id="selectionName">Account selected</h2><p id="selectionDescription">Review your account before continuing.</p></div>
- <div class="selection-bottom"><div><small>ONE-TIME FEE</small><strong id="selectionPrice">£0</strong></div><button class="selection-continue" type="button" onclick="continueWithSelection()">Continue securely <span>→</span></button></div>
+ <div class="selection-bottom"><div><small>ONE-TIME FEE</small><strong id="selectionPrice">£0</strong></div><div class="selection-actions"><button class="selection-remove" type="button" onclick="removeInstantSelection()">Remove account</button><button class="selection-continue" type="button" onclick="continueWithSelection()">Continue securely <span>→</span></button></div></div>
  <button class="selection-change" type="button" onclick="document.getElementById('accounts').scrollIntoView({behavior:'smooth',block:'start'})">Choose a different account</button>
 </section>
 <section class="how-panel reveal" id="how" aria-labelledby="howTitle">
@@ -495,6 +501,19 @@ function selectAccount(i){
  document.getElementById('selectionPrice').textContent='£'+selection.price.toLocaleString('en-GB');
  const panel=document.getElementById('selectionPanel');panel.hidden=false;
  requestAnimationFrame(()=>panel.scrollIntoView({behavior:'smooth',block:'center'}));
+}
+function removeInstantSelection(){
+ let selection=null;try{selection=JSON.parse(localStorage.getItem('lkSelectedAccount')||'null')}catch(e){}
+ if(selection&&selection.type==='Instant Funding'){
+  localStorage.removeItem('lkSelectedAccount');
+  const panel=document.getElementById('selectionPanel');
+  panel.hidden=true;
+  document.getElementById('selectionName').textContent='Account selected';
+  document.getElementById('selectionDescription').textContent='Review your account before continuing.';
+  document.getElementById('selectionPrice').textContent='£0';
+  const cards=document.getElementById('cards');
+  if(cards)cards.scrollIntoView({behavior:'smooth',block:'center'});
+ }
 }
 async function continueWithSelection(){
  let selection;try{selection=JSON.parse(localStorage.getItem('lkSelectedAccount')||'null')}catch(e){}
