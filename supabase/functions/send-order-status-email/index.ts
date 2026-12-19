@@ -17,8 +17,10 @@ Deno.serve(async (req) => {
 
   try {
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
-    const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
-    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    const publishableKeys = JSON.parse(Deno.env.get("SUPABASE_PUBLISHABLE_KEYS") || "{}") as Record<string, string>;
+    const secretKeys = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") || "{}") as Record<string, string>;
+    const anonKey = publishableKeys.default || Deno.env.get("SUPABASE_ANON_KEY");
+    const serviceKey = secretKeys.default || Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
     const gmailUser = Deno.env.get("GMAIL_USER");
     const gmailPassword = Deno.env.get("GMAIL_APP_PASSWORD");
     const emailFrom = Deno.env.get("EMAIL_FROM") || "LevarageKing <damianbroton386@gmail.com>";
@@ -36,7 +38,10 @@ Deno.serve(async (req) => {
 
     const adminClient = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false } });
     const { data: admin, error: adminError } = await adminClient.from("lk_admins").select("user_id").eq("user_id", userData.user.id).maybeSingle();
-    if (adminError || !admin) return new Response(JSON.stringify({ error: "Administrator access required." }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    if (adminError || !admin) {
+      console.error("Email function admin lookup failed:", adminError?.message || "Admin record missing.");
+      return new Response(JSON.stringify({ error: "Administrator access required." }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
 
     const body = await req.json();
     if (body?.event === "account_breached") {
