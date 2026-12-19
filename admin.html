@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#090711">
   <meta name="robots" content="noindex,nofollow">
   <title>LevarageKing · Admin workspace</title>
-  <link rel="stylesheet" href="admin.css?v=4">
+  <link rel="stylesheet" href="admin.css?v=5">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="lk-auth.js?v=1"></script>
 </head>
@@ -75,14 +75,14 @@
         </section>
 
         <section id="page-orders" class="page">
-          <div class="page-head"><div><h2>Customer orders</h2><p>Review payment details, change order status, and assign purchased accounts.</p></div><div class="toolbar"><input id="orderSearch" class="control search" type="search" placeholder="Search order, name, or email"><select id="orderStatusFilter" class="control"><option value="all">All statuses</option><option value="payment_submitted">Payment submitted</option><option value="pending_payment">Awaiting payment</option><option value="approved">Approved</option><option value="fulfilled">Fulfilled</option><option value="rejected">Rejected</option></select><select id="orderDateFilter" class="control"><option value="all">Any date</option><option value="1">Today</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option></select><button id="exportOrders" class="secondary" type="button">Export CSV</button></div></div>
+          <div class="page-head"><div><h2>Customer orders</h2><p>Review payment details, set one of three statuses, and assign purchased accounts.</p></div><div class="toolbar"><input id="orderSearch" class="control search" type="search" placeholder="Search order, name, or email"><select id="orderStatusFilter" class="control"><option value="all">All orders</option><option value="awaiting">Awaiting payment</option><option value="approved">Approved</option><option value="rejected">Rejected</option></select><select id="orderDateFilter" class="control"><option value="all">Any date</option><option value="1">Today</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option></select><button id="exportOrders" class="secondary" type="button">Export CSV</button></div></div>
           <div id="ordersSummary" class="muted" style="margin:0 0 10px;font-size:11px"></div>
           <div id="ordersList" class="orders-list"><div class="empty">Loading orders…</div></div>
           <div class="pagination"><span id="ordersPageLabel">—</span><div class="toolbar"><button id="ordersPrev" class="secondary" type="button">← Previous</button><button id="ordersNext" class="secondary" type="button">Next →</button></div></div>
         </section>
 
         <section id="page-accounts" class="page">
-          <div class="page-head"><div><h2>Trading accounts</h2><p>See assignments and current performance without opening every order.</p></div><div class="toolbar"><input id="accountSearch" class="control search" type="search" placeholder="Search client, order, or account"><select id="accountStatusFilter" class="control"><option value="all">All account statuses</option><option value="awaiting_assignment">Awaiting assignment</option><option value="active">Active</option><option value="paused">Paused</option><option value="breached">Breached</option><option value="completed">Completed</option></select></div></div>
+          <div class="page-head"><div><h2>Trading accounts</h2><p>See assignments and performance. Choose Quick edit on an account to change its balance, daily profit or loss, target, limits, and status.</p></div><div class="toolbar"><input id="accountSearch" class="control search" type="search" placeholder="Search client, order, or account"><select id="accountStatusFilter" class="control"><option value="all">All account statuses</option><option value="awaiting_assignment">Awaiting assignment</option><option value="active">Active</option><option value="paused">Paused</option><option value="breached">Breached</option><option value="completed">Completed</option></select></div></div>
           <div id="accountsList" class="data-table-wrap"><div class="empty">Loading trading accounts…</div></div>
         </section>
 
@@ -132,7 +132,7 @@
       <div class="account-edit-actions"><button id="cancelAccountEditor" class="secondary" type="button">Cancel</button><button id="saveAccountEditor" class="primary" type="submit">Save account</button></div>
     </form>
   </div>
-  <script src="admin.js?v=4" defer></script>
+  <script src="admin.js?v=5" defer></script>
 </body>
 </html>
 
