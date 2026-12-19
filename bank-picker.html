@@ -264,11 +264,11 @@ main.picker .back,main.picker .option{touch-action:manipulation!important;pointe
   const minShipX=edgeX,maxShipX=Math.max(edgeX,w-edgeX),minShipY=edgeY,maxShipY=Math.max(edgeY,h-edgeY);
   const targetX=minShipX+(maxShipX-minShipX)*(.5+.43*Math.sin(time*.17)+.055*Math.sin(time*.29));
   const targetY=minShipY+(maxShipY-minShipY)*(.5+.40*Math.sin(time*.135)+.055*Math.cos(time*.21));
-  if(impactFlight){
+  if(!mobileArcade&&impactFlight){
    const flight=impactFlight,dx=flight.x-shipX,dy=flight.y-shipY,distance=Math.hypot(dx,dy),step=Math.min(1,dt/115);
    shipVx=dx*.018;shipVy=dy*.018;shipX+=dx*step;shipY+=dy*step;
    if(distance<5||step>=1){shipX=flight.x;shipY=flight.y;shipVx=0;shipVy=0;showStreak(flight.multiplier,flight);impactFlight=null;holdAtImpact=true;holdX=flight.x;holdY=flight.y;holdUntil=now;}
-  }else if(holdAtImpact){
+  }else if(!mobileArcade&&holdAtImpact){
    const minX=Math.min(47,Math.max(20,w*.12)),maxX=Math.max(minX,w-Math.min(47,Math.max(20,w*.12)));
    const minY=Math.min(33,Math.max(20,h*.10)),maxY=Math.max(minY,h-Math.min(33,Math.max(20,h*.10)));
    holdX=Math.max(minX,Math.min(maxX,holdX));holdY=Math.max(minY,Math.min(maxY,holdY));
