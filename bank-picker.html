@@ -6,28 +6,25 @@
 <meta name="theme-color" content="#070811">
 <title>Choose your banking app | LevarageKing</title>
 <style>
-#liveCandles{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;opacity:.88;mix-blend-mode:screen}
-.ticker-ribbon{position:fixed;left:0;right:0;height:clamp(35px,5vw,54px);z-index:1;overflow:hidden;pointer-events:none;mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
+#realMarketChart{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:1;pointer-events:none;opacity:.76;filter:saturate(1.12)}
+@media(max-width:600px){#realMarketChart{opacity:.62}}
+.ticker-ribbon{position:fixed;left:0;right:0;z-index:2;height:clamp(35px,5vw,54px);z-index:1;overflow:hidden;pointer-events:none;mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
 .ticker-ribbon.top{top:8%}.ticker-ribbon.bottom{bottom:8%}
 .ticker-track{display:flex;align-items:center;gap:10px;width:max-content;height:100%;animation:tickerTravel 48s linear infinite}
 .ticker-ribbon.bottom .ticker-track{animation-duration:58s;animation-direction:reverse}
 .ticker-chip{display:flex;align-items:center;gap:9px;padding:7px 12px;border:1px solid #65d8ff55;border-radius:9px;background:linear-gradient(110deg,#071d2de8,#101326e8);box-shadow:0 0 16px #00aaff20;color:#d9f6ff;font:700 11px/1 ui-monospace,monospace;white-space:nowrap}
 .ticker-chip b{font-size:12px}.ticker-chip .positive{color:#5dffc0}.ticker-chip .negative{color:#ff789f}
 @keyframes tickerTravel{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-@media(max-width:600px){#liveCandles{opacity:.68}.ticker-ribbon.top{top:10%}.ticker-ribbon.bottom{bottom:10%}.ticker-chip{padding:6px 9px;font-size:9px;gap:6px}.ticker-chip b{font-size:10px}}
-@media(prefers-reduced-motion:reduce){#liveCandles{display:none}.ticker-track{animation:none}}
+.ticker-ribbon.top{top:10%}.ticker-ribbon.bottom{bottom:10%}.ticker-chip{padding:6px 9px;font-size:9px;gap:6px}.ticker-chip b{font-size:10px}}
+.ticker-track{animation:none}}
 
 
-/* Scrolling live-style candlestick chart */
-#liveChart{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;opacity:.72;mix-blend-mode:screen}
-@media(max-width:600px){#liveChart{opacity:.48}}
-@media(prefers-reduced-motion:reduce){#liveChart{display:none}}
 
 :root{color-scheme:dark;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 *{box-sizing:border-box}
 html,body{width:100%;height:100%;min-height:100%;margin:0;overflow:hidden;background:#05060c;color:#fff}
 body{position:fixed;inset:0;display:grid;place-items:center;overscroll-behavior:none;padding:max(14px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom))}
-.chart-bg{position:fixed;inset:-18%;pointer-events:none;opacity:1;transform:translate3d(calc(var(--mx,0)*-10px),calc(var(--my,0)*-8px),0);background:
+.chart-bg{position:fixed;inset:-18%;z-index:0;pointer-events:none;opacity:1;transform:translate3d(calc(var(--mx,0)*-10px),calc(var(--my,0)*-8px),0);background:
  radial-gradient(ellipse at 15% 18%,rgba(130,53,255,.32),transparent 30%),
  radial-gradient(ellipse at 84% 22%,rgba(0,198,255,.22),transparent 28%),
  radial-gradient(ellipse at 65% 88%,rgba(0,255,177,.13),transparent 30%),
@@ -46,7 +43,11 @@ body{position:fixed;inset:0;display:grid;place-items:center;overscroll-behavior:
 @keyframes lineDash{to{stroke-dashoffset:-420}}
 @keyframes pulse{from{opacity:.68}to{opacity:1}}
 @media(hover:hover){.option:hover{transform:translateY(-3px) scale(1.015)}}
-.picker{position:relative;z-index:2;width:min(100%,520px);padding:clamp(18px,3vw,26px);border:1px solid rgba(190,151,255,.7);border-radius:24px;background:radial-gradient(ellipse at 50% 0%,rgba(133,76,255,.2),transparent 55%),linear-gradient(150deg,rgba(27,22,40,.97),rgba(12,10,18,.97));box-shadow:0 24px 80px #000b,0 0 38px #8d55ff35}
+.picker{position:relative;z-index:5;justify-self:center;align-self:center;margin:auto;width:min(100%,520px);padding:clamp(18px,3vw,26px);border:1px solid rgba(190,151,255,.7);border-radius:24px;background:radial-gradient(ellipse at 50% 0%,rgba(133,76,255,.2),transparent 55%),linear-gradient(150deg,rgba(27,22,40,.97),rgba(12,10,18,.97));box-shadow:0 24px 80px #000b,0 0 38px #8d55ff35}
+@property --picker-angle{syntax:"<angle>";inherits:false;initial-value:0deg}
+.picker:before{content:"";position:absolute;inset:-2px;padding:2px;border-radius:26px;background:conic-gradient(from var(--picker-angle),transparent 0deg,#8d5cff 48deg,#28c7ff 105deg,#e64cff 175deg,#9bffca 245deg,transparent 315deg);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;pointer-events:none;z-index:-1;animation:pickerBorderTravel 7s linear infinite;filter:drop-shadow(0 0 8px #8d5cff88)}
+@keyframes pickerBorderTravel{to{--picker-angle:360deg}}
+.picker{border-color:transparent;box-shadow:0 24px 80px #000b,0 0 32px #8d55ff45,0 0 16px #28c7ff20}
 .head{display:flex;align-items:center;gap:14px;margin-bottom:12px}
 .back{flex:0 0 auto;min-height:38px;padding:0 13px;border:1px solid #72569a;border-radius:999px;background:#241b32;color:#f1e8ff;font-size:13px;font-weight:800;cursor:pointer}
 h1{font-size:clamp(20px,3vw,25px);line-height:1.16;letter-spacing:-.035em;margin:0}
@@ -62,7 +63,7 @@ h1{font-size:clamp(20px,3vw,25px);line-height:1.16;letter-spacing:-.035em;margin
 .note{font-size:10px;line-height:1.55;color:#9e93ad;margin:14px 0 0}
 @media(max-width:440px){.picker{padding:17px;border-radius:21px}.head{gap:10px}.back{min-height:36px;padding:0 11px}.intro{font-size:12px;margin-bottom:12px}.grid{gap:9px}.option{min-height:78px;padding:9px;gap:8px}.logo{width:39px;height:39px;flex-basis:39px;border-radius:10px}.name{font-size:11px}.action{font-size:9px}}
 @media(max-width:340px){.option{flex-direction:column;align-items:flex-start;min-height:90px}}
-@media(prefers-reduced-motion:reduce){.chart-bg,.chart-vignette,.option{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.chart-bg,.chart-vignette,.option,.picker:before{animation:none!important}}
 
 /* Animated market-data tunnel inspired by live trading heatmaps */
 .market-tunnel{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;perspective:900px;mask-image:linear-gradient(90deg,#000 0%,#000 34%,transparent 49%,transparent 51%,#000 66%,#000 100%)}
@@ -75,10 +76,11 @@ h1{font-size:clamp(20px,3vw,25px);line-height:1.16;letter-spacing:-.035em;margin
 </head>
 <body>
 <div class="chart-bg" aria-hidden="true"></div>
-<canvas id="liveCandles" aria-hidden="true"></canvas>
+<iframe id="realMarketChart" title="Live XAUUSD candlestick chart" loading="eager" allowtransparency="true" src="https://s.tradingview.com/widgetembed/?frameElementId=lk-real-chart&amp;symbol=OANDA%3AXAUUSD&amp;interval=15&amp;theme=dark&amp;style=1&amp;timezone=Etc%2FUTC&amp;locale=en&amp;hide_top_toolbar=1&amp;hide_side_toolbar=1&amp;allow_symbol_change=0&amp;hide_legend=1&amp;hide_volume=1&amp;save_image=0&amp;withdateranges=0&amp;details=0&amp;hotlist=0&amp;calendar=0&amp;show_popup_button=0&amp;isTransparent=true&amp;backgroundColor=%2305060c&amp;gridColor=%23101a2a" referrerpolicy="no-referrer"></iframe>
+
 <div class="ticker-ribbon top"><div class="ticker-track" id="tickerTop"></div></div>
 <div class="ticker-ribbon bottom"><div class="ticker-track" id="tickerBottom"></div></div>
-<canvas id="liveChart" aria-hidden="true"></canvas>
+
 
 <div class="market-core" aria-hidden="true"></div>
 <div class="chart-vignette" aria-hidden="true"></div>
@@ -101,15 +103,6 @@ h1{font-size:clamp(20px,3vw,25px);line-height:1.16;letter-spacing:-.035em;margin
  const reduced=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
  const tape=[['XAU','2,648.30','+0.42%'],['NAS','21,540.8','+0.31%'],['SPX','6,082.4','-0.12%'],['BTC','98,420','+1.08%'],['EUR','1.0428','-0.08%'],['DXY','106.42','+0.16%'],['OIL','70.84','-0.24%'],['VIX','14.82','-0.31%']];
  ['tickerTop','tickerBottom'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=tape.concat(tape,tape).map(d=>'<span class="ticker-chip"><span>'+d[0]+'</span><b>'+d[1]+'</b><span class="'+(d[2][0]==='+'?'positive':'negative')+'">'+d[2]+'</span></span>').join('');});
- const canvas=document.getElementById('liveCandles');
- if(canvas&&!reduced){
-  const ctx=canvas.getContext('2d');let w=0,h=0,dpr=1,items=[],last=performance.now(),elapsed=0;
-  function resize(){dpr=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);const n=Math.ceil(w/16)+3;if(!items.length){let p=100;for(let i=0;i<n;i++){const o=p,c=o+(Math.random()-.48)*3.2;items.push({o,c,hi:Math.max(o,c)+.7+Math.random()*2,lo:Math.min(o,c)-.7-Math.random()*2});p=c;}}while(items.length<n){const p=items.at(-1).c,o=p,c=o+(Math.random()-.48)*3.2;items.push({o,c,hi:Math.max(o,c)+.7+Math.random()*2,lo:Math.min(o,c)-.7-Math.random()*2});}if(items.length>n)items=items.slice(-n);}
-  function add(){const p=items.at(-1).c,o=p,c=o+(Math.random()-.48)*3.2;items.push({o,c,hi:Math.max(o,c)+.7+Math.random()*2,lo:Math.min(o,c)-.7-Math.random()*2});items.shift();}
-  resize();addEventListener('resize',resize,{passive:true});
-  function draw(now){elapsed+=Math.min(50,now-last);last=now;while(elapsed>=900){add();elapsed-=900;}const shift=elapsed/900*16,top=h*.13,bottom=h*.87,low=Math.min(...items.map(v=>v.lo)),high=Math.max(...items.map(v=>v.hi)),span=Math.max(1,high-low),y=v=>bottom-(v-low)/span*(bottom-top);ctx.clearRect(0,0,w,h);ctx.lineWidth=1;ctx.strokeStyle='rgba(155,190,220,.13)';for(let yy=top;yy<bottom;yy+=(bottom-top)/8){ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(w,yy);ctx.stroke();}for(let xx=-shift;xx<w;xx+=80){ctx.beginPath();ctx.moveTo(xx,top);ctx.lineTo(xx,bottom);ctx.stroke();}items.forEach((v,i)=>{const x=w-(items.length-i)*16-shift,col=v.c>=v.o?'#39f0b0':'#ff557f';ctx.strokeStyle=col;ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(x+4,y(v.hi));ctx.lineTo(x+4,y(v.lo));ctx.stroke();const a=y(v.o),b=y(v.c);ctx.fillStyle=col;ctx.shadowColor=col;ctx.shadowBlur=7;ctx.fillRect(x,Math.min(a,b),8,Math.max(3,Math.abs(a-b)));ctx.shadowBlur=0;});requestAnimationFrame(draw);}
-  requestAnimationFrame(draw);
- }
  const ua=navigator.userAgent||'',ios=/iPhone|iPad|iPod/i.test(ua),android=/Android/i.test(ua);
  document.querySelectorAll('.option').forEach(a=>a.href=ios?a.dataset.ios:android?a.dataset.android:a.dataset.ios);
  if(!reduced&&matchMedia('(hover:hover) and (pointer:fine)').matches)addEventListener('pointermove',e=>{document.documentElement.style.setProperty('--mx',((e.clientX/innerWidth-.5)*2).toFixed(3));document.documentElement.style.setProperty('--my',((e.clientY/innerHeight-.5)*2).toFixed(3));},{passive:true});
