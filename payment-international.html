@@ -61,13 +61,13 @@ main{padding:54px 0 78px}.eyebrow{display:flex;align-items:center;gap:9px;color:
 <script src="lk-auth.js?v=1"></script>
 <script src="lk-nav-auth.js?v=3" defer></script><div class="ambient a"></div><div class="ambient b"></div><header class="wrap nav lk-site-header"><a class="brand" href="./index.html"><span class="brand-mark">LK</span>LEVARAGE<span>KING</span></a><nav class="navright lk-main-nav" aria-label="Main navigation"><a href="./index.html">Home</a><a href="./accounts.html">Accounts</a><a href="./index.html#about">About</a><a href="./index.html#founder">Founder</a><a class="login" href="./login.html">Log In</a><a class="back-link" href="./index.html">Back</a></nav></header><main class="wrap"><div class="eyebrow"><i class="dot"></i> LEVARAGEKING SECURE CHECKOUT</div><h1 class="hero-title">International payment</h1><p class="lead">For customers sending GBP from outside the local transfer area.</p><section class="panel"><div id="orderSummary"></div><div class="status">INTERNATIONAL TRANSFER · GBP</div><h2 style="margin:18px 0 6px;font-size:21px">International bank transfer</h2><p class="muted small">Use these details for cross-border GBP transfers only. Your bank may charge transfer or intermediary fees.</p><div class="details"><div class="detail"><div><label>Beneficiary</label><strong>DAMIAN BROTON</strong></div><button class="copy" type="button" onclick='copyText("DAMIAN BROTON",this)'>Copy</button></div><div class="detail"><div><label>IBAN</label><strong>GB52 REVO 2301 6336 3973 71</strong></div><button class="copy" type="button" onclick='copyText("GB52 REVO 2301 6336 3973 71",this)'>Copy</button></div><div class="detail"><div><label>BIC / SWIFT code</label><strong>REVOGB21</strong></div><button class="copy" type="button" onclick='copyText("REVOGB21",this)'>Copy</button></div><div class="detail"><div><label>Bank address</label><strong>Revolut Ltd, 30 South Colonnade, E14 5HX, London, United Kingdom</strong></div><button class="copy" type="button" onclick='copyText("Revolut Ltd, 30 South Colonnade, E14 5HX, London, United Kingdom",this)'>Copy</button></div><div class="detail"><div><label>Correspondent BIC</label><strong>CHASGB2L</strong></div><button class="copy" type="button" onclick='copyText("CHASGB2L",this)'>Copy</button></div></div><div class="bank-actions">
  <div class="bank-actions-title">FAST &amp; SIMPLE CHECKOUT</div>
- <p class="bank-actions-sub">Copy your payment details once, then choose your banking app. No bank website links or manual copying one field at a time.</p>
- <div class="btnrow bank-action-row"><button class="btn primary-glow" type="button" onclick="copyAndChooseBankApp(this)">COPY DETAILS &amp; CHOOSE BANK</button></div>
- <p class="muted small bank-action-note" id="bankActionStatus" aria-live="polite">Your details will be copied before the bank picker opens.</p>
+ <p class="bank-actions-sub">Choose the banking app you want to use for your transfer. Copy each payment field separately using its own Copy button.</p>
+ <div class="btnrow bank-action-row"><button class="btn primary-glow" type="button" onclick="openBankPicker()">CHOOSE YOUR BANK</button></div>
+ <p class="muted small bank-action-note" id="bankActionStatus" aria-live="polite">Choose your bank to open its app listing.</p>
  </div><div class="bank-picker-backdrop" id="bankPickerBackdrop" role="presentation" aria-hidden="true">
  <section class="bank-picker" role="dialog" aria-modal="true" aria-labelledby="bankPickerTitle">
   <div class="bank-picker-head"><button class="bank-picker-close" type="button" aria-label="Back to payment details" onclick="closeBankPicker()">← <span>Back</span></button><h2 id="bankPickerTitle">Choose your banking app</h2></div>
-  <p class="bank-picker-copy">Your payment details have been copied. Select your bank below. If the app is installed, its store listing should offer an <b>Open</b> option; otherwise you can install it.</p>
+  <p class="bank-picker-copy">Select your bank below. If its app is already installed, use <b>Open</b> on the app listing; otherwise you can install it.</p>
   <div class="bank-picker-grid">
    <a class="bank-picker-option" data-bank-option="gib" data-ios="https://apps.apple.com/es/app/gibraltar-int-bank-ltd/id1590339424" data-android="https://play.google.com/store/apps/details?id=mobile.gibinternationalbank.com" href="https://apps.apple.com/es/app/gibraltar-int-bank-ltd/id1590339424" target="_blank" rel="noopener"><span class="bank-picker-icon">GIB</span><span><span class="bank-picker-name">Gibraltar International Bank</span><span class="bank-picker-action">Open app / install app →</span></span></a>
    <a class="bank-picker-option" data-bank-option="natwest" data-ios="https://apps.apple.com/es/app/natwest-international/id451464914" data-android="https://play.google.com/store/apps/details?id=com.rbs.mobile.android.natwestoffshore" href="https://apps.apple.com/es/app/natwest-international/id451464914" target="_blank" rel="noopener"><span class="bank-picker-icon">NW</span><span><span class="bank-picker-name">NatWest International</span><span class="bank-picker-action">Open app / install app →</span></span></a>
@@ -107,33 +107,20 @@ function openBankPicker(){
 }
 document.addEventListener('keydown',event=>{if(event.key==='Escape')closeBankPicker();});
 document.getElementById('bankPickerBackdrop')?.addEventListener('click',event=>{if(event.target.id==='bankPickerBackdrop')closeBankPicker();});
-async function copyAndChooseBankApp(button){
- const rows=[...document.querySelectorAll('.details .detail')].map(row=>{
-  const label=row.querySelector('label')?.textContent?.trim()||'';
-  const value=row.querySelector('strong')?.textContent?.trim()||'';
-  return label&&value?label+': '+value:'';
- }).filter(Boolean);
- const order=params();
- const lines=rows.length
-  ? [...rows,'Payment reference: '+(order.order||''),'Amount due: '+money(order.price)]
-  : ['LevarageKing Revolut QR payment','Amount due: '+money(order.price),'Order reference: '+(order.order||''),'Scan the Revolut QR code on the payment page and confirm the recipient before sending.'];
- const paymentText=lines.join('\n');
+function openBankPicker(){
+ const modal=document.getElementById('bankPickerBackdrop');
+ if(!modal)return;
+ bankPickerReturnFocus=document.querySelector('.bank-action-row button');
+ const ua=navigator.userAgent||'';
+ const ios=/iPhone|iPad|iPod/i.test(ua);
+ const android=/Android/i.test(ua);
+ modal.querySelectorAll('[data-bank-option]').forEach(link=>{
+  link.href=ios?link.dataset.ios:android?link.dataset.android:link.dataset.ios;
+ });
  const status=document.getElementById('bankActionStatus');
- let copied=false;
- try{await navigator.clipboard.writeText(paymentText);copied=true;}
- catch(e){
-  const t=document.createElement('textarea');t.value=paymentText;t.setAttribute('readonly','');
-  t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();
-  try{copied=document.execCommand('copy');}catch(_){copied=false;}t.remove();
- }
- if(!copied){
-  if(status)status.textContent='Copy was blocked by your browser. Please use the individual Copy buttons or select the details manually.';
-  alert('Your browser blocked copying. Please use the individual Copy buttons.');return;
- }
- button.textContent='DETAILS COPIED ✓';
- if(status)status.textContent='Payment details copied. Choose your bank below.';
- openBankPicker();
- setTimeout(()=>{button.textContent='COPY DETAILS & CHOOSE BANK';},2200);
+ if(status)status.textContent='Choose your bank below. Copy each payment field separately using the Copy buttons on this page.';
+ modal.classList.add('is-open');modal.setAttribute('aria-hidden','false');
+ const first=modal.querySelector('.bank-picker-close');if(first)first.focus();
 }
 
 async function savePending(method){
