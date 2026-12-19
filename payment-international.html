@@ -33,7 +33,10 @@ main{padding:54px 0 78px}.eyebrow{display:flex;align-items:center;gap:9px;color:
 .bank-action-row{margin:0}
 .bank-action-row .btn{width:100%;min-height:56px;font-size:13px;letter-spacing:.035em}
 .bank-action-note{font-size:11px;line-height:1.6;margin:12px 0 0;color:#a99dbb}
-.bank-picker-backdrop{position:fixed;inset:0;z-index:9998;display:none;align-items:flex-end;justify-content:center;padding:18px;background:rgba(4,3,9,.76);backdrop-filter:blur(10px)}
+.bank-picker-backdrop{position:fixed;inset:0;z-index:9998;display:none;align-items:center;justify-content:center;padding: max(14px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom));background:rgba(4,3,9,.76);backdrop-filter:blur(10px);overflow-y:auto;overscroll-behavior:contain}
+.bank-picker-backdrop.is-open{display:flex}
+.bank-picker{max-height:calc(100dvh - 28px);overflow-y:auto;overscroll-behavior:contain;margin:auto}
+@supports not (height:100dvh){.bank-picker{max-height:calc(100vh - 28px)}}
 .bank-picker-backdrop.is-open{display:flex}
 .bank-picker{width:min(100%,520px);padding:24px;border:1px solid rgba(190,151,255,.62);border-radius:24px;background:radial-gradient(ellipse at 50% 0%,rgba(133,76,255,.2),transparent 55%),linear-gradient(150deg,#1b1628,#0c0a12);box-shadow:0 24px 80px #000b,0 0 38px #8d55ff35;animation:bankPickerIn .22s ease-out}
 @keyframes bankPickerIn{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
@@ -49,7 +52,7 @@ main{padding:54px 0 78px}.eyebrow{display:flex;align-items:center;gap:9px;color:
 .bank-picker-action{display:block;color:#a995c7;font-size:10px;font-weight:650;margin-top:4px}
 .bank-picker-foot{font-size:10px;color:#8f849f;line-height:1.55;margin:15px 0 0}
 @media(min-width:700px){.bank-picker-backdrop{align-items:center}.bank-picker{border-radius:24px}}
-@media(max-width:420px){.bank-actions{padding:18px}.bank-picker{padding:19px}.bank-picker-grid{grid-template-columns:1fr}.bank-picker-option{min-height:62px}}
+@media(max-width:420px){.bank-actions{padding:18px}.bank-picker{padding:17px;width:100%;max-height:calc(100dvh - 24px)}.bank-picker h2{font-size:20px}.bank-picker-copy{margin:6px 0 12px}.bank-picker-grid{grid-template-columns:1fr;gap:8px}.bank-picker-option{min-height:54px;padding:9px 11px}.bank-picker-foot{margin-top:10px}}
 @media(prefers-reduced-motion:reduce){.bank-picker{animation:none}}
 
 </style><link rel="stylesheet" href="lk-effects.css?v=53">
