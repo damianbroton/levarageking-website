@@ -184,6 +184,7 @@ async function renderTradingAccounts(user){
  };
  target.innerHTML=accounts.map(a=>{
   const active=a.account_status==="active";
+  const breached=a.account_status==="breached";
   const complete=a.account_status==="completed";
   const starting=Number(a.starting_balance||0);
   const balance=Number(a.current_balance||0);
@@ -194,13 +195,15 @@ async function renderTradingAccounts(user){
   const reached=a.challenge_pass_status==="target_reached";
   const targetAmount=ruleTarget(starting,a.profit_target_text);
   const progress=targetAmount>0?Math.max(0,Math.min(100,total/targetAmount*100)):0;
-  const stage=instant?"INSTANT FUNDING":passed?"CHALLENGE PASSED":reached?"TARGET REACHED · CONFIRMATION PENDING":"1-STEP CHALLENGE";
-  const stageInfo=instant
+  const stage=breached?"ACCOUNT BREACHED":instant?"INSTANT FUNDING":passed?"CHALLENGE PASSED":reached?"TARGET REACHED · CONFIRMATION PENDING":"1-STEP CHALLENGE";
+  const stageInfo=breached
+   ? '<div class="payout-note breach-note"><strong>Trading access disabled</strong>This account is closed to trading. Reason: '+escapeOrder(a.breach_reason||"Please contact support for more information.")+'</div>'
+   : instant
    ? '<div class="payout-note"><strong>How payouts work</strong>50/50 profit split. Payouts are processed every two weeks when eligible.</div>'
    : passed
     ? '<div class="payout-note"><strong>Challenge passed</strong>Your prop firm pass is confirmed. Your Instant Funding account is shown here.</div>'
     : '<div class="challenge-progress"><div class="challenge-progress-head"><span>'+ (reached?'Profit target reached':'Progress toward profit target') +'</span><strong>'+money(Math.max(0,total))+' / '+money(targetAmount)+'</strong></div><div class="challenge-progress-track" role="progressbar" aria-valuenow="'+Math.round(progress)+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+progress+'%"></i></div><div style="margin-top:7px">'+(reached?'Your target is reached. The team is waiting for prop-firm confirmation. Your Instant Funding account will appear here after it is confirmed.':'Profit target: '+escapeOrder(a.profit_target_text||"Not set"))+'</div></div>';
-  return '<div class="account-live"><div class="account-heading"><div><span class="account-stage">'+stage+'</span><h3>'+escapeOrder(a.client_name||user.user_metadata?.full_name||user.user_metadata?.name||"Client")+'</h3><div class="account-meta">'+escapeOrder(a.account_type||"Trading account")+' · '+escapeOrder(a.account_size||"")+' · Account '+Number(a.account_number_in_order||1)+'</div></div><span class="account-state '+(active?"active":"inactive")+'">● '+(active?'ACTIVE':complete?'COMPLETED':'INACTIVE')+'</span></div><div class="account-stats"><div class="account-stat"><small>STARTING BALANCE</small><b>'+money(a.starting_balance)+'</b></div><div class="account-stat"><small>CURRENT BALANCE</small><b>'+money(a.current_balance)+'</b></div><div class="account-stat"><small>TOTAL PROFIT / LOSS</small><b class="'+(total>=0?"positive":"negative")+'">'+(total>0?"+":"")+money(total)+'</b></div><div class="account-stat"><small>TODAY\'S PROFIT / LOSS</small><b class="'+(day>=0?"positive":"negative")+'">'+(day>0?"+":"")+money(day)+'</b></div></div>'+stageInfo+'<div class="account-objectives"><b>ACCOUNT RULES</b><br>Profit target: '+escapeOrder(a.profit_target_text||"Not set")+'<br>Daily loss limit: '+escapeOrder(a.daily_loss_limit_text||"Not set")+'<br>Maximum loss: '+escapeOrder(a.max_loss_limit_text||"Not set")+'</div></div>';
+  return '<div class="account-live"><div class="account-heading"><div><span class="account-stage">'+stage+'</span><h3>'+escapeOrder(a.client_name||user.user_metadata?.full_name||user.user_metadata?.name||"Client")+'</h3><div class="account-meta">'+escapeOrder(a.account_type||"Trading account")+' · '+escapeOrder(a.account_size||"")+' · Account '+Number(a.account_number_in_order||1)+'</div></div><span class="account-state '+(active?"active":"inactive")+'">● '+(active?'ACTIVE':breached?'BREACHED':complete?'COMPLETED':'INACTIVE')+'</span></div><div class="account-stats"><div class="account-stat"><small>STARTING BALANCE</small><b>'+money(a.starting_balance)+'</b></div><div class="account-stat"><small>CURRENT BALANCE</small><b>'+money(a.current_balance)+'</b></div><div class="account-stat"><small>TOTAL PROFIT / LOSS</small><b class="'+(total>=0?"positive":"negative")+'">'+(total>0?"+":"")+money(total)+'</b></div><div class="account-stat"><small>TODAY\'S PROFIT / LOSS</small><b class="'+(day>=0?"positive":"negative")+'">'+(day>0?"+":"")+money(day)+'</b></div></div>'+stageInfo+'<div class="account-objectives"><b>ACCOUNT RULES</b><br>Profit target: '+escapeOrder(a.profit_target_text||"Not set")+'<br>Daily loss limit: '+escapeOrder(a.daily_loss_limit_text||"Not set")+'<br>Maximum loss: '+escapeOrder(a.max_loss_limit_text||"Not set")+'</div></div>';
  }).join("");
 }
 function escapeOrder(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
