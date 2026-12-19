@@ -9,7 +9,9 @@ alter table public.lk_trading_accounts
   add column if not exists instant_funding_account_id uuid references public.lk_trading_accounts(id) on delete set null,
   add column if not exists instant_funding_approved_at timestamptz,
   add column if not exists instant_funding_approved_by uuid references auth.users(id) on delete set null,
-  add column if not exists challenge_source_account_id uuid references public.lk_trading_accounts(id) on delete set null;
+  add column if not exists challenge_source_account_id uuid references public.lk_trading_accounts(id) on delete set null,
+  add column if not exists breach_reason text,
+  add column if not exists breach_notice_id uuid;
 
 update public.lk_trading_accounts
 set daily_profit_date = (daily_updated_at at time zone current_setting('TIMEZONE'))::date
@@ -63,7 +65,7 @@ begin
   if auth.uid() is null or not public.lk_is_admin() then
     raise exception 'Administrator access required.' using errcode = '42501';
   end if;
-  if p_account_status not in ('awaiting_assignment','active','paused','breached','completed') then
+  if p_account_status not in ('awaiting_assignment','active','paused','completed') then
     raise exception 'Choose a valid trading account status.';
   end if;
   select * into v_order from public.lk_orders where id = p_order_id;
@@ -116,12 +118,15 @@ begin
 end;
 $$;
 
+drop function if exists public.lk_admin_update_account_performance(uuid,text,text,numeric,boolean);
+
 create or replace function public.lk_admin_update_account_performance(
   p_account_id uuid,
   p_client_name text,
   p_account_status text,
   p_daily_profit_loss numeric,
-  p_apply_daily_profit_loss boolean
+  p_apply_daily_profit_loss boolean,
+  p_breach_reason text
 ) returns void
 language plpgsql
 security definer
@@ -140,6 +145,9 @@ begin
   end if;
   if p_account_status not in ('awaiting_assignment','active','paused','breached','completed') then
     raise exception 'Choose a valid trading account status.';
+  end if;
+  if p_account_status = 'breached' and nullif(btrim(p_breach_reason), '') is null then
+    raise exception 'Add a clear breach reason for the customer before saving this status.';
   end if;
   if p_apply_daily_profit_loss and p_daily_profit_loss is null then
     raise exception 'Enter today’s net profit or loss.';
@@ -174,6 +182,12 @@ begin
   update public.lk_trading_accounts set
     client_name = coalesce(nullif(btrim(p_client_name),''), v_account.client_name),
     account_status = p_account_status,
+    breach_reason = case when p_account_status = 'breached' then nullif(btrim(p_breach_reason), '') else v_account.breach_reason end,
+    breach_notice_id = case
+      when p_account_status <> 'breached' then null
+      when v_account.account_status = 'breached' then coalesce(v_account.breach_notice_id, gen_random_uuid())
+      else gen_random_uuid()
+    end,
     current_balance = v_new_balance,
     daily_profit_loss = case when p_apply_daily_profit_loss then p_daily_profit_loss else v_account.daily_profit_loss end,
     daily_profit_date = case when p_apply_daily_profit_loss then current_date else v_account.daily_profit_date end,
@@ -259,10 +273,10 @@ end;
 $$;
 
 revoke all on function public.lk_admin_save_trading_account(uuid,uuid,integer,text,text) from public, anon;
-revoke all on function public.lk_admin_update_account_performance(uuid,text,text,numeric,boolean) from public, anon;
+revoke all on function public.lk_admin_update_account_performance(uuid,text,text,numeric,boolean,text) from public, anon;
 revoke all on function public.lk_admin_confirm_challenge_pass(uuid) from public, anon;
 grant execute on function public.lk_admin_save_trading_account(uuid,uuid,integer,text,text) to authenticated;
-grant execute on function public.lk_admin_update_account_performance(uuid,text,text,numeric,boolean) to authenticated;
+grant execute on function public.lk_admin_update_account_performance(uuid,text,text,numeric,boolean,text) to authenticated;
 grant execute on function public.lk_admin_confirm_challenge_pass(uuid) to authenticated;
 
 -- Account fields are only editable through the admin-only routines above.
