@@ -281,6 +281,17 @@ main.picker .back,main.picker .option{touch-action:manipulation!important;pointe
    shipX=holdX+Math.sin(hoverTime*2.4)*rangeX+Math.sin(hoverTime*.85)*rangeX*.28;
    shipY=holdY+Math.cos(hoverTime*1.9)*rangeY+Math.sin(hoverTime*2.7)*rangeY*.28;
    shipVx=0;shipVy=0;
+  }else if(mobileArcade&&!aiming){
+   // Phone: keep the saucer in the clear strip above the panel.
+   // A single smooth roaming lane avoids the panel-edge collision loop.
+   const mobileTargetX=44+(w-88)*(.5+.43*Math.sin(time*.19));
+   const mobileTargetY=Math.max(30,panel.top-48+Math.sin(time*.48)*4);
+   const blend=Math.min(1,dt*.00115);
+   const nextX=shipX+(mobileTargetX-shipX)*blend;
+   const nextY=shipY+(mobileTargetY-shipY)*blend;
+   shipVx=(nextX-shipX)/Math.max(dt,1);
+   shipVy=(nextY-shipY)/Math.max(dt,1);
+   shipX=nextX;shipY=nextY;
   }else if(!aiming){
    const ax=(roamingTarget.x-shipX)*.0000042,ay=(roamingTarget.y-shipY)*.0000042;
    shipVx=(shipVx+ax*dt)*.989;shipVy=(shipVy+ay*dt)*.989;
