@@ -182,6 +182,15 @@
     queue.innerHTML = pending.length ? pending.slice(0, 6).map((o) =>
       '<button class="queue-row" type="button" data-open-order="' + esc(o.id) + '"><span><strong>' + esc(o.order_number) + ' · ' + esc(o.customer_name) + '</strong><small>' + esc(o.customer_email) + ' · ' + dateTime(o.created_at) + '</small></span><span>' + statusPill(o.status) + '</span></button>'
     ).join("") : '<div class="empty">No orders need payment review right now.</div>';
+    const recentPurchases = $("overviewPurchases");
+    const latestPurchases = [...orders].sort((a, b) => new Date(b.created_at) - new Date(a.created_at)).slice(0, 8);
+    recentPurchases.innerHTML = latestPurchases.length ? latestPurchases.map((o) => {
+      const items = (o.lk_order_items || []).map((item) => {
+        const quantity = Math.max(1, Number(item.quantity || 1));
+        return quantity + " × " + (item.account_size || "Account") + (item.account_type ? " " + item.account_type : "");
+      }).join(" · ") || "Account details unavailable";
+      return '<button class="queue-row purchase-row" type="button" data-open-order="' + esc(o.id) + '"><span><strong>' + esc(o.customer_name || "Customer name not provided") + '</strong><small>' + esc(o.customer_email || "No email recorded") + '</small><small>' + esc(o.order_number || "Order") + ' · ' + esc(items) + ' · ' + dateTime(o.created_at) + '</small></span><span class="purchase-meta"><strong>' + money(o.total_gbp) + '</strong>' + statusPill(o.status) + '<small>View order →</small></span></button>';
+    }).join("") : '<div class="empty">No customer purchases yet.</div>';
     const activity = $("overviewActivity");
     activity.innerHTML = state.activity.length ? state.activity.slice(0, 5).map((a) =>
       '<div class="queue-row"><span><strong>' + esc(a.summary) + '</strong><small>' + esc(a.actor_email || "System") + ' · ' + dateTime(a.created_at) + '</small></span>' + statusPill(a.action) + '</div>'
