@@ -131,7 +131,7 @@ main.picker .back,main.picker .option{touch-action:manipulation!important;pointe
 .comet-toast{position:fixed;z-index:14;left:50%;top:calc(50% + 190px);transform:translateX(-50%);max-width:calc(100vw - 32px);padding:10px 16px;border:1px solid #66dfff99;border-radius:999px;background:rgba(12,13,30,.94);color:#eafaff;font:700 11px/1.35 ui-sans-serif,system-ui;text-align:center;box-shadow:0 0 22px #8e5cff66;pointer-events:none;animation:toastPop 2.2s ease forwards;white-space:nowrap}
 @keyframes toastPop{0%{opacity:0;translate:0 8px}12%,78%{opacity:1;translate:0 0}100%{opacity:0;translate:0 -8px}}
 @media(max-width:600px){.trade-comet{width:66px}.comet-toast{top:auto;bottom:calc(50% - 225px);font-size:10px}}
-@media(prefers-reduced-motion:reduce){.comet-layer{display:none}}
+@media(prefers-reduced-motion:reduce){.comet-layer{display:block!important;visibility:visible!important;opacity:1!important}.comet-layer .trade-comet,.comet-layer .gold-comet,.comet-layer .gold-comet-flash{animation:none!important}}
 
 
 .comet-tail{width:102px}.comet-flare{left:80px}.comet-candle{left:91px}.comet-toast{top:auto;bottom:calc(50% - 225px);font-size:10px}}
