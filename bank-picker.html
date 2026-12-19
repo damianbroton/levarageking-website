@@ -5,7 +5,18 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070811">
 <title>Choose your banking app | LevarageKing</title>
-<style>\n
+<style>
+#liveCandles{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;opacity:.62;mix-blend-mode:screen}
+.ticker-ribbon{position:fixed;left:0;right:0;height:clamp(35px,5vw,54px);z-index:1;overflow:hidden;pointer-events:none;mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
+.ticker-ribbon.top{top:8%}.ticker-ribbon.bottom{bottom:8%}
+.ticker-track{display:flex;align-items:center;gap:10px;width:max-content;height:100%;animation:tickerTravel 48s linear infinite}
+.ticker-ribbon.bottom .ticker-track{animation-duration:58s;animation-direction:reverse}
+.ticker-chip{display:flex;align-items:center;gap:9px;padding:7px 12px;border:1px solid #65d8ff55;border-radius:9px;background:linear-gradient(110deg,#071d2de8,#101326e8);box-shadow:0 0 16px #00aaff20;color:#d9f6ff;font:700 11px/1 ui-monospace,monospace;white-space:nowrap}
+.ticker-chip b{font-size:12px}.ticker-chip .positive{color:#5dffc0}.ticker-chip .negative{color:#ff789f}
+@keyframes tickerTravel{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media(max-width:600px){#liveCandles{opacity:.42}.ticker-ribbon.top{top:10%}.ticker-ribbon.bottom{bottom:10%}.ticker-chip{padding:6px 9px;font-size:9px;gap:6px}.ticker-chip b{font-size:10px}}
+@media(prefers-reduced-motion:reduce){#liveCandles{display:none}.ticker-track{animation:none}}
+\n
 /* Scrolling live-style candlestick chart */
 #liveChart{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;opacity:.72;mix-blend-mode:screen}
 @media(max-width:600px){#liveChart{opacity:.48}}
@@ -77,13 +88,12 @@ h1{font-size:clamp(20px,3vw,25px);line-height:1.16;letter-spacing:-.035em;margin
 </head>
 <body>
 <div class="chart-bg" aria-hidden="true"></div>
+<canvas id="liveCandles" aria-hidden="true"></canvas>
+<div class="ticker-ribbon top"><div class="ticker-track" id="tickerTop"></div></div>
+<div class="ticker-ribbon bottom"><div class="ticker-track" id="tickerBottom"></div></div>
 <canvas id="liveChart" aria-hidden="true"></canvas>\n<div class="market-tunnel" id="marketTunnel" aria-hidden="true"></div>
 <div class="market-core" aria-hidden="true"></div>
-<svg class="market-line" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true">
- <defs><linearGradient id="marketGradient" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9b5cff"/><stop offset=".35" stop-color="#25d7ff"/><stop offset=".7" stop-color="#43f0b3"/><stop offset="1" stop-color="#ff5c9a"/></linearGradient></defs>
- <path class="line-glow" d="M-20 620 L110 590 175 615 250 520 320 545 390 430 470 468 545 385 625 410 710 290 790 335 870 255 945 290 1030 190 1110 230 1190 135 1260 180 1350 95 1470 125"/>
- <path d="M-20 620 L110 590 175 615 250 520 320 545 390 430 470 468 545 385 625 410 710 290 790 335 870 255 945 290 1030 190 1110 230 1190 135 1260 180 1350 95 1470 125"/>
-</svg><div class="chart-vignette" aria-hidden="true"></div>
+<div class="chart-vignette" aria-hidden="true"></div>
 <main class="picker" role="main" aria-labelledby="title">
  <div class="head"><button class="back" type="button" id="backButton">← Back</button><h1 id="title">Choose your banking app</h1></div>
  <p class="intro">Select your bank below. If its app is already installed, use <b>Open</b> on the app listing; otherwise you can install it.</p>
@@ -150,7 +160,53 @@ h1{font-size:clamp(20px,3vw,25px);line-height:1.16;letter-spacing:-.035em;margin
   };
   requestAnimationFrame(draw);
  }
-\n const tunnel=document.getElementById('marketTunnel');
+\n
+ // Background market tape: slow horizontal movement, independent of the menu.
+ const tapeData=[['XAU','2,648.30','+0.42%'],['NAS','21,540.8','+0.31%'],['SPX','6,082.4','-0.12%'],['BTC','98,420','+1.08%'],['EUR','1.0428','-0.08%'],['DXY','106.42','+0.16%'],['OIL','70.84','-0.24%'],['VIX','14.82','-0.31%']];
+ ['tickerTop','tickerBottom'].forEach((id,idx)=>{
+  const el=document.getElementById(id);if(!el)return;
+  const items=tapeData.concat(tapeData);
+  el.innerHTML=items.map((d,i)=>'<span class="ticker-chip"><span>'+d[0]+'</span><b>'+d[1]+'</b><span class="'+(d[2][0]==='+'?'positive':'negative')+'">'+d[2]+'</span></span>').join('');
+ });
+ // Proper OHLC candlesticks with bodies and wicks, continuously scrolling left.
+ const candleCanvas=document.getElementById('liveCandles');
+ if(candleCanvas && !(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)){
+  const g=candleCanvas.getContext('2d');let cw=0,ch=0,ratio=1,series=[],lastFrame=performance.now(),elapsed=0;
+  const resizeCandles=()=>{
+   ratio=Math.min(window.devicePixelRatio||1,2);cw=innerWidth;ch=innerHeight;
+   candleCanvas.width=Math.round(cw*ratio);candleCanvas.height=Math.round(ch*ratio);
+   g.setTransform(ratio,0,0,ratio,0,0);
+   const count=Math.ceil(cw/14)+5;
+   if(!series.length){let p=100;for(let i=0;i<count;i++){const o=p,c=o+(Math.random()-.49)*2.1;series.push({o,c,h:Math.max(o,c)+Math.random()*1.5,l:Math.min(o,c)-Math.random()*1.5});p=c;}}
+   else if(series.length<count){while(series.length<count){const p=series[series.length-1].c,o=p,c=o+(Math.random()-.49)*2.1;series.push({o,c,h:Math.max(o,c)+Math.random()*1.5,l:Math.min(o,c)-Math.random()*1.5});}}
+   else if(series.length>count)series=series.slice(-count);
+  };
+  resizeCandles();addEventListener('resize',resizeCandles,{passive:true});
+  const addCandle=()=>{const p=series[series.length-1].c,o=p,c=o+(Math.random()-.49)*2.2;series.push({o,c,h:Math.max(o,c)+Math.random()*1.5,l:Math.min(o,c)-Math.random()*1.5});series.shift();};
+  const paint=now=>{
+   const delta=Math.min(60,now-lastFrame);lastFrame=now;elapsed+=delta;
+   while(elapsed>=650){addCandle();elapsed-=650;}
+   const slide=elapsed/650*14,top=ch*.17,bottom=ch*.83;
+   const lo=Math.min(...series.map(x=>x.l)),hi=Math.max(...series.map(x=>x.h)),span=Math.max(1,hi-lo);
+   const yy=v=>bottom-(v-lo)/span*(bottom-top);
+   g.clearRect(0,0,cw,ch);
+   g.lineWidth=1;g.strokeStyle='rgba(128,177,218,.10)';
+   for(let y=top;y<bottom;y+=(bottom-top)/7){g.beginPath();g.moveTo(0,y);g.lineTo(cw,y);g.stroke();}
+   for(let x=-slide;x<cw;x+=70){g.beginPath();g.moveTo(x,top);g.lineTo(x,bottom);g.stroke();}
+   series.forEach((v,i)=>{
+    const x=cw-(series.length-i)*14-slide,up=v.c>=v.o;
+    const color=up?'rgba(42,238,174,.9)':'rgba(255,73,125,.9)';
+    g.strokeStyle=color;g.lineWidth=1.35;g.beginPath();g.moveTo(x+3.5,yy(v.h));g.lineTo(x+3.5,yy(v.l));g.stroke();
+    g.fillStyle=color;g.shadowColor=color;g.shadowBlur=5;
+    const y=Math.min(yy(v.o),yy(v.c)),height=Math.max(2,Math.abs(yy(v.o)-yy(v.c)));
+    g.fillRect(x,y,7,height);g.shadowBlur=0;
+   });
+   requestAnimationFrame(paint);
+  };
+  requestAnimationFrame(paint);
+ }
+
+ const tunnel=document.getElementById('marketTunnel');
  if(tunnel){
   const tickers=['XAU','NAS','SPX','EUR','BTC','GBP','DXY','OIL','VIX','DJI','ETH','US10'];
   const makeWall=(side)=>{
