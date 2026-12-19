@@ -129,7 +129,7 @@ main.picker .back,main.picker .option{touch-action:manipulation!important;pointe
 
 
 /* Playful alien trading arcade: roaming saucer, floating candle targets and laser effects. */
-.comet-layer{position:fixed;inset:0;z-index:8;overflow:hidden;pointer-events:none}
+.comet-layer{position:fixed;inset:0;z-index:11;overflow:hidden;pointer-events:none}
 .alien-ship{position:absolute;width:88px;height:58px;border:0;padding:0;background:transparent;pointer-events:auto;cursor:pointer;touch-action:manipulation;filter:drop-shadow(0 0 8px #56eaff) drop-shadow(0 0 16px #8b5cff66);transform-origin:50% 50%;z-index:2;-webkit-tap-highlight-color:transparent;transition:filter .2s ease;}
 .ship-disc{position:absolute;left:5px;bottom:5px;width:78px;height:29px;border-radius:50%;background:linear-gradient(180deg,#e1ffff 0%,#8bdfff 13%,#4d7fae 38%,#25385f 70%,#11162d 100%);border:1px solid #a7f6ff;box-shadow:inset 0 -5px 8px #080d28,inset 0 3px 5px #fff9,0 0 12px #42dfff99,0 0 25px #8a5cff55}
 .ship-dome{position:absolute;left:25px;top:0;width:40px;height:32px;border-radius:55% 55% 40% 40%;background:radial-gradient(ellipse at 34% 18%,#fff 0 5%,#baffff 12%,#8cecff 25%,#4c75b7 60%,#24294e 100%);border:1px solid #c5faff;box-shadow:inset 0 2px 5px #fff9,0 0 12px #66dfff99;overflow:hidden}
@@ -138,7 +138,7 @@ main.picker .back,main.picker .option{touch-action:manipulation!important;pointe
 .ship-light.l1{left:17px}.ship-light.l2{right:17px;animation-delay:.25s}
 .ship-engine{position:absolute;left:33px;bottom:-2px;width:16px;height:13px;border-radius:50%;background:radial-gradient(ellipse,#fff,#49dfff 30%,#925cff 70%,transparent);filter:blur(2px);animation:enginePulse .22s ease-in-out infinite alternate}
 @keyframes shipBlink{to{opacity:.25;transform:scale(.6)}}@keyframes enginePulse{to{transform:scaleY(1.7);opacity:.6}}
-.candle-target{position:absolute;width:20px;height:60px;pointer-events:auto;cursor:pointer;touch-action:manipulation;z-index:1;filter:drop-shadow(0 0 6px currentColor);animation:targetBob 2.8s ease-in-out infinite alternate}
+.candle-target{position:absolute;width:20px;height:60px;pointer-events:none;cursor:default;touch-action:manipulation;z-index:1;filter:drop-shadow(0 0 6px currentColor);animation:targetBob 2.8s ease-in-out infinite alternate}
 .candle-target:before{content:"";position:absolute;left:9px;top:0;width:2px;height:60px;background:currentColor;box-shadow:0 0 5px currentColor}
 .candle-body{position:absolute;left:3px;top:17px;width:14px;height:27px;border-radius:2px;background:linear-gradient(90deg,currentColor,#fff9,currentColor);box-shadow:0 0 10px currentColor}
 .candle-target.bear{color:#ff5684}.candle-target.bull{color:#45f3b3}
@@ -146,7 +146,7 @@ main.picker .back,main.picker .option{touch-action:manipulation!important;pointe
 .laser-shot{position:absolute;height:3px;border-radius:9px;background:linear-gradient(90deg,#fff,#70f5ff,#a45cff);box-shadow:0 0 8px 3px #66eaff;transform-origin:left center;pointer-events:none;z-index:3}
 .hit-burst{position:absolute;width:10px;height:10px;border-radius:50%;background:#fff;box-shadow:0 0 14px 7px #64eaff,0 0 28px 12px #a45cff;pointer-events:none;z-index:4;animation:hitPop .65s ease-out forwards}
 @keyframes hitPop{to{transform:scale(8);opacity:0}}
-.arcade-score{position:fixed;right:16px;top:calc(env(safe-area-inset-top) + 16px);z-index:8;display:flex;align-items:center;gap:9px;padding:8px 12px;border:1px solid #5de7ff55;border-radius:12px;background:linear-gradient(145deg,#101a2deF,#090d1bdF);color:#c8f7ff;font:800 9px/1 ui-monospace,monospace;letter-spacing:.1em;box-shadow:0 7px 24px #0008,0 0 14px #48dfff20;pointer-events:none;backdrop-filter:blur(8px)}
+.arcade-score{position:fixed;right:16px;top:calc(env(safe-area-inset-top) + 16px);z-index:12;display:flex;align-items:center;gap:9px;padding:8px 12px;border:1px solid #5de7ff55;border-radius:12px;background:linear-gradient(145deg,#101a2deF,#090d1bdF);color:#c8f7ff;font:800 9px/1 ui-monospace,monospace;letter-spacing:.1em;box-shadow:0 7px 24px #0008,0 0 14px #48dfff20;pointer-events:none;backdrop-filter:blur(8px)}
 .arcade-score .score-caption{color:#8ba8bd;font-size:8px;letter-spacing:.12em}.arcade-score strong{display:inline-grid;place-items:center;min-width:34px;padding:6px 7px;border-radius:7px;background:#071321;border:1px solid #4ddcff55;color:#fff;font-size:14px;letter-spacing:.08em;text-shadow:0 0 9px #55dfff; font-variant-numeric:tabular-nums}
 @media(max-width:600px){.alien-ship{transform:scale(.9);transform-origin:center}.candle-target{transform:scale(.82);transform-origin:center}.arcade-score{right:9px;top:calc(env(safe-area-inset-top) + 9px);font-size:9px;padding:6px 8px}}
 @media(prefers-reduced-motion:reduce){.alien-ship,.candle-target,.ship-light,.ship-engine{animation:none!important}}
@@ -203,7 +203,7 @@ main.picker .back,main.picker .option{touch-action:manipulation!important;pointe
  function makeTarget(){
   const el=document.createElement('button');el.type='button';el.className='candle-target '+(Math.random()>.5?'bull':'bear');el.setAttribute('aria-label','Floating candlestick target');
   el.innerHTML='<span class="candle-body"></span>';layer.appendChild(el);
-  const width=18+Math.random()*12,height=62+Math.random()*34,bodyWidth=width*(.58+Math.random()*.12),bodyHeight=19+Math.random()*24,bodyTop=12+Math.random()*((height-bodyHeight)-18),wick=height*(.82+Math.random()*.18);const t={el,x:innerWidth*(.13+Math.random()*.74),y:innerHeight*(.12+Math.random()*.76),vx:(Math.random()-.5)*.34,vy:(Math.random()-.5)*.28,phase:Math.random()*6,driftX:3+Math.random()*8,driftY:3+Math.random()*7,speed:.00035+Math.random()*.00045,width,height,bodyWidth,bodyHeight,bodyTop,wick};targets.push(t);
+  const width=18+Math.random()*12,height=62+Math.random()*34,bodyWidth=width*(.58+Math.random()*.12),bodyHeight=19+Math.random()*24,bodyTop=12+Math.random()*((height-bodyHeight)-18),wick=height*(.82+Math.random()*.18);const t={el,x:innerWidth*(.13+Math.random()*.74),y:innerHeight*(.12+Math.random()*.76),vx:(Math.random()-.5)*.13,vy:(Math.random()-.5)*.11,phase:Math.random()*6,driftX:2+Math.random()*4,driftY:2+Math.random()*4,speed:.00016+Math.random()*.00018,width,height,bodyWidth,bodyHeight,bodyTop,wick};targets.push(t);
  }
  for(let i=0;i<5;i++)makeTarget();
  const ship=document.createElement('button');ship.type='button';ship.className='alien-ship';ship.setAttribute('aria-label','Hold and drag to aim, release to fire');ship.innerHTML='<span class="ship-dome"><i class="alien-eyes"></i></span><span class="ship-disc"></span><i class="ship-light l1"></i><i class="ship-light l2"></i><i class="ship-engine"></i>';layer.appendChild(ship);
@@ -228,12 +228,12 @@ main.picker .back,main.picker .option{touch-action:manipulation!important;pointe
  ship.addEventListener('keyup',e=>{if(aiming&&(e.key===' '||e.key==='Enter')){fire();aiming=false;reticle.classList.remove('active','locked');}});
  function animate(now){
   const dt=Math.min(40,now-last);last=now;const time=now/1000,w=innerWidth,h=innerHeight;
-  const panel=document.querySelector('main.picker').getBoundingClientRect();
-  const targetX=w*(.5+.34*Math.sin(time*.43)+.09*Math.sin(time*1.13)),targetY=h*(.28+.22*Math.sin(time*.71)+.08*Math.cos(time*.39));
-  if(!aiming){shipX+=(targetX-shipX)*Math.min(1,dt*.0022);shipY+=(targetY-shipY)*Math.min(1,dt*.0022);}
-  const safeShip=keepOutsidePanel(shipX,shipY,47,33,panel);shipX=Math.max(47,Math.min(w-47,safeShip.x));shipY=Math.max(33,Math.min(h-33,safeShip.y));
+  
+  const targetX=w*(.5+.39*Math.sin(time*.17)+.075*Math.sin(time*.29)),targetY=h*(.5+.34*Math.sin(time*.135)+.075*Math.cos(time*.21));
+  if(!aiming){shipX+=(targetX-shipX)*Math.min(1,dt*.00105);shipY+=(targetY-shipY)*Math.min(1,dt*.00105);}
+  shipX=Math.max(47,Math.min(w-47,shipX));shipY=Math.max(33,Math.min(h-33,shipY));
   ship.style.left=(shipX-44)+'px';ship.style.top=(shipY-29)+'px';const heading=aiming?Math.atan2(aimY-shipY,aimX-shipX):Math.atan2(shipY-previousShipY,shipX-previousShipX);const tilt=Math.max(-32,Math.min(32,heading*180/Math.PI));ship.style.rotate=(Number.isFinite(tilt)?tilt:Math.sin(time*.8)*5)+'deg';previousShipX=shipX;previousShipY=shipY;
-  targets.forEach(t=>{t.x+=t.vx*dt+Math.sin(time*t.speed*1000+t.phase)*t.driftX*.035;t.y+=t.vy*dt+Math.cos(time*t.speed*850+t.phase)*t.driftY*.035;if(t.x<16||t.x>w-16){t.x=Math.max(16,Math.min(w-16,t.x));t.vx*=-1;}if(t.y<40||t.y>h-40){t.y=Math.max(40,Math.min(h-40,t.y));t.vy*=-1;}const safe=keepOutsidePanel(t.x,t.y,t.width/2,t.height/2,panel);if(safe.x!==t.x){t.x=safe.x;t.vx*=-1;}if(safe.y!==t.y){t.y=safe.y;t.vy*=-1;}t.el.style.left=(t.x-t.width/2)+'px';t.el.style.top=(t.y-t.height/2)+'px';t.el.style.setProperty('--candle-width',t.width+'px');t.el.style.setProperty('--candle-height',t.height+'px');t.el.style.setProperty('--wick-height',t.wick+'px');t.el.style.setProperty('--wick-left',(t.width/2-1)+'px');t.el.style.setProperty('--body-width',t.bodyWidth+'px');t.el.style.setProperty('--body-left',((t.width-t.bodyWidth)/2)+'px');t.el.style.setProperty('--body-top',t.bodyTop+'px');t.el.style.setProperty('--body-height',t.bodyHeight+'px');});
+  targets.forEach(t=>{t.x+=t.vx*dt+Math.sin(time*t.speed*1000+t.phase)*t.driftX*.035;t.y+=t.vy*dt+Math.cos(time*t.speed*850+t.phase)*t.driftY*.035;if(t.x<16||t.x>w-16){t.x=Math.max(16,Math.min(w-16,t.x));t.vx*=-1;}if(t.y<40||t.y>h-40){t.y=Math.max(40,Math.min(h-40,t.y));t.vy*=-1;}t.el.style.left=(t.x-t.width/2)+'px';t.el.style.top=(t.y-t.height/2)+'px';t.el.style.setProperty('--candle-width',t.width+'px');t.el.style.setProperty('--candle-height',t.height+'px');t.el.style.setProperty('--wick-height',t.wick+'px');t.el.style.setProperty('--wick-left',(t.width/2-1)+'px');t.el.style.setProperty('--body-width',t.bodyWidth+'px');t.el.style.setProperty('--body-left',((t.width-t.bodyWidth)/2)+'px');t.el.style.setProperty('--body-top',t.bodyTop+'px');t.el.style.setProperty('--body-height',t.bodyHeight+'px');});
   if(aiming){const t=acquire(aimX,aimY);locked=t;reticle.style.left=aimX+'px';reticle.style.top=aimY+'px';reticle.classList.toggle('locked',!!t);const sx=shipX+41,sy=shipY+27,dx=aimX-sx,dy=aimY-sy;guide.style.left=sx+'px';guide.style.top=sy+'px';guide.style.width=Math.hypot(dx,dy)+'px';guide.style.transform='rotate('+Math.atan2(dy,dx)+'rad)';guide.classList.add('active');}
   requestAnimationFrame(animate);
  }
