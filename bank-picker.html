@@ -247,7 +247,7 @@ main.picker .back,main.picker .option{touch-action:manipulation!important;pointe
  function fire(){
   if(impactFlight)return;
   const t=acquire(aimX,aimY);if(!t){clearTimeout(streakBannerTimer);streak=0;streakValue.textContent='STREAK 0';streakValue.classList.remove('hot');if(streakMarker){streakMarker.remove();streakMarker=null;}return;}
-  const x=shipX+44,y=shipY+29,dx=t.x-x,dy=t.y-y,len=Math.hypot(dx,dy),beam=document.createElement('i');beam.className='laser-shot';beam.style.left=x+'px';beam.style.top=y+'px';beam.style.width=len+'px';beam.style.transform='rotate('+Math.atan2(dy,dx)+'rad)';layer.appendChild(beam);
+  const x=shipX,y=shipY+29,dx=t.x-x,dy=t.y-y,len=Math.hypot(dx,dy),beam=document.createElement('i');beam.className='laser-shot';beam.style.left=x+'px';beam.style.top=y+'px';beam.style.width=len+'px';beam.style.transform='rotate('+Math.atan2(dy,dx)+'rad)';layer.appendChild(beam);
   setTimeout(()=>{
    beam.remove();
    if(!t.el.isConnected)return;
