@@ -261,14 +261,13 @@ main.picker .back,main.picker .option{touch-action:manipulation!important;pointe
   if(impactFlight){
    const flight=impactFlight,dx=flight.x-shipX,dy=flight.y-shipY,distance=Math.hypot(dx,dy),step=Math.min(1,dt/115);
    shipVx=dx*.018;shipVy=dy*.018;shipX+=dx*step;shipY+=dy*step;
-   if(distance<5||step>=1){shipX=flight.x;shipY=flight.y;shipVx=0;shipVy=0;showStreak(flight.multiplier,flight);impactFlight=null;holdAtImpact=true;holdX=flight.x;holdY=flight.y;holdUntil=now+2300;}
-  }else if(holdAtImpact&&now<holdUntil){
-   const hoverTime=(now-(holdUntil-2300))*.001;
-   shipX=holdX+Math.sin(hoverTime*2.1)*7+Math.sin(hoverTime*.9)*3;
-   shipY=holdY+Math.cos(hoverTime*1.7)*5+Math.sin(hoverTime*2.6)*2;
+   if(distance<5||step>=1){shipX=flight.x;shipY=flight.y;shipVx=0;shipVy=0;showStreak(flight.multiplier,flight);impactFlight=null;holdAtImpact=true;holdX=flight.x;holdY=flight.y;holdUntil=now;}
+  }else if(holdAtImpact&&!aiming){
+   const hoverTime=(now-holdUntil)*.001;
+   shipX=holdX+Math.sin(hoverTime*2.4)*7+Math.sin(hoverTime*.85)*2.5;
+   shipY=holdY+Math.cos(hoverTime*1.9)*5+Math.sin(hoverTime*2.7)*2;
+   shipX=Math.max(47,Math.min(w-47,shipX));shipY=Math.max(33,Math.min(h-33,shipY));
    shipVx=0;shipVy=0;
-  }else if(holdAtImpact){
-   holdAtImpact=false;shipX=Math.max(47,Math.min(w-47,shipX));shipY=Math.max(33,Math.min(h-33,shipY));shipVx=0;shipVy=0;
   }else if(!aiming){
    const ax=(targetX-shipX)*.0000042,ay=(targetY-shipY)*.0000042;
    shipVx=(shipVx+ax*dt)*.989;shipVy=(shipVy+ay*dt)*.989;
