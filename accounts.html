@@ -329,6 +329,23 @@ html{scroll-behavior:smooth;scroll-padding-top:100px}
 .selection-remove:hover{background:rgba(141,85,255,.16);border-color:#b68aff;box-shadow:0 0 18px rgba(141,85,255,.2)}
 @media(max-width:520px){.selection-actions{width:100%;flex-direction:column-reverse;align-items:stretch}.selection-remove{width:100%;min-height:44px}}
 
+
+/* Four-step How It Works cards, matching the desktop reference layout. */
+.how-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.how-step{min-height:220px}
+.how-extra-panel{position:relative;display:grid;grid-template-columns:1.15fr .85fr;gap:26px;align-items:center;margin-top:22px;padding:27px 30px;border:1px solid #76549b;border-radius:19px;background:linear-gradient(110deg,rgba(35,24,53,.96),rgba(17,17,31,.98) 55%,rgba(28,24,48,.96));box-shadow:0 18px 50px #0005,0 0 30px #8d55ff18;overflow:hidden}
+.how-extra-panel:before{content:"";position:absolute;inset:0 18% auto;height:1px;background:linear-gradient(90deg,transparent,#a879ff,#70cfff,transparent);box-shadow:0 0 14px #a879ff}
+.how-extra-copy,.how-extra-points{position:relative;z-index:1}
+.how-extra-label{color:#c8aaff;font-size:10px;font-weight:850;letter-spacing:.16em}
+.how-extra-copy h3{font-size:clamp(22px,3vw,30px);line-height:1.15;letter-spacing:-.04em;margin:10px 0}
+.how-extra-copy p{color:#b4adbf;font-size:12px;line-height:1.8;max-width:470px;margin:0}
+.how-extra-points{display:grid;gap:10px}
+.how-extra-point{display:flex;align-items:center;gap:11px;padding:11px 13px;border:1px solid #ffffff18;border-radius:11px;background:#ffffff08;color:#ded7e9;font-size:11px}
+.how-extra-point i{font-style:normal;width:22px;height:22px;flex:0 0 22px;display:grid;place-items:center;border-radius:50%;background:#73e0b018;color:#73e0b0;border:1px solid #73e0b044}
+@media(max-width:1050px){.how-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.how-extra-panel{grid-template-columns:1fr;gap:18px;padding:23px 20px}}
+@media(max-width:520px){.how-grid{grid-template-columns:1fr}.how-extra-panel{border-radius:14px}}
+@media(prefers-reduced-motion:reduce){.how-extra-panel:before{animation:none}}
 </style>
 </style><link rel="stylesheet" href="lk-effects.css?v=54">
 <style id="popular-badge-anchor-fix">.card{position:relative!important}.card.featured > .tag{position:absolute!important;top:10px!important;right:10px!important;left:auto!important;bottom:auto!important;transform:none!important;margin:0!important;z-index:10!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;white-space:nowrap!important}.card.featured{padding-top:48px!important}@media(max-width:520px){.card.featured{padding-top:43px!important}.card.featured > .tag{top:8px!important;right:8px!important}}</style></head>
@@ -361,14 +378,24 @@ html{scroll-behavior:smooth;scroll-padding-top:100px}
 </section>
 <section class="how-panel reveal" id="how" aria-labelledby="howTitle">
   <div class="how-heading">
-    <div><span class="how-eyebrow"><i></i> THE LEVARAGEKING PROCESS</span><h2 id="howTitle">How it works<span class="how-title-dot">.</span></h2><p>Four clear steps. From choosing your account to requesting a withdrawal.</p></div>
-    <span class="how-heading-mark" aria-hidden="true">4 super simple steps!</span>
+    <div><span class="how-eyebrow"><i></i> THE LEVARAGEKING PROCESS</span><h2 id="howTitle">4 Super Simple Steps<span class="how-title-dot">!</span></h2></div>
   </div>
   <div class="how-grid">
-    <article class="how-step step-violet" tabindex="0"><span class="how-step-top"><span class="how-number">01</span><span class="how-icon" aria-hidden="true">↗</span></span><b>Choose your account</b><p>Select the 1-Step Challenge account and size that suits your plans.</p><span class="how-step-foot">GET STARTED <span>↗</span></span></article>
-    <article class="how-step step-blue" tabindex="0"><span class="how-step-top"><span class="how-number">02</span><span class="how-icon" aria-hidden="true">⌁</span></span><b>Trading management</b><p>Your account is managed in line with the agreed trading approach and account rules.</p><span class="how-step-foot">THE TRADING PHASE <span>↗</span></span></article>
-    <article class="how-step step-cyan" tabindex="0"><span class="how-step-top"><span class="how-number">03</span><span class="how-icon" aria-hidden="true">◉</span></span><b>Stay in the loop</b><p>Receive account progress and updates through your chosen communication channel.</p><span class="how-step-foot">ACCOUNT UPDATES <span>↗</span></span></article>
-    <article class="how-step step-magenta" tabindex="0"><span class="how-step-top"><span class="how-number">04</span><span class="how-icon" aria-hidden="true">⇧</span></span><b>Request a withdrawal</b><p>When eligible, submit a withdrawal request and review the applicable terms.</p><span class="how-step-foot">YOUR NEXT STEP <span>↗</span></span></article>
+    <article class="how-step step-violet" tabindex="0"><span class="how-step-top"><span class="how-number">01</span><span class="how-icon" aria-hidden="true">↗</span></span><b>Choose your account</b><p>Choose between 1 and 5 of our 1-Step Challenge accounts, or pick one Instant Live account to get started straight away.</p></article>
+    <article class="how-step step-blue" tabindex="0"><span class="how-step-top"><span class="how-number">02</span><span class="how-icon" aria-hidden="true">✓</span></span><b>Make your payment</b><p>Once we've received your payment, we'll email you to say whether your account is approved, rejected or awaiting payment confirmation.</p></article>
+    <article class="how-step step-cyan" tabindex="0"><span class="how-step-top"><span class="how-number">03</span><span class="how-icon" aria-hidden="true">✦</span></span><b>Sit back &amp; relax</b><p>Our trading team takes care of the trading for you!</p></article>
+    <article class="how-step step-magenta" tabindex="0"><span class="how-step-top"><span class="how-number">04</span><span class="how-icon" aria-hidden="true">↗</span></span><b>Keep up to date</b><p>We'll send you a daily update so you can see how your accounts are doing.</p></article>
+  </div>
+  <div class="how-extra-panel">
+    <div class="how-extra-copy">
+      <span class="how-extra-label">1-STEP CHALLENGE ACCOUNTS</span>
+      <h3>Pass the challenge.<br>Move to Instant Live.</h3>
+      <p>Once you pass the 1-Step Challenge, you'll move to an Instant Live account. Our team will continue trading that account for you.</p>
+    </div>
+    <div class="how-extra-points">
+      <div class="how-extra-point"><i>✓</i><span>Instant Live accounts: request profits every 2 weeks</span></div>
+      <div class="how-extra-point"><i>✓</i><span>Eligible profits are split 50/50 between you and us</span></div>
+    </div>
   </div>
 </section></main>
 <footer class="fine"><div class="wrap"><strong>LEVARAGEKING</strong> · Trading involves risk. Simulated account products and reward arrangements are subject to final terms and eligibility. This preview is not connected to a broker, trading platform or payment processor.</div></footer>
