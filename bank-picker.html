@@ -356,7 +356,14 @@ main.picker .back,main.picker .option{touch-action:manipulation!important;pointe
    streakMarker.style.top=Math.max(8,Math.min(h-mh-8,top))+'px';
   }
   previousShipX=shipX;previousShipY=shipY;
-  targets.forEach(t=>{t.x+=t.vx*dt+Math.sin(time*t.speed*1000+t.phase)*t.driftX*.035;t.y+=t.vy*dt+Math.cos(time*t.speed*850+t.phase)*t.driftY*.035;if(t.x<16||t.x>w-16){t.x=Math.max(16,Math.min(w-16,t.x));t.vx*=-1;}if(t.y<40||t.y>h-40){t.y=Math.max(40,Math.min(h-40,t.y));t.vy*=-1;}const safe=keepOutsidePanel(t.x,t.y,t.width/2,t.height/2,panel);if(safe.x!==t.x){t.x=safe.x;t.vx*=-1;}if(safe.y!==t.y){t.y=safe.y;t.vy*=-1;}const shipRect=ship.getBoundingClientRect(),left=t.x-t.width/2,right=t.x+t.width/2,top=t.y-t.height/2,bottom=t.y+t.height/2;
+  targets.forEach(t=>{
+   const shipRect=ship.getBoundingClientRect(),shipCX=shipRect.left+shipRect.width/2,shipCY=shipRect.top+shipRect.height/2,awayX=t.x-shipCX,awayY=t.y-shipCY,awayDist=Math.hypot(awayX,awayY)||1,avoidRadius=125;
+   if(awayDist<avoidRadius){
+    const strength=(avoidRadius-awayDist)/avoidRadius,steer=.0022*dt*strength;
+    t.vx+=(awayX/awayDist)*steer;t.vy+=(awayY/awayDist)*steer;
+    const speed=Math.hypot(t.vx,t.vy),maxSpeed=.24;if(speed>maxSpeed){t.vx=t.vx/speed*maxSpeed;t.vy=t.vy/speed*maxSpeed;}
+   }
+   t.x+=t.vx*dt+Math.sin(time*t.speed*1000+t.phase)*t.driftX*.035;t.y+=t.vy*dt+Math.cos(time*t.speed*850+t.phase)*t.driftY*.035;if(t.x<16||t.x>w-16){t.x=Math.max(16,Math.min(w-16,t.x));t.vx*=-1;}if(t.y<40||t.y>h-40){t.y=Math.max(40,Math.min(h-40,t.y));t.vy*=-1;}const safe=keepOutsidePanel(t.x,t.y,t.width/2,t.height/2,panel);if(safe.x!==t.x){t.x=safe.x;t.vx*=-1;}if(safe.y!==t.y){t.y=safe.y;t.vy*=-1;}const shipRect=ship.getBoundingClientRect(),left=t.x-t.width/2,right=t.x+t.width/2,top=t.y-t.height/2,bottom=t.y+t.height/2;
    const ellipseTouch=(cx,cy,rx,ry)=>{const nx=Math.max(left,Math.min(right,cx)),ny=Math.max(top,Math.min(bottom,cy));return ((nx-cx)*(nx-cx))/(rx*rx)+((ny-cy)*(ny-cy))/(ry*ry)<=1;};
    const domeTouch=ellipseTouch(shipRect.left+shipRect.width*.5,shipRect.top+shipRect.height*.276,shipRect.width*.227,shipRect.height*.276);
    const discTouch=ellipseTouch(shipRect.left+shipRect.width*.5,shipRect.top+shipRect.height*.75,shipRect.width*.443,shipRect.height*.25);
