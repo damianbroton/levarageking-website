@@ -6,8 +6,7 @@
 <meta name="theme-color" content="#070811">
 <title>Choose your banking app | LevarageKing</title>
 <style>
-#realMarketChart{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:1;pointer-events:none;opacity:.76;filter:saturate(1.12)}
-@media(max-width:600px){#realMarketChart{opacity:.62}}
+}
 .ticker-ribbon{position:fixed;left:0;right:0;height:clamp(35px,5vw,54px);z-index:3;overflow:hidden;pointer-events:none;mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
 .ticker-ribbon.top{top:8%}.ticker-ribbon.bottom{bottom:8%}
 .ticker-track{display:flex;align-items:center;gap:10px;width:max-content;height:100%;animation:tickerTravel 48s linear infinite}
@@ -31,9 +30,6 @@ body{position:fixed;inset:0;width:100vw;height:100dvh;min-height:100dvh;display:
  repeating-linear-gradient(90deg,rgba(141,167,210,.07) 0 1px,transparent 1px 58px);
  background-size:auto,auto,auto,auto,58px 58px,58px 58px;animation:gridDrift 32s linear infinite}
 .chart-bg:after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 15%,rgba(105,65,255,.13) 35%,transparent 52%,rgba(0,215,255,.1) 70%,transparent 86%);background-size:220% 100%;animation:lightSweep 11s ease-in-out infinite}
-.market-line{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;opacity:.5;filter:drop-shadow(0 0 8px rgba(48,220,255,.5));transform:translate3d(calc(var(--mx,0)*8px),calc(var(--my,0)*5px),0)}
-.market-line path{fill:none;stroke:url(#marketGradient);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:12 9;animation:lineDash 18s linear infinite}
-.market-line .line-glow{stroke-width:9;opacity:.14;filter:blur(5px)}
 .chart-vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 48%,rgba(4,8,18,.05) 0%,rgba(3,4,10,.28) 72%,rgba(3,4,10,.7) 100%);animation:pulse 8s ease-in-out infinite alternate}
 @keyframes gridDrift{to{background-position:0 58px,0 58px,0 0,0 0,0 58px,0 58px}}
 @keyframes candleFlow{to{background-position:150px 0}}
@@ -118,7 +114,6 @@ main.picker .back,main.picker .option{touch-action:manipulation!important;pointe
 </style>
 </head>
 <body>
-</div>
 
 
 <main class="picker" role="main" aria-labelledby="title">
