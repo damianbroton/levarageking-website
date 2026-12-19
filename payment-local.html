@@ -113,42 +113,11 @@ async function copyText(value,button){try{await navigator.clipboard.writeText(va
 
 
 
-let bankPickerReturnFocus=null;
-function closeBankPicker(){
- const modal=document.getElementById('bankPickerBackdrop');
- if(modal){modal.classList.remove('is-open');modal.setAttribute('aria-hidden','true');document.body.style.overflow='';document.body.classList.remove('bank-picker-active');document.documentElement.classList.remove('bank-picker-active');}
- if(bankPickerReturnFocus&&typeof bankPickerReturnFocus.focus==='function')bankPickerReturnFocus.focus();
-}
 function openBankPicker(){
  const returnTo=window.location.href;
- window.location.href='./bank-picker.html?return='+encodeURIComponent(returnTo);
-}
- bankPickerReturnFocus=document.querySelector('.bank-action-row button');
- const ua=navigator.userAgent||'';
- const ios=/iPhone|iPad|iPod/i.test(ua);
- const android=/Android/i.test(ua);
- modal.querySelectorAll('[data-bank-option]').forEach(link=>{
-  link.href=ios?link.dataset.ios:android?link.dataset.android:link.dataset.ios;
- });
- modal.classList.add('is-open');modal.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';document.body.classList.add('bank-picker-active');document.documentElement.classList.add('bank-picker-active');
- const first=modal.querySelector('.bank-picker-close');if(first)first.focus();
-}
-document.addEventListener('keydown',event=>{if(event.key==='Escape')closeBankPicker();});
-document.getElementById('bankPickerBackdrop')?.addEventListener('click',event=>{if(event.target.id==='bankPickerBackdrop')closeBankPicker();});
-function openBankPicker(){
- const modal=document.getElementById('bankPickerBackdrop');
- if(!modal)return;
- bankPickerReturnFocus=document.querySelector('.bank-action-row button');
- const ua=navigator.userAgent||'';
- const ios=/iPhone|iPad|iPod/i.test(ua);
- const android=/Android/i.test(ua);
- modal.querySelectorAll('[data-bank-option]').forEach(link=>{
-  link.href=ios?link.dataset.ios:android?link.dataset.android:link.dataset.ios;
- });
- const status=document.getElementById('bankActionStatus');
- if(status)status.textContent='Choose your bank below. Copy each payment field separately using the Copy buttons on this page.';
- modal.classList.add('is-open');modal.setAttribute('aria-hidden','false');
- const first=modal.querySelector('.bank-picker-close');if(first)first.focus();
+ const pickerUrl=new URL('./bank-picker.html',window.location.href);
+ pickerUrl.searchParams.set('return',returnTo);
+ window.location.assign(pickerUrl.href);
 }
 
 async function savePending(method){
