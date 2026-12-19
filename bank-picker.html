@@ -92,18 +92,35 @@ main.picker{
  main.picker{width:calc(100vw - 28px)!important;max-height:calc(100dvh - 32px)!important}
 }
 
+
+/* Minimal animated neon-star background; no charts, scales, or ticker panels. */
+html,body{overflow:hidden!important;overscroll-behavior:none!important;touch-action:none!important}
+body{isolation:isolate}
+body:before,body:after{content:"";position:fixed;inset:-35%;z-index:0;pointer-events:none;background-repeat:repeat;will-change:transform,background-position}
+body:before{opacity:.68;background-image:radial-gradient(1.3px 1.3px at 24px 36px,#b8d9ff 98%,transparent),radial-gradient(1px 1px at 110px 90px,#d8baff 98%,transparent),radial-gradient(1.5px 1.5px at 190px 155px,#8cecff 98%,transparent),radial-gradient(1px 1px at 280px 45px,#fff 98%,transparent),radial-gradient(1.2px 1.2px at 340px 210px,#c6a5ff 98%,transparent);background-size:380px 260px;animation:starDriftA 85s linear infinite,starTwinkle 5s ease-in-out infinite alternate}
+body:after{opacity:.36;background-image:radial-gradient(2px 2px at 70px 130px,#7c6cff 98%,transparent),radial-gradient(1.5px 1.5px at 230px 70px,#4ce8ff 98%,transparent),radial-gradient(1px 1px at 310px 190px,#fff 98%,transparent);background-size:420px 300px;animation:starDriftB 115s linear infinite}
+@keyframes starDriftA{from{transform:translate3d(0,0,0)}to{transform:translate3d(110px,70px,0)}}
+@keyframes starDriftB{from{transform:translate3d(0,0,0)}to{transform:translate3d(-90px,55px,0)}}
+@keyframes starTwinkle{from{opacity:.38}to{opacity:.78}}
+main.picker{position:fixed!important;left:50%!important;top:50%!important;right:auto!important;bottom:auto!important;margin:0!important;transform:translate(-50%,-50%)!important;width:min(520px,calc(100vw - 28px))!important;max-height:calc(100dvh - 28px)!important;overflow:hidden!important;overscroll-behavior:none!important;touch-action:none!important;z-index:10!important}
+main.picker>*{touch-action:auto}
+main.picker .back,main.picker .option{touch-action:manipulation!important;pointer-events:auto!important}
+@media(max-width:600px){
+ main.picker{width:calc(100vw - 28px)!important;max-height:calc(100dvh - 28px)!important;padding:clamp(12px,3.5vw,17px)!important}
+ main.picker .head{margin-bottom:9px}
+ main.picker .intro{margin-bottom:11px;line-height:1.45}
+ main.picker .option{min-height:clamp(62px,17vw,76px);padding:8px;gap:8px}
+ main.picker .logo{width:36px;height:36px;flex-basis:36px}
+ main.picker .note{margin-top:10px}
+}
+@media(prefers-reduced-motion:reduce){body:before,body:after{animation:none!important}}
+
 </style>
 </head>
 <body>
-<div class="chart-bg" aria-hidden="true"></div>
-<iframe id="realMarketChart" title="Live XAUUSD candlestick chart" loading="eager" allowtransparency="true" src="https://s.tradingview.com/widgetembed/?frameElementId=lk-real-chart&amp;symbol=OANDA%3AXAUUSD&amp;interval=1&amp;theme=dark&amp;style=1&amp;timezone=Etc%2FUTC&amp;locale=en&amp;hide_top_toolbar=1&amp;hide_side_toolbar=1&amp;allow_symbol_change=0&amp;hide_legend=1&amp;hide_volume=1&amp;hide_price_scale=1&amp;hide_time_scale=1&amp;save_image=0&amp;withdateranges=0&amp;details=0&amp;hotlist=0&amp;calendar=0&amp;show_popup_button=0&amp;isTransparent=true&amp;backgroundColor=%2305060c&amp;gridColor=%23101a2a" referrerpolicy="no-referrer"></iframe>
-
-<div class="ticker-ribbon top"><div class="ticker-track" id="tickerTop"></div></div>
-<div class="ticker-ribbon bottom"><div class="ticker-track" id="tickerBottom"></div></div>
+</div>
 
 
-<div class="market-core" aria-hidden="true"></div>
-<div class="chart-vignette" aria-hidden="true"></div>
 <main class="picker" role="main" aria-labelledby="title">
  <div class="head"><button class="back" type="button" id="backButton">← Back</button><h1 id="title">Choose your banking app</h1></div>
  <p class="intro">Select your bank below. If its app is already installed, use <b>Open</b> on the app listing; otherwise you can install it.</p>
@@ -120,12 +137,8 @@ main.picker{
  const params=new URLSearchParams(location.search),raw=params.get('return')||'./payment-methods.html';
  let returnUrl='./payment-methods.html';try{const p=new URL(raw,location.href);if(p.origin===location.origin)returnUrl=p.href;}catch(e){}
  document.getElementById('backButton').addEventListener('click',()=>location.href=returnUrl);
- const reduced=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
- const tape=[['XAU','2,648.30','+0.42%'],['NAS','21,540.8','+0.31%'],['SPX','6,082.4','-0.12%'],['BTC','98,420','+1.08%'],['EUR','1.0428','-0.08%'],['DXY','106.42','+0.16%'],['OIL','70.84','-0.24%'],['VIX','14.82','-0.31%']];
- ['tickerTop','tickerBottom'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=tape.concat(tape,tape).map(d=>'<span class="ticker-chip"><span>'+d[0]+'</span><b>'+d[1]+'</b><span class="'+(d[2][0]==='+'?'positive':'negative')+'">'+d[2]+'</span></span>').join('');});
  const ua=navigator.userAgent||'',ios=/iPhone|iPad|iPod/i.test(ua),android=/Android/i.test(ua);
  document.querySelectorAll('.option').forEach(a=>a.href=ios?a.dataset.ios:android?a.dataset.android:a.dataset.ios);
- if(!reduced&&matchMedia('(hover:hover) and (pointer:fine)').matches)addEventListener('pointermove',e=>{document.documentElement.style.setProperty('--mx',((e.clientX/innerWidth-.5)*2).toFixed(3));document.documentElement.style.setProperty('--my',((e.clientY/innerHeight-.5)*2).toFixed(3));},{passive:true});
 })();
 </script>
 </body>
