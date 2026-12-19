@@ -42,7 +42,7 @@ main{padding:54px 0 78px}.eyebrow{display:flex;align-items:center;gap:9px;color:
 @keyframes bankPickerIn{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
 .bank-picker-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:8px}
 .bank-picker h2{font-size:22px;letter-spacing:-.035em;margin:0;color:#fff}
-.bank-picker-close{width:36px;height:36px;flex:0 0 36px;border:1px solid #55416e;border-radius:50%;background:#241b32;color:#fff;font-size:20px;cursor:pointer}
+.bank-picker-close{min-width:76px;height:38px;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:0 12px;border:1px solid #72569a;border-radius:999px;background:#241b32;color:#f1e8ff;font-size:13px;font-weight:800;cursor:pointer}.bank-picker-close:hover,.bank-picker-close:focus-visible{border-color:#c8a7ff;background:#352348;outline:none;box-shadow:0 0 16px #8d55ff35}.bank-picker-close span{font-size:12px}
 .bank-picker-copy{color:#b8adc9;font-size:12px;line-height:1.6;margin:8px 0 17px}
 .bank-picker-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
 .bank-picker-option{display:flex;align-items:center;gap:11px;min-height:70px;padding:13px;border:1px solid rgba(171,132,224,.4);border-radius:15px;background:linear-gradient(145deg,#251b36,#13101c);color:#f5efff;text-decoration:none;box-shadow:inset 0 1px #ffffff0b;transition:.18s}
@@ -66,7 +66,7 @@ main{padding:54px 0 78px}.eyebrow{display:flex;align-items:center;gap:9px;color:
  <p class="muted small bank-action-note" id="bankActionStatus" aria-live="polite">Your details will be copied before the bank picker opens.</p>
  </div><div class="bank-picker-backdrop" id="bankPickerBackdrop" role="presentation" aria-hidden="true">
  <section class="bank-picker" role="dialog" aria-modal="true" aria-labelledby="bankPickerTitle">
-  <div class="bank-picker-head"><h2 id="bankPickerTitle">Choose your banking app</h2><button class="bank-picker-close" type="button" aria-label="Close bank picker" onclick="closeBankPicker()">×</button></div>
+  <div class="bank-picker-head"><button class="bank-picker-close" type="button" aria-label="Back to payment details" onclick="closeBankPicker()">← <span>Back</span></button><h2 id="bankPickerTitle">Choose your banking app</h2></div>
   <p class="bank-picker-copy">Your payment details have been copied. Select your bank below. If the app is installed, its store listing should offer an <b>Open</b> option; otherwise you can install it.</p>
   <div class="bank-picker-grid">
    <a class="bank-picker-option" data-bank-option="gib" data-ios="https://apps.apple.com/es/app/gibraltar-int-bank-ltd/id1590339424" data-android="https://play.google.com/store/apps/details?id=mobile.gibinternationalbank.com" href="https://apps.apple.com/es/app/gibraltar-int-bank-ltd/id1590339424" target="_blank" rel="noopener"><span class="bank-picker-icon">GIB</span><span><span class="bank-picker-name">Gibraltar International Bank</span><span class="bank-picker-action">Open app / install app →</span></span></a>
@@ -86,13 +86,16 @@ async function copyText(value,button){try{await navigator.clipboard.writeText(va
 
 
 
+let bankPickerReturnFocus=null;
 function closeBankPicker(){
  const modal=document.getElementById('bankPickerBackdrop');
  if(modal){modal.classList.remove('is-open');modal.setAttribute('aria-hidden','true');}
+ if(bankPickerReturnFocus&&typeof bankPickerReturnFocus.focus==='function')bankPickerReturnFocus.focus();
 }
 function openBankPicker(){
  const modal=document.getElementById('bankPickerBackdrop');
  if(!modal)return;
+ bankPickerReturnFocus=document.querySelector('.bank-action-row button');
  const ua=navigator.userAgent||'';
  const ios=/iPhone|iPad|iPod/i.test(ua);
  const android=/Android/i.test(ua);
