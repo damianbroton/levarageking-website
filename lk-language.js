@@ -108,7 +108,7 @@
     grid-area:currency!important;justify-self:end!important;align-self:center!important;
     margin:0!important;min-width:0!important;
    }
-   header.lk-site-header:not(.is-client-authenticated)>.lk-client-identity{display:none!important}
+   header.lk-site-header>.lk-client-identity[hidden]{display:none!important}
    header.lk-site-header>nav.lk-main-nav{
     grid-area:navigation!important;display:flex!important;
     align-self:center!important;justify-self:center!important;
