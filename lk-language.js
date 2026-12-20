@@ -147,6 +147,22 @@
    margin-top:0!important;margin-bottom:0!important;padding-top:0!important;padding-bottom:0!important;
   }
  }`;
+ /* Keep dropdowns fully inside the phone viewport. */
+ style.textContent += `
+ @media(max-width:760px){
+  header.lk-site-header .lk-language:not(.lk-currency)>.lk-language-menu{
+   left:0!important;right:auto!important;transform:none!important;
+   width:min(310px,calc(100vw - 32px))!important;max-width:calc(100vw - 32px)!important;
+   max-height:min(58dvh,480px)!important;overflow-x:hidden!important;overflow-y:auto!important;
+   box-sizing:border-box!important;
+  }
+  header.lk-site-header .lk-currency>.lk-language-menu{
+   left:auto!important;right:0!important;transform:none!important;
+   width:min(310px,calc(100vw - 32px))!important;max-width:calc(100vw - 32px)!important;
+   max-height:min(58dvh,480px)!important;overflow-x:hidden!important;overflow-y:auto!important;
+   box-sizing:border-box!important;
+  }
+ }`;
  document.head.appendChild(style);
  const nav=document.querySelector(".lk-main-nav");
  if(nav){
