@@ -41,6 +41,20 @@
  }
  /* Instagram profile links are phone-only. */
   .lk-mobile-instagrams{display:none}
+  /* Fit the mobile panel tightly around its content; no tall empty footer. */
+  @media(max-width:760px){
+   html body header.lk-site-header,
+   html body header.lk-site-header.is-client-authenticated{
+    height:auto!important;min-height:0!important;max-height:none!important;
+    align-content:start!important;grid-auto-rows:min-content!important;
+    row-gap:8px!important;padding-top:10px!important;padding-bottom:9px!important;
+    margin-bottom:0!important;
+   }
+   html body header.lk-site-header>nav.lk-main-nav{
+    height:auto!important;min-height:0!important;max-height:none!important;
+    margin-top:0!important;margin-bottom:0!important;padding-top:0!important;padding-bottom:0!important;
+   }
+  }
   /* Compact phone header: Instagram row, then three controls on one line. */
   @media(max-width:760px){
    header.lk-site-header,header.lk-site-header.is-client-authenticated{
