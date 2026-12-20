@@ -335,6 +335,37 @@ footer{padding:25px 0 35px;color:#81798e;font-size:10px;line-height:1.8;text-ali
 @media(min-width:851px){.hero-visual .float-panel{display:none!important}}
 
 
+
+/* Tighten the phone navigation stack: keep Instagram links directly above the selectors. */
+@media(max-width:760px){
+ header.lk-site-header,
+ header.lk-site-header.is-client-authenticated{
+  display:flex!important;flex-direction:column!important;
+  justify-content:flex-start!important;align-content:flex-start!important;
+  align-items:stretch!important;row-gap:7px!important;
+  height:auto!important;min-height:0!important;
+  padding-top:12px!important;padding-bottom:12px!important;
+ }
+ header.lk-site-header>.lk-mobile-instagrams{
+  order:0!important;flex:0 0 auto!important;
+  height:auto!important;min-height:0!important;
+  margin:0 auto 2px!important;padding:0 5px!important;
+ }
+ header.lk-site-header>.lk-language:not(.lk-currency){
+  order:1!important;flex:0 0 auto!important;
+  align-self:center!important;margin:0 auto!important;
+ }
+ header.lk-site-header>.lk-currency{
+  order:2!important;flex:0 0 auto!important;
+  align-self:center!important;margin:0 auto!important;
+ }
+ header.lk-site-header>nav.lk-main-nav{
+  order:3!important;flex:0 0 auto!important;
+  align-self:stretch!important;height:auto!important;
+  min-height:0!important;margin:0!important;padding:0!important;
+ }
+}
+
 /* Phone-only Instagram profile links in the open space above the language selectors. */
 .lk-mobile-instagrams{display:none}
 @media(max-width:760px){
