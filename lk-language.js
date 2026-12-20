@@ -122,7 +122,8 @@
    }
   }
  `;
- /* Final mobile height override: the panel ends immediately below the nav row. */
+ /* Final mobile height and control visibility overrides. */
+ style.textContent += `
  @media(max-width:760px){
   html body header.lk-site-header,html body header.lk-site-header.is-client-authenticated{
    height:max-content!important;min-height:0!important;max-height:none!important;
@@ -145,7 +146,7 @@
    height:max-content!important;min-height:0!important;max-height:none!important;
    margin-top:0!important;margin-bottom:0!important;padding-top:0!important;padding-bottom:0!important;
   }
- }
+ }`;
  document.head.appendChild(style);
  const nav=document.querySelector(".lk-main-nav");
  if(nav){
