@@ -270,13 +270,15 @@ footer{padding:25px 0 35px;color:#81798e;font-size:10px;line-height:1.8;text-ali
 @media(max-width:850px){
  .hero.wrap .actions .btn.secondary{position:relative;isolation:isolate;overflow:hidden!important;background:linear-gradient(110deg,#7040d5,#a06aff)!important;border:1px solid #bd9bff!important;color:#fff!important;box-shadow:0 9px 30px #7543d74d!important}
 }
-/* A single travelling light runs along each border; the frames themselves stay still. */
-.float-panel{isolation:isolate;border:1px solid #c09aff65!important;position:absolute}
-.float-panel:before{content:"";position:absolute;inset:-2px;border-radius:inherit;padding:2px;background:conic-gradient(from 0deg,transparent 0deg 345deg,#50eaff 351deg,#ffffff 356deg,#50eaff 360deg);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:panelLightTravel 7s linear infinite;pointer-events:none;z-index:2;filter:drop-shadow(0 0 5px #50eaff) drop-shadow(0 0 9px #50eaff)}
-@keyframes panelLightTravel{to{transform:rotate(360deg)}}
-.orbit-ring{isolation:isolate;border:1px solid #a879ff55!important;overflow:visible}
-.orbit-ring:before{content:"";position:absolute;inset:-2px;border-radius:inherit;padding:2px;background:conic-gradient(from 0deg,transparent 0deg 345deg,#b77aff 351deg,#ffffff 356deg,#b77aff 360deg);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:outerLightTravel 2.2s linear infinite;pointer-events:none;filter:drop-shadow(0 0 6px #ad70ff) drop-shadow(0 0 10px #ad70ff)}
-@keyframes outerLightTravel{to{transform:rotate(360deg)}}
+/* The glowing light segment is the only visible border; it travels around fixed rounded frames. */
+@property --panel-light-angle{syntax:"<angle>";inherits:false;initial-value:0deg}
+@property --outer-light-angle{syntax:"<angle>";inherits:false;initial-value:0deg}
+.float-panel{isolation:isolate;border:2px solid transparent!important;position:absolute}
+.float-panel:before{content:"";position:absolute;inset:-2px;border-radius:inherit;padding:2px;background:conic-gradient(from var(--panel-light-angle),transparent 0deg 330deg,#50eaff 344deg,#ffffff 350deg,#50eaff 356deg,transparent 360deg);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:panelLightTravel 7s linear infinite;pointer-events:none;z-index:2;filter:drop-shadow(0 0 5px #50eaff) drop-shadow(0 0 9px #50eaff)}
+@keyframes panelLightTravel{to{--panel-light-angle:360deg}}
+.orbit-ring{isolation:isolate;border:2px solid transparent!important;overflow:visible}
+.orbit-ring:before{content:"";position:absolute;inset:-2px;border-radius:inherit;padding:2px;background:conic-gradient(from var(--outer-light-angle),transparent 0deg 330deg,#b77aff 344deg,#ffffff 350deg,#b77aff 356deg,transparent 360deg);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:outerLightTravel 2.2s linear infinite;pointer-events:none;filter:drop-shadow(0 0 6px #ad70ff) drop-shadow(0 0 10px #ad70ff)}
+@keyframes outerLightTravel{to{--outer-light-angle:360deg}}
 @media(prefers-reduced-motion:reduce){.float-panel:before,.orbit-ring:before{animation:none}}
 /* Fixed glossy icon artwork keeps the CTA symbols consistent across desktop and mobile. */
 .hero.wrap .actions .cta-icon{display:inline-block;width:29px;height:29px;object-fit:contain;vertical-align:middle;flex:0 0 auto;filter:drop-shadow(0 2px 3px rgba(0,0,0,.32))}
