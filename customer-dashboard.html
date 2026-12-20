@@ -233,7 +233,7 @@ function renderAccountHistory(){
  document.querySelectorAll("[data-history-filter]").forEach(button=>button.classList.toggle("active",button.dataset.historyFilter===historyFilter));
  let rows=[];
  if(historyFilter==="breached"){
-  rows=customerAccounts.filter(a=>a.account_status==="breached").map(a=>'<article class="history-item status-breach"><b>'+escapeOrder(a.account_size||"Trading account")+' · BREACHED</b><small>'+escapeOrder(a.account_type||"Trading account")+' · Account '+Number(a.account_number_in_order||1)+'</small><small class="history-reason">Reason: '+escapeOrder(a.breach_reason||"Please contact support for more information.")+'</small></article>');
+  rows=customerAccounts.filter(a=>a.account_status==="breached").map(a=>'<article class="history-item status-breach"><b>'+escapeOrder(a.account_size||"Trading account")+' · BREACHED</b><small>'+escapeOrder(a.account_type||"Trading account")+' · Account '+Number(a.account_number_in_order||1)+'</small></article>');
  }else{
   const statuses=historyFilter==="rejected"?["rejected"]:historyFilter==="approved"?["approved","fulfilled"]:["pending_payment","payment_submitted"];
   rows=customerOrders.filter(o=>statuses.includes(String(o.status||"pending_payment"))).map(o=>{
@@ -272,7 +272,7 @@ async function renderTradingAccounts(user){
   const progress=targetAmount>0?Math.max(0,Math.min(100,total/targetAmount*100)):0;
   const stage=breached?"ACCOUNT BREACHED":instant?"INSTANT FUNDING":passed?"CHALLENGE PASSED":reached?"TARGET REACHED · CONFIRMATION PENDING":"1-STEP CHALLENGE";
   const stageInfo=breached
-   ? '<div class="payout-note breach-note"><strong>Trading access disabled</strong>This account is closed to trading. Reason: '+escapeOrder(a.breach_reason||"Please contact support for more information.")+'</div>'
+   ? '<div class="payout-note breach-note"><strong>Trading access disabled</strong>This account is closed to trading.</div>'
    : instant
    ? '<div class="payout-note"><strong>How payouts work</strong>50/50 profit split. Payouts are processed every two weeks when eligible.</div>'
    : passed
