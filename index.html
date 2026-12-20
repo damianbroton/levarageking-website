@@ -390,6 +390,48 @@ footer{padding:25px 0 35px;color:#81798e;font-size:10px;line-height:1.8;text-ali
   font:700 19px/15px Arial,sans-serif;text-shadow:0 0 8px rgba(181,138,255,.45)}
 }
 
+/* Founder section refinement: calmer rhythm, clearer hierarchy, more breathing room */
+.founder{gap:clamp(22px,3vw,38px)!important;align-items:stretch!important}
+.founder-art{min-height:clamp(340px,34vw,470px)!important}
+.founder-card{
+ padding:clamp(34px,4vw,58px)!important;
+ border-radius:26px!important;
+ justify-content:center!important;
+}
+.founder-card .role{margin-bottom:20px!important;padding:9px 14px!important;font-size:10px!important}
+.founder-card h3{margin:0 0 28px!important;font-size:clamp(36px,4.2vw,52px)!important;line-height:1.12!important}
+.founder-lead{
+ position:relative;margin:0 0 25px;padding:0 0 0 18px;
+ border-left:3px solid transparent;
+ border-image:linear-gradient(180deg,#b77aff,#55bde8) 1;
+ color:#f4eaff;font-size:clamp(16px,1.55vw,20px);font-weight:850;
+ letter-spacing:.075em;line-height:1.55;
+}
+.founder-lead span{color:#c6a2ff}
+.founder-copy{display:grid;gap:21px;max-width:66ch}
+.founder-card .founder-copy p{
+ max-width:none!important;margin:0!important;
+ color:#c2bdcf!important;font-size:clamp(14px,1.15vw,16px)!important;
+ line-height:1.95!important;letter-spacing:.005em;
+}
+.founder-note{
+ margin-top:30px!important;padding:22px 0 0!important;
+ font-size:13px!important;line-height:1.75!important;
+}
+@media(max-width:760px){
+ .founder{gap:16px!important;margin-top:24px!important}
+ .founder-art{min-height:250px!important}
+ .founder-card{padding:27px 23px!important;border-radius:21px!important}
+ .founder-card .role{margin-bottom:15px!important;font-size:9px!important}
+ .founder-card h3{font-size:clamp(32px,8.5vw,40px)!important;margin-bottom:22px!important}
+ .founder-lead{font-size:16px;margin-bottom:20px;padding-left:14px;line-height:1.6}
+ .founder-copy{gap:17px}
+ .founder-card .founder-copy p{font-size:14px!important;line-height:1.85!important}
+ .founder-note{margin-top:23px!important;padding-top:18px!important;font-size:12px!important}
+}
+@media(min-width:761px){
+ .founder-card{min-height:430px}
+}
 /* Founder feature card — consistent desktop and phone treatment */
 .founder-card{
  position:relative;isolation:isolate;overflow:hidden;
@@ -501,7 +543,7 @@ footer{padding:25px 0 35px;color:#81798e;font-size:10px;line-height:1.8;text-ali
  <div class="section-label">Meet the founder</div><h2>The person behind<br><span class="gradient">the vision.</span></h2>
  <div class="founder">
   <div class="founder-art" aria-label="LevarageKing founder monogram"><img src="IMG_E0173[1].JPG" alt="Damian Broton, founder of LevarageKing" style="width:100%;height:100%;object-fit:cover;position:absolute;inset:0;z-index:1;"></div>
-  <article class="founder-card"><div class="role">Founder & Chairman</div><h3>Damian Broton</h3><p><strong>MORE THAN A BRAND. A COMMUNITY.</strong></p><p>@thelevarageking was built on one belief: your future should not be limited by the traditional 9–5. With over 20 years of combined trading knowledge and experience behind our team, we are bringing people together through a shared passion for trading, learning and ambition.</p><p>Our vision is simple: make that knowledge more accessible, build a community where people grow together, and give people in Gibraltar the opportunity to explore a different path towards financial freedom.</p><div class="founder-note">One team. Shared knowledge. Bigger ambitions. Your journey starts here.</div></article>
+  <article class="founder-card"><div class="role">Founder & Chairman</div><h3>Damian Broton</h3><div class="founder-lead">MORE THAN A BRAND.<br><span>A COMMUNITY.</span></div><div class="founder-copy"><p>@thelevarageking was built on one belief: your future should not be limited by the traditional 9–5. With over 20 years of combined trading knowledge and experience behind our team, we are bringing people together through a shared passion for trading, learning and ambition.</p><p>Our vision is simple: make that knowledge more accessible, build a community where people grow together, and give people in Gibraltar the opportunity to explore a different path towards financial freedom.</p></div><div class="founder-note">One team. Shared knowledge. Bigger ambitions. Your journey starts here.</div></article>
  </div>
 </div></section>
 <section class="section"><div class="wrap reveal"><div class="final-cta"><div class="section-label">Your next step</div><h2>Ready to get started?</h2><p>Explore the available account options and find the route that suits your goals.</p><div class="actions"><a class="btn primary" href="./accounts.html">View accounts <span>→</span></a></div></div></div></section>
