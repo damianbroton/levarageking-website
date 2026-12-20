@@ -250,14 +250,20 @@ async function renderTradingAccounts(user){
  const {data:accounts,error}=await db.from("lk_trading_accounts").select("*").eq("user_id",user.id).order("created_at",{ascending:true});
  if(error){target.innerHTML='<p class="order-empty">Your account information is not available yet.</p>';return}
  customerAccounts=accounts||[];renderOrderRows();renderAccountHistory();
- if(!accounts?.length){target.innerHTML='<p class="order-empty">No purchased accounts have been assigned yet.</p>';return}
+ const visibleAccounts=customerAccounts.filter(a=>a.account_status!=="breached");
+ if(!visibleAccounts.length){
+  target.innerHTML=customerAccounts.length
+   ? '<p class="order-empty">No active trading accounts. Breached accounts are listed in My Orders.</p>'
+   : '<p class="order-empty">No purchased accounts have been assigned yet.</p>';
+  return;
+ }
  const money=v=>v==null?"—":"£"+Number(v).toLocaleString("en-GB",{minimumFractionDigits:2,maximumFractionDigits:2});
  const ruleTarget=(starting,text)=>{
   const raw=Number(String(text||"").replace(/[^0-9.]/g,""));
   if(!Number.isFinite(raw)||raw<=0)return 0;
   return String(text).includes("%")?starting*raw/100:raw;
  };
- target.innerHTML=accounts.map(a=>{
+ target.innerHTML=visibleAccounts.map(a=>{
   const active=a.account_status==="active";
   const breached=a.account_status==="breached";
   const complete=a.account_status==="completed";
