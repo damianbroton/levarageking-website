@@ -172,8 +172,15 @@ async function savePending(method){
   if(!items.length)throw new Error('Your selected account was not found. Return to Accounts and select an account again.');
   const p_items=items.map(x=>({account_type:x.type||'1-Step Challenge',account_size:x.size,quantity:Number(x.qty||x.quantity||1)}));
   if(!o.order)throw new Error('The order reference is missing. Return to checkout and try again.');
-  const {data,error}=await db.rpc('lk_create_order',{p_order_number:o.order,p_customer_name:name,p_customer_email:email,p_payment_method:method,p_transfer_reference:reference,p_items});
+  const {data:orderId,error}=await db.rpc('lk_create_order',{p_order_number:o.order,p_customer_name:name,p_customer_email:email,p_payment_method:method,p_transfer_reference:reference,p_items});
   if(error)throw error;
+  // Notify the LevarageKing owner after the database confirms that the order was created.
+  // This is an order alert only; payment remains awaiting manual verification.
+  const {data:notification,error:notificationError}=await db.functions.invoke('send-order-status-email',{body:{event:'new_order_admin',order_id:orderId}});
+  if(notificationError||notification?.ok!==true){
+   console.error('Order was saved, but the owner notification email failed:',notificationError||notification);
+   alert('Your order has been saved. The team notification email could not be sent automatically, but your order is recorded. Please contact LevarageKing if you need help.');
+  }
   const q=new URLSearchParams({order:o.order,method});
   location.href='./payment-submitted.html?'+q.toString();
  }catch(error){
