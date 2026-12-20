@@ -26,8 +26,8 @@
    }
    const user=session.user;
    const metadata=user.user_metadata||{};
-   const fullName=(metadata.full_name||metadata.name||[metadata.first_name,metadata.last_name].filter(Boolean).join(" ")||"").trim();
-   const displayName=fullName||((user.email||"Client").split("@")[0]);
+   const fullName=(metadata.first_name||metadata.full_name||metadata.name||[metadata.first_name,metadata.last_name].filter(Boolean).join(" ")||"").trim();
+   const displayName=fullName.split(/\\s+/)[0]||((user.email||"Client").split("@")[0]);
    link.hidden=true;
    header.classList.add("is-client-authenticated");
    identity.hidden=false;
