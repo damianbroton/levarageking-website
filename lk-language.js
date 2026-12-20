@@ -122,6 +122,20 @@
    }
   }
  `;
+ /* Final mobile height override: the panel ends immediately below the nav row. */
+ @media(max-width:760px){
+  html body header.lk-site-header,html body header.lk-site-header.is-client-authenticated{
+   height:max-content!important;min-height:0!important;max-height:none!important;
+   grid-template-rows:max-content max-content max-content!important;
+   align-content:start!important;row-gap:7px!important;
+   padding-top:10px!important;padding-bottom:5px!important;
+   margin-bottom:0!important;box-sizing:border-box!important;
+  }
+  html body header.lk-site-header>nav.lk-main-nav,html body header.lk-site-header.is-client-authenticated>nav.lk-main-nav{
+   height:max-content!important;min-height:0!important;max-height:none!important;
+   margin-top:0!important;margin-bottom:0!important;padding-top:0!important;padding-bottom:0!important;
+  }
+ }
  document.head.appendChild(style);
  const nav=document.querySelector(".lk-main-nav");
  if(nav){
