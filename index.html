@@ -527,6 +527,68 @@ footer{padding:25px 0 35px;color:#81798e;font-size:10px;line-height:1.8;text-ali
  }
  .founder-card .founder-note:before{margin-bottom:14px!important;width:42px!important}
 }
+
+/* Four independent floating value cards along the founder panel footer */
+.founder-card .founder-note{
+ display:grid!important;
+ grid-template-columns:repeat(4,minmax(0,1fr))!important;
+ gap:14px!important;
+ margin:40px 0 0!important;
+ padding:0!important;
+ border:0!important;
+ border-radius:0!important;
+ background:none!important;
+ box-shadow:none!important;
+}
+.founder-card .founder-note:before{display:none!important}
+.founder-card .founder-value{
+ position:relative;isolation:isolate;overflow:hidden;
+ display:flex;align-items:center;justify-content:center;
+ min-height:82px;padding:17px 15px;
+ border:1px solid transparent;border-radius:15px;
+ background:
+  linear-gradient(145deg,rgba(18,15,37,.97),rgba(9,24,43,.97)) padding-box,
+  linear-gradient(110deg,#9b62f5,#4bb9e8,#d46acb,#9b62f5) border-box;
+ background-size:auto,260% 260%;
+ color:#eee5ff;text-align:center;
+ font-size:clamp(12px,.95vw,14px);font-weight:750;
+ line-height:1.5;letter-spacing:.015em;
+ box-shadow:0 8px 24px rgba(0,0,0,.2),0 0 16px rgba(139,91,224,.1);
+ animation:founderCardFloat 5.8s ease-in-out infinite,founderBorderFlow 8s linear infinite;
+ transition:box-shadow .35s ease,filter .35s ease;
+}
+.founder-card .founder-value:nth-child(2){animation-delay:-1.1s,-2s}
+.founder-card .founder-value:nth-child(3){animation-delay:-2.2s,-4s}
+.founder-card .founder-value:nth-child(4){animation-delay:-3.3s,-6s}
+.founder-card .founder-value:after{
+ content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+ background:radial-gradient(circle at 50% 0%,rgba(180,126,255,.12),transparent 65%);
+}
+.founder-card .founder-value:hover{
+ filter:brightness(1.12);
+ box-shadow:0 12px 30px rgba(0,0,0,.28),0 0 22px rgba(139,91,224,.22);
+}
+@keyframes founderCardFloat{
+ 0%,100%{transform:translateY(0)}
+ 50%{transform:translateY(-5px)}
+}
+@keyframes founderBorderFlow{
+ 0%{background-position:0 0,0% 50%}
+ 100%{background-position:0 0,260% 50%}
+}
+@media(max-width:760px){
+ .founder-card .founder-note{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:10px!important;margin-top:27px!important;
+ }
+ .founder-card .founder-value{
+  min-height:68px;padding:13px 10px;border-radius:12px;
+  font-size:12px;line-height:1.45;
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ .founder-card .founder-value{animation:none!important}
+}
 </style>
 <link rel="stylesheet" href="lk-effects.css?v=54">
 </head>
@@ -576,7 +638,7 @@ footer{padding:25px 0 35px;color:#81798e;font-size:10px;line-height:1.8;text-ali
  <div class="section-label">Meet the founder</div><h2>The person behind<br><span class="gradient">the vision.</span></h2>
  <div class="founder">
   <div class="founder-art" aria-label="LevarageKing founder monogram"><img src="IMG_E0173[1].JPG" alt="Damian Broton, founder of LevarageKing" style="width:100%;height:100%;object-fit:cover;position:absolute;inset:0;z-index:1;"></div>
-  <article class="founder-card"><div class="role">Founder & Chairman</div><h3>Damian Broton</h3><div class="founder-lead">MORE THAN A BRAND.<br><span>A COMMUNITY.</span></div><div class="founder-copy"><p>@thelevarageking was built on one belief: your future should not be limited by the traditional 9–5. With over 20 years of combined trading knowledge and experience behind our team, we are bringing people together through a shared passion for trading, learning and ambition.</p><p>Our vision is simple: make that knowledge more accessible, build a community where people grow together, and give people in Gibraltar the opportunity to explore a different path towards financial freedom.</p></div><div class="founder-note">One team. Shared knowledge. Bigger ambitions. Your journey starts here.</div></article>
+  <article class="founder-card"><div class="role">Founder & Chairman</div><h3>Damian Broton</h3><div class="founder-lead">MORE THAN A BRAND.<br><span>A COMMUNITY.</span></div><div class="founder-copy"><p>@thelevarageking was built on one belief: your future should not be limited by the traditional 9–5. With over 20 years of combined trading knowledge and experience behind our team, we are bringing people together through a shared passion for trading, learning and ambition.</p><p>Our vision is simple: make that knowledge more accessible, build a community where people grow together, and give people in Gibraltar the opportunity to explore a different path towards financial freedom.</p></div><div class="founder-note" aria-label="Our values"><span class="founder-value">One team.</span><span class="founder-value">Shared knowledge.</span><span class="founder-value">Bigger ambitions.</span><span class="founder-value">Your journey starts here.</span></div></article>
  </div>
 </div></section>
 <section class="section"><div class="wrap reveal"><div class="final-cta"><div class="section-label">Your next step</div><h2>Ready to get started?</h2><p>Explore the available account options and find the route that suits your goals.</p><div class="actions"><a class="btn primary" href="./accounts.html">View accounts <span>→</span></a></div></div></div></section>
