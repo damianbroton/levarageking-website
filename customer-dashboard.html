@@ -97,6 +97,21 @@ footer{text-align:center;color:#817990;padding:24px;border-top:1px solid rgba(25
 .account-credentials b{color:#e9ddff}
 @media(max-width:560px){.account-stats{grid-template-columns:1fr 1fr}}
 #my-orders{scroll-margin-top:105px}
+.history-toggle{display:inline-flex;align-items:center;gap:12px;margin:3px 0 0;padding:9px 12px;border:1px solid rgba(173,133,255,.32);border-radius:9px;background:rgba(143,91,255,.1);color:#e4d6ff;font-size:10px;font-weight:800;cursor:pointer;transition:background .2s,border-color .2s}
+.history-toggle:hover{background:rgba(143,91,255,.2);border-color:#a879ff}
+.history-toggle span{font-size:14px;transition:transform .2s}
+.history-toggle[aria-expanded="true"] span{transform:rotate(180deg)}
+.history-panel{margin-top:13px;padding:13px;border:1px solid rgba(190,157,255,.18);border-radius:13px;background:rgba(7,6,14,.32)}
+.history-panel[hidden]{display:none}
+.history-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.history-tab{padding:7px 9px;border:1px solid rgba(190,157,255,.2);border-radius:8px;background:rgba(255,255,255,.035);color:#c8bdd8;font-size:9px;font-weight:800;cursor:pointer}
+.history-tab.active{background:linear-gradient(110deg,#7040d5,#9258ff);border-color:#b28aff;color:white}
+.history-list{display:grid;gap:8px}
+.history-item{padding:11px;border:1px solid rgba(190,157,255,.16);border-radius:10px;background:rgba(255,255,255,.025)}
+.history-item b{display:block;font-size:11px}.history-item small{display:block;margin-top:4px;color:var(--muted);font-size:10px;line-height:1.55}
+.history-item .history-reason{color:#e0c3ca}
+.history-item.status-breach{border-color:rgba(255,105,125,.3);background:rgba(100,24,40,.12)}
+@media(max-width:560px){.history-tabs{display:grid;grid-template-columns:1fr 1fr}.history-tab{min-height:34px}}
 .account-state.active{color:#8bf0bf;background:rgba(37,130,94,.14);border:1px solid rgba(99,226,173,.3)}.account-state.inactive{color:#ff9aaa;background:rgba(150,40,60,.14);border:1px solid rgba(255,105,125,.3)}.positive{color:#63e2ad}.negative{color:#ff899b}
 
 .account-refresh{margin:0 0 14px}.account-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.account-stage{display:inline-flex;padding:5px 8px;border:1px solid rgba(173,133,255,.32);border-radius:20px;color:#d0b8ff;background:rgba(143,91,255,.12);font-size:9px;font-weight:850;letter-spacing:.6px}.challenge-progress,.payout-note{margin-top:13px;padding:12px;border:1px solid rgba(190,157,255,.17);border-radius:10px;background:rgba(255,255,255,.035);font-size:10px;line-height:1.6;color:#c7bdd6}.challenge-progress-head{display:flex;justify-content:space-between;gap:10px;margin-bottom:8px}.challenge-progress-head strong{color:#e8ddff}.challenge-progress-track{height:8px;border-radius:20px;background:#ffffff12;overflow:hidden}.challenge-progress-track i{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#8c50ee,#6cbbff)}.payout-note strong{display:block;color:#d8baff;margin-bottom:3px}.account-heading h3{margin:6px 0 4px}.account-heading .account-state{flex:0 0 auto}
@@ -128,7 +143,17 @@ footer{text-align:center;color:#817990;padding:24px;border-top:1px solid rgba(25
 <div class="section-heading"><div><h2>Your workspace</h2><p>Everything you need to manage your LevarageKing experience.</p></div></div>
 <section class="grid">
  <article class="panel" id="my-accounts"><div class="panel-icon" aria-hidden="true">✦</div><h2>My Accounts</h2><p>Your account balances, challenge progress, total profit or loss, and payout information.</p><button class="btn secondary account-refresh" id="refreshTradingAccounts" type="button">Refresh account info</button><div id="tradingAccounts"><p class="order-empty">Loading your trading accounts…</p></div><a class="btn" href="accounts.html">Browse Accounts <span aria-hidden="true">→</span></a></article>
- <article class="panel" id="my-orders"><div class="panel-icon" aria-hidden="true">▤</div><h2>My Orders</h2><p id="ordersIntro">Your recent checkout submissions and their current status.</p><div id="orderHistory" class="order-history"><p class="order-empty">Loading your order history…</p></div></article>
+ <article class="panel" id="my-orders"><div class="panel-icon" aria-hidden="true">▤</div><h2>My Orders</h2><p id="ordersIntro">Your recent checkout submissions and their current status.</p><div id="orderHistory" class="order-history"><p class="order-empty">Loading your order history…</p></div>
+  <button class="history-toggle" id="accountHistoryToggle" type="button" aria-expanded="false" aria-controls="accountHistoryPanel">View account history <span aria-hidden="true">⌄</span></button>
+  <section class="history-panel" id="accountHistoryPanel" hidden aria-label="Account history">
+   <div class="history-tabs" role="group" aria-label="Filter account history">
+    <button class="history-tab active" type="button" data-history-filter="breached">Breached accounts</button>
+    <button class="history-tab" type="button" data-history-filter="rejected">Rejected</button>
+    <button class="history-tab" type="button" data-history-filter="approved">Approved</button>
+    <button class="history-tab" type="button" data-history-filter="awaiting">Awaiting payments</button>
+   </div>
+   <div id="accountHistoryList" class="history-list"><p class="order-empty">Loading account history…</p></div>
+  </section></article>
 </section>
 <div class="notice"><strong>Account security:</strong> Signing in confirms your customer identity; it does not confirm payment or activate a trading account. Account access must only be issued after payment and order verification.</div>
 </main>
@@ -155,26 +180,59 @@ async function loadCustomer(){
  await renderTradingAccounts(user);
  if(location.hash==="#my-orders")setTimeout(()=>document.getElementById("my-orders").scrollIntoView({behavior:"smooth",block:"center"}),350);
 }
+let customerOrders=[];
+let customerAccounts=[];
+let historyFilter="breached";
+function orderStatusLabel(status){
+ const map={approved:"APPROVED",fulfilled:"FULFILLED",rejected:"REJECTED",payment_submitted:"AWAITING APPROVAL",pending_payment:"AWAITING PAYMENT"};
+ return map[status]||String(status||"AWAITING PAYMENT").replaceAll("_"," ").toUpperCase();
+}
+function renderOrderRows(){
+ const target=document.getElementById("orderHistory");
+ const rows=customerOrders.map(order=>{
+  const price="£"+Number(order.total_gbp||0).toLocaleString("en-GB",{minimumFractionDigits:2,maximumFractionDigits:2});
+  const date=order.created_at?new Date(order.created_at).toLocaleDateString():"";
+  const rawStatus=String(order.status||"pending_payment");
+  const statusClass=rawStatus==="approved"?"status-approved":rawStatus==="fulfilled"?"status-fulfilled":rawStatus==="rejected"?"status-rejected":"status-awaiting";
+  const lines=(order.lk_order_items||[]).map(item=>escapeOrder(item.account_size)+" × "+item.quantity).join(", ");
+  return '<div class="order-row"><div><b>'+escapeOrder(lines||"Account order")+'</b><small>'+price+(date?' · '+date:'')+' · '+escapeOrder(order.order_number)+'</small></div><span class="order-pending '+statusClass+'">'+orderStatusLabel(rawStatus)+'</span></div>';
+ });
+ customerAccounts.filter(a=>a.account_status==="breached").forEach(account=>{
+  const date=account.updated_at?new Date(account.updated_at).toLocaleDateString():"";
+  rows.push('<div class="order-row"><div><b>'+escapeOrder(account.account_size||"Trading account")+' · ACCOUNT BREACHED</b><small>'+escapeOrder(account.account_type||"Trading account")+' · '+escapeOrder(account.client_name||"Your account")+(date?' · '+date:'')+'</small></div><span class="order-pending status-rejected">BREACHED</span></div>');
+ });
+ target.innerHTML=rows.length?rows.join(""):'<p class="order-empty">No orders or breached accounts have been recorded yet.</p>';
+}
 async function renderSupabaseOrders(user){
  const target=document.getElementById("orderHistory");
  target.innerHTML='<p class="order-empty">Loading your shared order history…</p>';
  const {data:orders,error}=await db.from("lk_orders").select("id,order_number,status,total_gbp,created_at,payment_method,lk_order_items(account_type,account_size,quantity,line_total_gbp)").eq("user_id",user.id).order("created_at",{ascending:false});
  if(error){target.innerHTML='<p class="order-empty">Order history is not available yet. The shared order database may not have been installed.</p>';throw error}
- if(!orders?.length){target.innerHTML='<p class="order-empty">No orders have been submitted for this account yet.</p>';return}
- target.innerHTML=orders.map(order=>{
-  const price="£"+Number(order.total_gbp||0).toLocaleString("en-GB",{minimumFractionDigits:2,maximumFractionDigits:2});
-  const date=order.created_at?new Date(order.created_at).toLocaleDateString():"";
-  const rawStatus=String(order.status||"pending_payment");
-  const statusClass=rawStatus==="approved"?"status-approved":rawStatus==="fulfilled"?"status-fulfilled":rawStatus==="rejected"?"status-rejected":"status-awaiting";
-  const statusLabel=rawStatus==="approved"?"APPROVED":rawStatus==="fulfilled"?"FULFILLED":rawStatus==="rejected"?"REJECTED":rawStatus==="payment_submitted"?"AWAITING APPROVAL":"AWAITING PAYMENT";
-  const lines=(order.lk_order_items||[]).map(item=>escapeOrder(item.account_size)+" × "+item.quantity).join(", ");
-  return '<div class="order-row"><div><b>'+escapeOrder(lines||"Account order")+'</b><small>'+price+(date?' · '+date:'')+' · '+escapeOrder(order.order_number)+'</small></div><span class="order-pending '+statusClass+'">'+statusLabel+'</span></div>';
- }).join("");
+ customerOrders=orders||[];
+ renderOrderRows();
+}
+function renderAccountHistory(){
+ const target=document.getElementById("accountHistoryList");
+ document.querySelectorAll("[data-history-filter]").forEach(button=>button.classList.toggle("active",button.dataset.historyFilter===historyFilter));
+ let rows=[];
+ if(historyFilter==="breached"){
+  rows=customerAccounts.filter(a=>a.account_status==="breached").map(a=>'<article class="history-item status-breach"><b>'+escapeOrder(a.account_size||"Trading account")+' · BREACHED</b><small>'+escapeOrder(a.account_type||"Trading account")+' · Account '+Number(a.account_number_in_order||1)+'</small><small class="history-reason">Reason: '+escapeOrder(a.breach_reason||"Please contact support for more information.")+'</small></article>');
+ }else{
+  const statuses=historyFilter==="rejected"?["rejected"]:historyFilter==="approved"?["approved","fulfilled"]:["pending_payment","payment_submitted"];
+  rows=customerOrders.filter(o=>statuses.includes(String(o.status||"pending_payment"))).map(o=>{
+   const items=(o.lk_order_items||[]).map(i=>escapeOrder(i.account_size)+" × "+Number(i.quantity||1)).join(", ");
+   const date=o.created_at?new Date(o.created_at).toLocaleDateString():"";
+   const note=historyFilter==="awaiting"&&o.status==="payment_submitted"?"Payment submitted · awaiting review":historyFilter==="awaiting"?"Payment confirmation required":orderStatusLabel(o.status);
+   return '<article class="history-item"><b>'+escapeOrder(items||"Account order")+'</b><small>'+escapeOrder(o.order_number||"Order")+' · £'+Number(o.total_gbp||0).toLocaleString("en-GB",{minimumFractionDigits:2,maximumFractionDigits:2})+(date?' · '+date:'')+'</small><small>'+note+'</small></article>';
+  });
+ }
+ target.innerHTML=rows.length?rows.join(""):'<p class="order-empty">No '+(historyFilter==="breached"?"breached accounts":historyFilter==="rejected"?"rejected orders":historyFilter==="approved"?"approved orders":"awaiting payments")+' to show.</p>';
 }
 async function renderTradingAccounts(user){
  const target=document.getElementById("tradingAccounts");
  const {data:accounts,error}=await db.from("lk_trading_accounts").select("*").eq("user_id",user.id).order("created_at",{ascending:true});
  if(error){target.innerHTML='<p class="order-empty">Your account information is not available yet.</p>';return}
+ customerAccounts=accounts||[];renderOrderRows();renderAccountHistory();
  if(!accounts?.length){target.innerHTML='<p class="order-empty">No purchased accounts have been assigned yet.</p>';return}
  const money=v=>v==null?"—":"£"+Number(v).toLocaleString("en-GB",{minimumFractionDigits:2,maximumFractionDigits:2});
  const ruleTarget=(starting,text)=>{
@@ -208,6 +266,16 @@ async function renderTradingAccounts(user){
 }
 function escapeOrder(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 
+document.getElementById("accountHistoryToggle").addEventListener("click",()=>{
+ const button=document.getElementById("accountHistoryToggle");
+ const panel=document.getElementById("accountHistoryPanel");
+ const open=button.getAttribute("aria-expanded")!=="true";
+ button.setAttribute("aria-expanded",String(open));panel.hidden=!open;
+ if(open)renderAccountHistory();
+});
+document.querySelectorAll("[data-history-filter]").forEach(button=>button.addEventListener("click",()=>{
+ historyFilter=button.dataset.historyFilter;renderAccountHistory();
+}));
 document.getElementById("refreshTradingAccounts").addEventListener("click",async()=>{
  if(!signedInUser)return;
  await renderTradingAccounts(signedInUser);
