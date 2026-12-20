@@ -38,6 +38,8 @@
   .lk-language-menu{top:calc(100% + 7px);background:#100d1c;box-shadow:0 20px 55px rgba(0,0,0,.9)}
   .lk-language.is-open{z-index:10000}
   .lk-main-nav.lk-has-language{order:2;width:100%;justify-content:center;gap:10px;row-gap:8px;padding-bottom:8px}
+  /* Instagram profile links are phone-only. */
+  .lk-mobile-instagrams{display:none}
   /* Unified phone header layout on every page. */
   @media(max-width:760px){
    header.lk-site-header,header.lk-site-header.is-client-authenticated{
