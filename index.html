@@ -70,6 +70,16 @@ h1,h2,h3{font-family:"Space Grotesk",sans-serif}h1{font-size:clamp(54px,9vw,104p
 .section-intro{max-width:620px;color:var(--muted);font-size:14px;line-height:1.8;margin:0}
 .mission-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;margin-top:35px}
 .mission-main,.value-card,.founder-card{border:1px solid #ffffff19;border-radius:19px;background:linear-gradient(145deg,#1a1428d9,#100e19d9);backdrop-filter:blur(12px);box-shadow:0 20px 55px #0004}
+/* Slow, single-colour travelling border lights for the purpose and values cards. */
+@property --about-border-angle{syntax:"<angle>";inherits:false;initial-value:0deg}
+.mission-main,.value-card{position:relative;isolation:isolate;border:1px solid transparent!important}
+.mission-main:before,.value-card:before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;background:conic-gradient(from var(--about-border-angle),transparent 0deg 350deg,var(--about-light) 354deg,#fff 357deg,var(--about-light) 360deg);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:aboutBorderTravel 18s linear infinite;pointer-events:none;z-index:3;filter:drop-shadow(0 0 3px var(--about-light))}
+.mission-main{--about-light:#48e9ff}
+.value-card:nth-child(1){--about-light:#ff8ad8}
+.value-card:nth-child(2){--about-light:#a78bff}
+.value-card:nth-child(3){--about-light:#67e7b5}
+@keyframes aboutBorderTravel{to{--about-border-angle:360deg}}
+@media(prefers-reduced-motion:reduce){.mission-main:before,.value-card:before{animation:none}}
 .mission-main{padding:30px;position:relative;overflow:hidden}.mission-main:after{content:"LK";position:absolute;right:10px;bottom:-72px;font:700 190px "Space Grotesk";color:#ffffff06;pointer-events:none}
 .mission-main h3{font-size:25px;margin:0 0 12px}.mission-main p{color:var(--muted);font-size:13px;line-height:1.9;max-width:580px}
 .values{display:grid;gap:12px}.value-card{padding:19px 21px;transition:transform .3s,border-color .3s}.value-card:hover{transform:translateX(5px);border-color:#a879ff80}.value-card b{font:600 16px "Space Grotesk"}.value-card p{color:var(--muted);font-size:11px;margin:5px 0 0}
