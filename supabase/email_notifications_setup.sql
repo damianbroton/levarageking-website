@@ -8,5 +8,5 @@ create table if not exists public.lk_email_notifications (
 );
 
 alter table public.lk_email_notifications enable row level security;
-revoke all on public.lk_email_notifications from anon, authenticated;
+revoke all on public.lk_email_notifications from public, anon, authenticated;
 grant all on public.lk_email_notifications to service_role;
