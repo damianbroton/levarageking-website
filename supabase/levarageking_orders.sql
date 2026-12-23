@@ -60,7 +60,7 @@ create table if not exists public.lk_payment_receipts (
 
 create or replace function public.lk_is_admin()
 returns boolean language sql stable security definer
-set search_path=public
+set search_path=''
 as $$ select exists(select 1 from public.lk_admins where user_id=auth.uid()); $$;
 
 create or replace function public.lk_create_order(
@@ -104,7 +104,8 @@ alter table public.lk_order_items enable row level security;
 alter table public.lk_payment_receipts enable row level security;
 
 drop policy if exists "products visible" on public.lk_products;
-create policy "products visible" on public.lk_products for select to authenticated using(active=true);
+create policy "products visible" on public.lk_products for select to anon, authenticated using(active=true);
+create policy "admins see all products" on public.lk_products for select to authenticated using(public.lk_is_admin());
 drop policy if exists "admins view own row" on public.lk_admins;
 create policy "admins view own row" on public.lk_admins for select to authenticated using(user_id=auth.uid());
 drop policy if exists "customers and admins read orders" on public.lk_orders;
@@ -118,7 +119,7 @@ create policy "read own receipts or admin" on public.lk_payment_receipts for sel
 
 revoke all on function public.lk_create_order(text,text,text,text,text,jsonb) from public;
 grant execute on function public.lk_create_order(text,text,text,text,text,jsonb) to authenticated;
-grant select on public.lk_products to authenticated;
+grant select on public.lk_products to anon, authenticated;
 grant select on public.lk_admins,public.lk_orders,public.lk_order_items,public.lk_payment_receipts to authenticated;
 grant update(status,admin_note,payment_method,transfer_reference) on public.lk_orders to authenticated;
 
