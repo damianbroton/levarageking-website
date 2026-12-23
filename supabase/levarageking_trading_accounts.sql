@@ -54,7 +54,14 @@ drop policy if exists "admins delete trading accounts" on public.lk_trading_acco
 create policy "admins delete trading accounts"
  on public.lk_trading_accounts for delete to authenticated
  using (public.lk_is_admin());
-grant select on public.lk_trading_accounts to authenticated;
+revoke select on public.lk_trading_accounts from anon, authenticated;
+grant select (id, order_id, order_item_id, user_id, account_number_in_order, account_type,
+  account_size, client_name, account_status, breach_reason, breach_notice_id,
+  starting_balance, current_balance, daily_profit_loss, daily_profit_date,
+  profit_target_text, daily_loss_limit_text, max_loss_limit_text,
+  challenge_pass_status, challenge_target_reached_at, instant_funding_account_id,
+  instant_funding_approved_at, instant_funding_approved_by, challenge_source_account_id,
+  assigned_at, created_at, daily_updated_at, performance_updated_at, updated_at) on public.lk_trading_accounts to authenticated;
 grant insert,update,delete on public.lk_trading_accounts to authenticated;
 
 -- Allow the admin workflow to mark an order payment verified and then fulfilled.
