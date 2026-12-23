@@ -445,7 +445,19 @@ window.addEventListener('lk-currency-change',()=>render());window.addEventListen
 function setType(type){current=type;document.getElementById('oneTab').classList.toggle('active',type==='one');document.getElementById('instantTab').classList.toggle('active',type==='instant');document.getElementById('oneTab').setAttribute('aria-selected',type==='one');document.getElementById('instantTab').setAttribute('aria-selected',type==='instant');render()}
 function render(){const p=products[current];document.getElementById('sectionTitle').textContent=p.title;document.getElementById('sectionSub').textContent=p.sub;document.getElementById('challengeBasket').hidden=current!=='one';document.getElementById('cards').innerHTML=p.items.map((x,i)=>`<article class="card ${i===2?'featured':''}">${i===2?'<span class="tag">POPULAR</span>':''}<div class="size">ACCOUNT SIZE</div><div class="amount">${x[0]}</div><div class="price">One-time fee</div><div class="features"><span class="pill">${x[2]} target</span><span class="pill">${x[3]} daily loss</span><span class="pill">${x[4]} max loss</span></div><button class="select" onclick="${current==='one'?'addChallengeToBasket('+i+')':'selectAccount('+i+')'}">${current==='one'?'Add to basket':'Select account'} · ${window.lkFormatPrice?window.lkFormatPrice(x[1]):'£'+x[1].toLocaleString('en-GB')}</button></article>`).join('');if(current==='one')renderChallengeBasket();}
 
-let challengeBasket=[];let lastAddedChallengeSize='';let basketFeedbackTimer=null;try{challengeBasket=JSON.parse(localStorage.getItem('lkChallengeBasket')||'[]')}catch(e){challengeBasket=[]}
+function normalizeChallengeBasket(value){
+ if(!Array.isArray(value))return [];
+ let remaining=5;
+ return value.reduce((rows,row)=>{
+  const item=products.one.items.find(product=>product[0]===row?.size);
+  if(!item||remaining<=0)return rows;
+  const qty=Math.max(1,Math.min(remaining,Math.floor(Number(row.qty)||1)));
+  rows.push({type:products.one.title,size:item[0],price:item[1],qty});
+  remaining-=qty;
+  return rows;
+ },[]);
+}
+let challengeBasket=[];let lastAddedChallengeSize='';let basketFeedbackTimer=null;try{challengeBasket=normalizeChallengeBasket(JSON.parse(localStorage.getItem('lkChallengeBasket')||'[]'))}catch(e){challengeBasket=[]}
 function saveChallengeBasket(){try{localStorage.setItem('lkChallengeBasket',JSON.stringify(challengeBasket))}catch(e){alert('Your browser could not save the basket. Please check your browser storage settings.');}}
 function showBasketFeedback(message){
  const box=document.getElementById('basketFeedback');const label=document.getElementById('basketFeedbackText');if(!box||!label)return;
@@ -540,7 +552,15 @@ async function continueWithSelection(){
 }
 function openModal(i){selectedProductIndex=i;const x=products[current].items[i];document.getElementById('modalTitle').textContent=x[0]+' · '+products[current].title;document.getElementById('modalPrice').textContent='£'+x[1].toLocaleString('en-GB');const labels=[['Profit target',x[2]],['Daily loss limit',x[3]],['Maximum loss',x[4]],['Best day consistency',x[5]],['Trading period','Unlimited'],['Minimum trading days','None']];document.getElementById('modalRules').innerHTML=labels.map(a=>`<div class="rule"><small>${a[0]}</small><b>${a[1]}</b></div>`).join('');document.getElementById('modalNote').textContent=current==='one'?'One evaluation phase. No separate verification phase. Reward split and all account conditions require final verification before publication.':'No evaluation phase. Immediate activation is subject to final account provider, contract and eligibility terms.';document.getElementById('toast').classList.remove('show');document.getElementById('modalBack').classList.add('show')}
 
-let pendingCart=[];try{const savedPendingCart=JSON.parse(localStorage.getItem('lkPendingCart')||'[]');pendingCart=Array.isArray(savedPendingCart)?savedPendingCart:[]}catch(error){pendingCart=[]}
+function normalizePendingCart(value){
+ if(!Array.isArray(value))return [];
+ return value.slice(0,5).map(row=>{
+  const key=row?.type===products.one.title?'one':row?.type===products.instant.title?'instant':null;
+  const item=key&&products[key].items.find(product=>product[0]===row?.size);
+  return item?{type:products[key].title,size:item[0],price:item[1]}:null;
+ }).filter(Boolean);
+}
+let pendingCart=[];try{pendingCart=normalizePendingCart(JSON.parse(localStorage.getItem('lkPendingCart')||'[]'))}catch(error){pendingCart=[]}
 let selectedProductIndex=0;
 function closeModal(){document.getElementById('modalBack').classList.remove('show')}
 function addToCart(){
