@@ -104,6 +104,7 @@ alter table public.lk_order_items enable row level security;
 alter table public.lk_payment_receipts enable row level security;
 
 drop policy if exists "products visible" on public.lk_products;
+drop policy if exists "admins see all products" on public.lk_products;
 create policy "products visible" on public.lk_products for select to anon, authenticated using(active=true);
 create policy "admins see all products" on public.lk_products for select to authenticated using(public.lk_is_admin());
 drop policy if exists "admins view own row" on public.lk_admins;
