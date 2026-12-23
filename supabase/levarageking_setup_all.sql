@@ -66,7 +66,7 @@ create table if not exists public.lk_payment_receipts (
 
 create or replace function public.lk_is_admin()
 returns boolean language sql stable security definer
-set search_path=public
+set search_path=''
 as $$ select exists(select 1 from public.lk_admins where user_id=auth.uid()); $$;
 
 create or replace function public.lk_create_order(
@@ -110,7 +110,8 @@ alter table public.lk_order_items enable row level security;
 alter table public.lk_payment_receipts enable row level security;
 
 drop policy if exists "products visible" on public.lk_products;
-create policy "products visible" on public.lk_products for select to authenticated using(active=true);
+create policy "products visible" on public.lk_products for select to anon, authenticated using(active=true);
+create policy "admins see all products" on public.lk_products for select to authenticated using(public.lk_is_admin());
 drop policy if exists "admins view own row" on public.lk_admins;
 create policy "admins view own row" on public.lk_admins for select to authenticated using(user_id=auth.uid());
 drop policy if exists "customers and admins read orders" on public.lk_orders;
@@ -124,7 +125,7 @@ create policy "read own receipts or admin" on public.lk_payment_receipts for sel
 
 revoke all on function public.lk_create_order(text,text,text,text,text,jsonb) from public;
 grant execute on function public.lk_create_order(text,text,text,text,text,jsonb) to authenticated;
-grant select on public.lk_products to authenticated;
+grant select on public.lk_products to anon, authenticated;
 grant select on public.lk_admins,public.lk_orders,public.lk_order_items,public.lk_payment_receipts to authenticated;
 grant update(status,admin_note,payment_method,transfer_reference) on public.lk_orders to authenticated;
 
@@ -190,7 +191,14 @@ drop policy if exists "admins delete trading accounts" on public.lk_trading_acco
 create policy "admins delete trading accounts"
  on public.lk_trading_accounts for delete to authenticated
  using (public.lk_is_admin());
-grant select on public.lk_trading_accounts to authenticated;
+revoke select on public.lk_trading_accounts from anon, authenticated;
+grant select (id, order_id, order_item_id, user_id, account_number_in_order, account_type,
+  account_size, client_name, account_status, breach_reason, breach_notice_id,
+  starting_balance, current_balance, daily_profit_loss, daily_profit_date,
+  profit_target_text, daily_loss_limit_text, max_loss_limit_text,
+  challenge_pass_status, challenge_target_reached_at, instant_funding_account_id,
+  instant_funding_approved_at, instant_funding_approved_by, challenge_source_account_id,
+  assigned_at, created_at, daily_updated_at, performance_updated_at, updated_at) on public.lk_trading_accounts to authenticated;
 grant insert,update,delete on public.lk_trading_accounts to authenticated;
 
 -- Allow the admin workflow to mark an order payment verified and then fulfilled.
