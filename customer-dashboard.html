@@ -247,7 +247,7 @@ function renderAccountHistory(){
 }
 async function renderTradingAccounts(user){
  const target=document.getElementById("tradingAccounts");
- const {data:accounts,error}=await db.from("lk_trading_accounts").select("*").eq("user_id",user.id).order("created_at",{ascending:true});
+ const {data:accounts,error}=await db.from("lk_trading_accounts").select("id,account_type,account_size,account_status,account_number_in_order,challenge_pass_status,client_name,current_balance,daily_loss_limit_text,daily_profit_loss,max_loss_limit_text,profit_target_text,starting_balance,created_at").eq("user_id",user.id).order("created_at",{ascending:true});
  if(error){target.innerHTML='<p class="order-empty">Your account information is not available yet.</p>';return}
  customerAccounts=accounts||[];renderOrderRows();renderAccountHistory();
  const visibleAccounts=customerAccounts.filter(a=>a.account_status!=="breached");
