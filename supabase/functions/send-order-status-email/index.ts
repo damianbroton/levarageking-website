@@ -1,5 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2.120.1";
-import nodemailer from "npm:nodemailer";
+import nodemailer from "npm:nodemailer@10.6.10";
 
 const allowedOrigins = new Set([
   "https://damianbroton.github.io",
